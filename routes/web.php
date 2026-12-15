@@ -15,6 +15,8 @@ use App\Http\Controllers\Customer\DashboardController as CustomerDashboardContro
 use App\Http\Controllers\Customer\GuestStudioController;
 use App\Http\Controllers\Customer\InvitationController;
 use App\Http\Controllers\Customer\InvitationItemController;
+use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\PublicSite\InvitationPublicController;
 use App\Http\Controllers\PublicSite\LandingController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::get('/preview/{invitation}', [InvitationPublicController::class, 'preview'])
+    ->middleware('auth')
+    ->name('customer.invitations.preview');
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
@@ -55,9 +61,12 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::patch('/invitations/{invitation}/wishes/{wish}/toggle', [GuestStudioController::class, 'toggleWish'])->name('customer.wishes.toggle');
     Route::delete('/invitations/{invitation}/wishes/{wish}', [GuestStudioController::class, 'destroyWish'])->name('customer.wishes.destroy');
 
-    Route::get('/preview/{invitation}', fn () => redirect()->route('customer.dashboard'))->name('customer.invitations.preview');
-    Route::get('/orders', fn () => redirect()->route('customer.dashboard'))->name('customer.orders.index');
-    Route::get('/orders/create/{invitation}', fn () => redirect()->route('customer.dashboard'))->name('customer.orders.create');
+    Route::get('/orders', [OrderController::class, 'index'])->name('customer.orders.index');
+    Route::get('/orders/create/{invitation}', [OrderController::class, 'create'])->name('customer.orders.create');
+    Route::post('/orders/preview-promo', [OrderController::class, 'previewPromo'])->name('customer.orders.preview-promo');
+    Route::post('/orders/create/{invitation}', [OrderController::class, 'store'])->name('customer.orders.store');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('customer.orders.show');
+    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('customer.orders.upload-proof');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -103,4 +112,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });
 
-Route::get('/{slug}', fn () => abort(404))->name('public.invitation');
+Route::post('/{slug}/rsvp', [InvitationPublicController::class, 'submitRsvp'])
+    ->middleware('throttle:20,1')
+    ->name('public.invitation.rsvp');
+Route::post('/{slug}/wishes', [InvitationPublicController::class, 'submitWish'])
+    ->middleware('throttle:20,1')
+    ->name('public.invitation.wishes');
+Route::get('/{slug}', [InvitationPublicController::class, 'show'])->name('public.invitation');
