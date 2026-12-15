@@ -11,6 +11,10 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\GuestStudioController;
+use App\Http\Controllers\Customer\InvitationController;
+use App\Http\Controllers\Customer\InvitationItemController;
 use App\Http\Controllers\PublicSite\LandingController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,9 +32,32 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
-    Route::get('/dashboard', fn () => redirect()->route('landing'))->name('customer.dashboard');
-    Route::get('/invitations/create', fn () => redirect()->route('landing'))->name('customer.invitations.create');
-    Route::get('/orders', fn () => redirect()->route('landing'))->name('customer.orders.index');
+    Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
+
+    Route::get('/invitations/create', [InvitationController::class, 'create'])->name('customer.invitations.create');
+    Route::post('/invitations', [InvitationController::class, 'store'])->name('customer.invitations.store');
+    Route::get('/invitations/{invitation}/edit', [InvitationController::class, 'edit'])->name('customer.invitations.edit');
+    Route::put('/invitations/{invitation}', [InvitationController::class, 'update'])->name('customer.invitations.update');
+    Route::put('/invitations/{invitation}/sections', [InvitationController::class, 'updateSections'])->name('customer.invitations.sections.update');
+    Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('customer.invitations.destroy');
+
+    Route::post('/invitations/{invitation}/events', [InvitationItemController::class, 'storeEvent'])->name('customer.invitations.events.store');
+    Route::delete('/invitations/{invitation}/events/{event}', [InvitationItemController::class, 'destroyEvent'])->name('customer.invitations.events.destroy');
+    Route::post('/invitations/{invitation}/galleries', [InvitationItemController::class, 'storeGallery'])->name('customer.invitations.galleries.store');
+    Route::delete('/invitations/{invitation}/galleries/{gallery}', [InvitationItemController::class, 'destroyGallery'])->name('customer.invitations.galleries.destroy');
+    Route::post('/invitations/{invitation}/gifts', [InvitationItemController::class, 'storeGift'])->name('customer.invitations.gifts.store');
+    Route::delete('/invitations/{invitation}/gifts/{gift}', [InvitationItemController::class, 'destroyGift'])->name('customer.invitations.gifts.destroy');
+
+    Route::get('/invitations/{invitation}/guests', [GuestStudioController::class, 'index'])->name('customer.guests.index');
+    Route::post('/invitations/{invitation}/guests', [GuestStudioController::class, 'storeGuest'])->name('customer.guests.store');
+    Route::delete('/invitations/{invitation}/guests/{guest}', [GuestStudioController::class, 'destroyGuest'])->name('customer.guests.destroy');
+    Route::post('/invitations/{invitation}/guests/checkin', [GuestStudioController::class, 'checkIn'])->name('customer.guests.checkin');
+    Route::patch('/invitations/{invitation}/wishes/{wish}/toggle', [GuestStudioController::class, 'toggleWish'])->name('customer.wishes.toggle');
+    Route::delete('/invitations/{invitation}/wishes/{wish}', [GuestStudioController::class, 'destroyWish'])->name('customer.wishes.destroy');
+
+    Route::get('/preview/{invitation}', fn () => redirect()->route('customer.dashboard'))->name('customer.invitations.preview');
+    Route::get('/orders', fn () => redirect()->route('customer.dashboard'))->name('customer.orders.index');
+    Route::get('/orders/create/{invitation}', fn () => redirect()->route('customer.dashboard'))->name('customer.orders.create');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -75,3 +102,5 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });
+
+Route::get('/{slug}', fn () => abort(404))->name('public.invitation');
