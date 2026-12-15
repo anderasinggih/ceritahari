@@ -74,7 +74,7 @@
                             Buka Undangan
                         </button>
                     </section>
-                @elseif ($section->section_key === 'hosts')
+                @elseif ($section->section_key === 'hosts' && (! empty($c['heading']) || ! empty($c['body']) || ! empty($c['primary_name']) || ! empty($c['secondary_name'])))
                     <section x-show="opened" class="inv-surface rounded-2xl border p-8 text-center">
                         <div class="inv-accent-text text-xs font-medium">{{ $section->title }}</div>
                         @if (! empty($c['heading']))
@@ -108,7 +108,7 @@
                             </div>
                         @endif
                     </section>
-                @elseif ($section->section_key === 'quote' || $section->section_key === 'story' || $section->section_key === 'closing')
+                @elseif (($section->section_key === 'quote' || $section->section_key === 'story' || $section->section_key === 'closing') && (! empty($c['heading']) || ! empty($c['subheading']) || ! empty($c['body'])))
                     <section x-show="opened" class="inv-surface rounded-2xl border p-8 text-center">
                         <div class="inv-accent-text text-xs font-medium">{{ $section->title }}</div>
                         @if (! empty($c['heading']))

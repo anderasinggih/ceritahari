@@ -87,4 +87,51 @@ class InvitationStudioTest extends TestCase
 
         $this->assertSame(1, $invitation->guests()->count());
     }
+
+    public function test_updating_sections_preserves_enabled_flags_and_renders_on_preview(): void
+    {
+        $wedding = EventType::query()->where('code', 'wedding')->firstOrFail();
+        $theme = Theme::query()->where('code', 'editorial-ivory')->firstOrFail();
+
+        $this->actingAs($this->customer)->post(route('customer.invitations.store'), [
+            'title' => 'Dewi & Singgih',
+            'slug' => 'dewi-singgih-test',
+            'event_type_id' => $wedding->id,
+            'theme_id' => $theme->id,
+        ])->assertRedirect();
+
+        $invitation = Invitation::query()->where('slug', 'dewi-singgih-test')->with('sections')->firstOrFail();
+        $cover = $invitation->sections->firstWhere('section_key', 'cover');
+
+        $payload = [];
+        foreach ($invitation->sections as $section) {
+            $payload[$section->id] = [
+                'is_enabled' => $section->id === $cover->id ? '1' : '0',
+                'title' => $section->title,
+                'sort_order' => $section->sort_order,
+                'heading' => $section->id === $cover->id ? 'Dewi & Singgih' : '',
+                'subheading' => $section->id === $cover->id ? 'Sabtu, 20 Desember 2026' : '',
+                'body' => '',
+                'primary_name' => '',
+                'primary_detail' => '',
+                'secondary_name' => '',
+                'secondary_detail' => '',
+            ];
+        }
+
+        $this->actingAs($this->customer)
+            ->put(route('customer.invitations.sections.update', $invitation), ['sections' => $payload])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('invitation_sections', [
+            'id' => $cover->id,
+            'is_enabled' => true,
+        ]);
+
+        $this->actingAs($this->customer)
+            ->get(route('customer.invitations.preview', $invitation))
+            ->assertOk()
+            ->assertSee('Dewi &amp; Singgih', false)
+            ->assertSee('Sabtu, 20 Desember 2026');
+    }
 }

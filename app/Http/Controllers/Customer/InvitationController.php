@@ -146,6 +146,7 @@ class InvitationController extends Controller
 
         $validated = $request->validate([
             'sections' => ['required', 'array'],
+            'sections.*.is_enabled' => ['nullable', 'boolean'],
             'sections.*.title' => ['required', 'string', 'max:140'],
             'sections.*.sort_order' => ['required', 'integer', 'min:1', 'max:99'],
             'sections.*.heading' => ['nullable', 'string', 'max:200'],
