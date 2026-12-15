@@ -9,7 +9,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#faf9f6] font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50">
+<body class="ui-shell-public min-h-screen font-sans antialiased selection:bg-cocoa-700 selection:text-cream-50">
     {{ $slot }}
 </body>
 </html>

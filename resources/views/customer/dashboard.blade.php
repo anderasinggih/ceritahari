@@ -8,7 +8,7 @@
 
     @if ($invitations->isEmpty())
         <div class="rounded-xl border border-stone-200 bg-white px-6 py-16 text-center dark:border-stone-800 dark:bg-stone-900">
-            <h2 class="font-serif text-2xl text-stone-900 dark:text-stone-100">Belum ada undangan</h2>
+            <h2 class="text-xl font-semibold tracking-tight text-cocoa-900 dark:text-cream-100">Belum ada undangan</h2>
             <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">Mulai buat draft undangan gratis, lengkapi detail acara, lalu publikasikan saat siap.</p>
             <a href="{{ route('customer.invitations.create') }}" class="mt-6 inline-block rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-stone-100 dark:text-stone-900">
                 Buat Draft Pertama

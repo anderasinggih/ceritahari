@@ -17,7 +17,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'wedding',
                 'name' => 'Pernikahan',
                 'slug' => 'pernikahan',
-                'description' => 'Undangan akad, resepsi, galeri foto, amplop digital, dan konfirmasi kehadiran tamu.',
+                'description' => 'Akad, resepsi, galeri foto, rekening amplop, dan RSVP tamu.',
                 'default_sections_json' => [
                     ['key' => 'cover', 'title' => 'Sampul', 'enabled' => true],
                     ['key' => 'hosts', 'title' => 'Mempelai', 'enabled' => true],
@@ -36,7 +36,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'birthday',
                 'name' => 'Ulang Tahun',
                 'slug' => 'ulang-tahun',
-                'description' => 'Undangan perayaan ulang tahun anak maupun dewasa lengkap dengan lokasi dan RSVP.',
+                'description' => 'Acara ulang tahun anak maupun dewasa lengkap dengan peta lokasi dan RSVP.',
                 'default_sections_json' => [
                     ['key' => 'cover', 'title' => 'Sampul', 'enabled' => true],
                     ['key' => 'hosts', 'title' => 'Tuan Rumah', 'enabled' => true],
@@ -52,7 +52,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'aqiqah',
                 'name' => 'Aqiqah & Khitanan',
                 'slug' => 'aqiqah-khitanan',
-                'description' => 'Undangan tasyakuran aqiqah atau khitanan keluarga yang ringkas dan jelas.',
+                'description' => 'Tasyakuran aqiqah atau khitanan keluarga yang ringkas dan jelas.',
                 'default_sections_json' => [
                     ['key' => 'cover', 'title' => 'Sampul', 'enabled' => true],
                     ['key' => 'hosts', 'title' => 'Keluarga', 'enabled' => true],
@@ -68,7 +68,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'general',
                 'name' => 'Acara Umum',
                 'slug' => 'acara-umum',
-                'description' => 'Undangan untuk syukuran, reuni, gathering komunitas, atau acara kantor.',
+                'description' => 'Syukuran, reuni, gathering komunitas, atau acara kantor.',
                 'default_sections_json' => [
                     ['key' => 'cover', 'title' => 'Sampul', 'enabled' => true],
                     ['key' => 'hosts', 'title' => 'Penyelenggara', 'enabled' => true],
@@ -93,8 +93,8 @@ class CatalogSeeder extends Seeder
         $themes = [
             [
                 'code' => 'editorial-ivory',
-                'name' => 'Editorial Ivory',
-                'slug' => 'editorial-ivory',
+                'name' => 'Krem Klasik',
+                'slug' => 'krem-klasik',
                 'event_type_id' => null,
                 'preview_image_path' => null,
                 'style_token' => 'theme-editorial-ivory',
@@ -104,8 +104,8 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'code' => 'monochrome-ink',
-                'name' => 'Monochrome Ink',
-                'slug' => 'monochrome-ink',
+                'name' => 'Coklat Espresso',
+                'slug' => 'coklat-espresso',
                 'event_type_id' => null,
                 'preview_image_path' => null,
                 'style_token' => 'theme-monochrome-ink',
@@ -115,8 +115,8 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'code' => 'botanical-sage',
-                'name' => 'Botanical Sage',
-                'slug' => 'botanical-sage',
+                'name' => 'Zaitun Hangat',
+                'slug' => 'zaitun-hangat',
                 'event_type_id' => $eventTypeMap['wedding']->id,
                 'preview_image_path' => null,
                 'style_token' => 'theme-botanical-sage',
@@ -138,7 +138,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'dasar',
                 'name' => 'Dasar',
                 'slug' => 'dasar',
-                'tagline' => 'Untuk acara intim dengan kebutuhan undangan pokok.',
+                'tagline' => 'Cocok untuk acara kecil sampai 100 tamu.',
                 'price' => 49000,
                 'active_days' => 90,
                 'max_guests' => 100,
@@ -157,7 +157,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'lengkap',
                 'name' => 'Lengkap',
                 'slug' => 'lengkap',
-                'tagline' => 'Pilihan utama untuk pernikahan dengan tamu dan galeri lebih luas.',
+                'tagline' => 'Pas untuk resepsi dengan galeri foto dan musik sendiri.',
                 'price' => 99000,
                 'active_days' => 180,
                 'max_guests' => 500,
@@ -176,7 +176,7 @@ class CatalogSeeder extends Seeder
                 'code' => 'prioritas',
                 'name' => 'Prioritas',
                 'slug' => 'prioritas',
-                'tagline' => 'Akses seluruh tema, tamu tanpa batas, dan QR check-in di lokasi.',
+                'tagline' => 'Semua tema terbuka, tamu tanpa batas, dan check-in QR.',
                 'price' => 169000,
                 'active_days' => null,
                 'max_guests' => null,
@@ -203,8 +203,8 @@ class CatalogSeeder extends Seeder
         Promo::query()->updateOrCreate(
             ['code' => 'LAUNCH20'],
             [
-                'name' => 'Potongan Pembukaan',
-                'description' => 'Diskon 20% untuk semua paket saat peluncuran.',
+                'name' => 'Diskon Pembukaan',
+                'description' => 'Potongan 20% untuk semua paket.',
                 'discount_type' => 'percent',
                 'discount_value' => 20,
                 'max_discount_amount' => 40000,

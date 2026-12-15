@@ -12,10 +12,6 @@ export default defineConfig({
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700],
                 }),
-                bunny('Instrument Serif', {
-                    weights: [400],
-                    styles: ['normal', 'italic'],
-                }),
                 bunny('JetBrains Mono', {
                     weights: [400, 500, 600],
                 }),

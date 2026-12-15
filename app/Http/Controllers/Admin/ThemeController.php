@@ -16,9 +16,9 @@ use Illuminate\View\View;
 class ThemeController extends Controller
 {
     private const STYLE_TOKENS = [
-        'theme-editorial-ivory' => 'Editorial Ivory (Hangat & Klasik)',
-        'theme-monochrome-ink' => 'Monochrome Ink (Minimalis Tegas)',
-        'theme-botanical-sage' => 'Botanical Sage (Hijau Lembut)',
+        'theme-editorial-ivory' => 'Krem Klasik (Linen & Coklat Kopi)',
+        'theme-monochrome-ink' => 'Coklat Espresso (Pasir & Kayu Gelap)',
+        'theme-botanical-sage' => 'Zaitun Hangat (Krem & Zaitun)',
     ];
 
     public function __construct(
