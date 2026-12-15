@@ -1,5 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EventTypeController as AdminEventTypeController;
+use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController;
+use App\Http\Controllers\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Admin\PaymentVerificationController as AdminPaymentVerificationController;
+use App\Http\Controllers\Admin\PromoController as AdminPromoController;
+use App\Http\Controllers\Admin\QrisSettingController as AdminQrisSettingController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\PublicSite\LandingController;
@@ -25,13 +34,44 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => redirect()->route('landing'))->name('dashboard');
-    Route::get('/payments', fn () => redirect()->route('landing'))->name('payments.index');
-    Route::get('/packages', fn () => redirect()->route('landing'))->name('packages.index');
-    Route::get('/promos', fn () => redirect()->route('landing'))->name('promos.index');
-    Route::get('/event-types', fn () => redirect()->route('landing'))->name('event-types.index');
-    Route::get('/themes', fn () => redirect()->route('landing'))->name('themes.index');
-    Route::get('/music-tracks', fn () => redirect()->route('landing'))->name('music-tracks.index');
-    Route::get('/qris', fn () => redirect()->route('landing'))->name('qris.edit');
-    Route::get('/settings', fn () => redirect()->route('landing'))->name('settings.edit');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/payments', [AdminPaymentVerificationController::class, 'index'])->name('payments.index');
+    Route::get('/payments/proofs/{confirmation}', [AdminPaymentVerificationController::class, 'proof'])->name('payments.proof');
+    Route::post('/payments/{order}/approve', [AdminPaymentVerificationController::class, 'approve'])->name('payments.approve');
+    Route::post('/payments/{order}/reject', [AdminPaymentVerificationController::class, 'reject'])->name('payments.reject');
+
+    Route::get('/packages', [AdminPackageController::class, 'index'])->name('packages.index');
+    Route::post('/packages', [AdminPackageController::class, 'store'])->name('packages.store');
+    Route::get('/packages/{package}/edit', [AdminPackageController::class, 'edit'])->name('packages.edit');
+    Route::put('/packages/{package}', [AdminPackageController::class, 'update'])->name('packages.update');
+    Route::delete('/packages/{package}', [AdminPackageController::class, 'destroy'])->name('packages.destroy');
+
+    Route::get('/promos', [AdminPromoController::class, 'index'])->name('promos.index');
+    Route::post('/promos', [AdminPromoController::class, 'store'])->name('promos.store');
+    Route::get('/promos/{promo}/edit', [AdminPromoController::class, 'edit'])->name('promos.edit');
+    Route::put('/promos/{promo}', [AdminPromoController::class, 'update'])->name('promos.update');
+    Route::delete('/promos/{promo}', [AdminPromoController::class, 'destroy'])->name('promos.destroy');
+
+    Route::get('/event-types', [AdminEventTypeController::class, 'index'])->name('event-types.index');
+    Route::post('/event-types', [AdminEventTypeController::class, 'store'])->name('event-types.store');
+    Route::put('/event-types/{eventType}', [AdminEventTypeController::class, 'update'])->name('event-types.update');
+    Route::delete('/event-types/{eventType}', [AdminEventTypeController::class, 'destroy'])->name('event-types.destroy');
+
+    Route::get('/themes', [AdminThemeController::class, 'index'])->name('themes.index');
+    Route::post('/themes', [AdminThemeController::class, 'store'])->name('themes.store');
+    Route::put('/themes/{theme}', [AdminThemeController::class, 'update'])->name('themes.update');
+    Route::delete('/themes/{theme}', [AdminThemeController::class, 'destroy'])->name('themes.destroy');
+
+    Route::get('/music-tracks', [AdminMusicTrackController::class, 'index'])->name('music-tracks.index');
+    Route::post('/music-tracks', [AdminMusicTrackController::class, 'store'])->name('music-tracks.store');
+    Route::patch('/music-tracks/{musicTrack}/toggle', [AdminMusicTrackController::class, 'toggle'])->name('music-tracks.toggle');
+    Route::delete('/music-tracks/{musicTrack}', [AdminMusicTrackController::class, 'destroy'])->name('music-tracks.destroy');
+
+    Route::get('/qris', [AdminQrisSettingController::class, 'edit'])->name('qris.edit');
+    Route::put('/qris', [AdminQrisSettingController::class, 'update'])->name('qris.update');
+    Route::delete('/qris', [AdminQrisSettingController::class, 'destroy'])->name('qris.destroy');
+
+    Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });
