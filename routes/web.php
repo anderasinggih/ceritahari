@@ -37,7 +37,7 @@ Route::get('/preview/{invitation}', [InvitationPublicController::class, 'preview
     ->middleware('auth')
     ->name('customer.invitations.preview');
 
-Route::middleware(['auth', 'role:customer'])->group(function () {
+Route::middleware(['auth', 'role:customer,admin'])->group(function () {
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
 
     Route::get('/invitations/create', [InvitationController::class, 'create'])->name('customer.invitations.create');

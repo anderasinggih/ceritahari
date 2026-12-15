@@ -75,4 +75,18 @@ class PublicAndAuthTest extends TestCase
             ->get('/admin')
             ->assertForbidden();
     }
+
+    public function test_admin_can_access_both_admin_panel_and_customer_studio(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Admin Utama',
+            'email' => 'admin-access@ceritahari.id',
+            'role' => 'admin',
+            'is_active' => true,
+            'password' => 'Password123!',
+        ]);
+
+        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/dashboard')->assertOk();
+    }
 }
