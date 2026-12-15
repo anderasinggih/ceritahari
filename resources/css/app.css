@@ -3,7 +3,75 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, Cambria, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.theme-editorial-ivory {
+    --inv-bg: #faf8f4;
+    --inv-surface: #ffffff;
+    --inv-border: #e6dfd5;
+    --inv-text: #1f1b18;
+    --inv-muted: #6c6258;
+    --inv-accent: #7c5a3c;
+    --inv-accent-ink: #ffffff;
+}
+
+.theme-monochrome-ink {
+    --inv-bg: #f6f6f5;
+    --inv-surface: #ffffff;
+    --inv-border: #dededd;
+    --inv-text: #111111;
+    --inv-muted: #575755;
+    --inv-accent: #18181b;
+    --inv-accent-ink: #ffffff;
+}
+
+.theme-botanical-sage {
+    --inv-bg: #f3f6f2;
+    --inv-surface: #ffffff;
+    --inv-border: #d7e2d5;
+    --inv-text: #1c2820;
+    --inv-muted: #526658;
+    --inv-accent: #3d5a45;
+    --inv-accent-ink: #ffffff;
+}
+
+.inv-canvas {
+    background-color: var(--inv-bg);
+    color: var(--inv-text);
+}
+
+.inv-surface {
+    background-color: var(--inv-surface);
+    border-color: var(--inv-border);
+}
+
+.inv-border {
+    border-color: var(--inv-border);
+}
+
+.inv-muted {
+    color: var(--inv-muted);
+}
+
+.inv-accent-text {
+    color: var(--inv-accent);
+}
+
+.inv-accent-btn {
+    background-color: var(--inv-accent);
+    color: var(--inv-accent-ink);
+}
+
+.inv-accent-btn:hover {
+    filter: brightness(0.94);
 }
