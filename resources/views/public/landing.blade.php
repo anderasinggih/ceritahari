@@ -128,7 +128,7 @@
             </div>
         </section>
 
-        <section id="cara-buat" class="border-b border-cream-300 bg-cream-200">
+        <section id="cara-buat" class="border-b border-cream-300 bg-white">
             <div class="mx-auto max-w-6xl px-6 py-18">
                 <x-ui.section-header title="Coba buat dulu, bayar kalau sudah cocok" />
                 <div class="mt-10 grid gap-6 md:grid-cols-3">

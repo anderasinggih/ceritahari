@@ -41,7 +41,7 @@ class OrderService
         $staticQris = $this->qrisSettings->requireStaticPayload();
         $expiryHours = $this->settings->requireInt('order_expiry_hours');
         if ($expiryHours <= 0) {
-            throw new RuntimeException('Pengaturan order_expiry_hours harus lebih besar dari 0.');
+            throw new RuntimeException('Layanan pembayaran sedang diperbarui. Silakan coba lagi nanti.');
         }
 
         $uniqueEnabled = $this->settings->requireBool('qris_unique_code_enabled');
@@ -145,7 +145,7 @@ class OrderService
     private function pickUniqueCode(int $subtotal, int $min, int $max): int
     {
         if ($min < 1 || $max < $min) {
-            throw new RuntimeException('Rentang kode unik QRIS di pengaturan tidak valid.');
+            throw new RuntimeException('Layanan pembayaran sedang diperbarui. Silakan coba lagi nanti.');
         }
 
         $usedAmounts = Order::query()
@@ -167,6 +167,6 @@ class OrderService
             }
         }
 
-        throw new RuntimeException('Rentang kode unik QRIS sedang penuh. Perluas rentang kode unik di pengaturan admin.');
+        throw new RuntimeException('Antrean pembayaran sedang penuh. Silakan coba beberapa saat lagi.');
     }
 }

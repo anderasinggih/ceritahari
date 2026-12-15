@@ -41,7 +41,7 @@ class QrisSettingsService
     {
         $info = $this->getInfo();
         if ($info === null) {
-            throw new RuntimeException('QRIS Statis belum diatur oleh admin. Silakan lengkapi di menu Admin -> QRIS Statis.');
+            throw new RuntimeException('Pembayaran QRIS sedang tidak tersedia. Silakan hubungi admin.');
         }
 
         return $info['payload'];

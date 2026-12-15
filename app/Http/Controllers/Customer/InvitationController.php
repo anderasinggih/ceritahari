@@ -92,7 +92,7 @@ class InvitationController extends Controller
         ]);
 
         if (SlugGuard::isReserved($validated['slug'])) {
-            return back()->withErrors(['slug' => 'Slug tersebut menggunakan jalur sistem. Pilih nama lain.'])->withInput();
+            return back()->withErrors(['slug' => 'Alamat link tidak tersedia. Pilih nama lain.'])->withInput();
         }
 
         $theme = Theme::query()->findOrFail($validated['theme_id']);

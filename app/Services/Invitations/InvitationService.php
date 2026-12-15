@@ -16,7 +16,7 @@ class InvitationService
     {
         $slug = Str::slug((string) $data['slug']);
         if ($slug === '' || SlugGuard::isReserved($slug)) {
-            throw new InvalidArgumentException('Alamat tautan (slug) tidak diizinkan atau menggunakan nama sistem.');
+            throw new InvalidArgumentException('Alamat link tidak tersedia. Pilih nama lain.');
         }
 
         $eventType = EventType::query()

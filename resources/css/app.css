@@ -10,10 +10,10 @@
     --font-serif: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-    --color-cream-50: #fdfcfa;
-    --color-cream-100: #faf8f4;
-    --color-cream-200: #f3eee7;
-    --color-cream-300: #e5ddd2;
+    --color-cream-50: #ffffff;
+    --color-cream-100: #ffffff;
+    --color-cream-200: #f7f4f0;
+    --color-cream-300: #e7dfd6;
     --color-cocoa-400: #9e7d64;
     --color-cocoa-500: #7f5f47;
     --color-cocoa-600: #664935;
@@ -215,9 +215,9 @@
 }
 
 .theme-editorial-ivory {
-    --inv-bg: #faf8f4;
+    --inv-bg: #ffffff;
     --inv-surface: #ffffff;
-    --inv-border: #e5ddd2;
+    --inv-border: #e7dfd6;
     --inv-text: #25170f;
     --inv-muted: #6c5544;
     --inv-accent: #563826;
@@ -225,9 +225,9 @@
 }
 
 .theme-monochrome-ink {
-    --inv-bg: #fbfaf7;
+    --inv-bg: #ffffff;
     --inv-surface: #ffffff;
-    --inv-border: #e4dcd2;
+    --inv-border: #e5ded6;
     --inv-text: #22160f;
     --inv-muted: #665143;
     --inv-accent: #3d271a;
@@ -235,9 +235,9 @@
 }
 
 .theme-botanical-sage {
-    --inv-bg: #f8f8f4;
+    --inv-bg: #ffffff;
     --inv-surface: #ffffff;
-    --inv-border: #e0ddd3;
+    --inv-border: #e2dfd7;
     --inv-text: #24211a;
     --inv-muted: #615b4f;
     --inv-accent: #584e35;
