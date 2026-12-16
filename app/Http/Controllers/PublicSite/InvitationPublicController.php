@@ -143,31 +143,42 @@ class InvitationPublicController extends Controller
                 'content_json' => ['heading' => 'Rangkaian Acara'],
             ]),
             new InvitationSection([
+                'section_key' => 'story',
+                'title' => 'Kisah Kami',
+                'is_enabled' => true,
+                'sort_order' => 5,
+                'content_json' => [
+                    'heading' => 'Dari Pertemuan Pertama',
+                    'subheading' => '2021 sampai 2026',
+                    'body' => "Pertama kali bertemu di sebuah acara kampus di Bandung pada tahun 2021. Obrolan ringan yang semula biasa saja perlahan tumbuh menjadi rasa saling percaya.\n\nSetelah melewati berbagai cerita bersama keluarga kedua belah pihak, kami mantap melangkah ke babak baru kehidupan berdua.",
+                ],
+            ]),
+            new InvitationSection([
                 'section_key' => 'gallery',
                 'title' => 'Galeri Foto',
                 'is_enabled' => true,
-                'sort_order' => 5,
+                'sort_order' => 6,
                 'content_json' => ['heading' => 'Galeri'],
             ]),
             new InvitationSection([
                 'section_key' => 'gifts',
                 'title' => 'Tanda Kasih',
                 'is_enabled' => true,
-                'sort_order' => 6,
+                'sort_order' => 7,
                 'content_json' => ['body' => 'Kehadiran dan doa restu Anda sudah cukup bagi kami. Apabila ingin menyampaikan tanda kasih, dapat melalui rekening berikut.'],
             ]),
             new InvitationSection([
                 'section_key' => 'rsvp',
                 'title' => 'Konfirmasi & Ucapan',
                 'is_enabled' => true,
-                'sort_order' => 7,
+                'sort_order' => 8,
                 'content_json' => ['heading' => 'Ucapan & Doa'],
             ]),
             new InvitationSection([
                 'section_key' => 'closing',
                 'title' => 'Penutup',
                 'is_enabled' => true,
-                'sort_order' => 8,
+                'sort_order' => 9,
                 'content_json' => [
                     'heading' => 'Terima Kasih',
                     'body' => 'Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
@@ -375,6 +386,10 @@ class InvitationPublicController extends Controller
             $coverUrl = str_starts_with($path, 'images/') ? asset($path) : asset('storage/'.$path);
         }
 
+        $coverVideoUrl = $invitation->cover_video_path !== null
+            ? asset('storage/'.$invitation->cover_video_path)
+            : null;
+
         $visitorHash = WishReactionService::visitorHash(
             (string) $request->ip(),
             (string) $request->userAgent(),
@@ -409,12 +424,17 @@ class InvitationPublicController extends Controller
             'guest' => $guest,
             'guestName' => $guestName,
             'coverUrl' => $coverUrl,
+            'coverVideoUrl' => $coverVideoUrl,
             'audioUrl' => $audioUrl,
             'isPreview' => $isPreview,
             'isDemo' => $isDemo,
             'showBranding' => ! ($invitation->package?->remove_branding ?? false),
             'allowRsvp' => $invitation->package?->allow_rsvp ?? true,
             'allowDigitalGift' => $invitation->package?->allow_digital_gift ?? true,
+            'layoutStyle' => $theme?->layout_style ?? 'editorial',
+            'openingVariant' => $theme?->opening_variant ?? 'envelope',
+            'overlayVariant' => $theme?->overlay_variant ?? 'none',
+            'isDarkTheme' => ThemeTemplateCatalog::isDarkStyle($theme?->style_token ?? 'theme-crimson-ribbon'),
             'ribbonVariant' => $theme?->ribbon_variant ?? 'none',
             'coverLayout' => $theme?->cover_layout ?? 'full_bleed',
             'elevationClass' => ThemeTemplateCatalog::elevationClass($theme?->card_elevation ?? 'soft'),

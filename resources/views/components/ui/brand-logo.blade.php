@@ -9,8 +9,8 @@
 @if ($variant === 'light')
     <img src="{{ asset('images/brand/logo-light.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass]) }}>
 @elseif ($variant === 'dark')
-    <img src="{{ asset('images/brand/logo.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass]) }}>
+    <img src="{{ asset('images/brand/logo-crimson.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass]) }}>
 @else
-    <img src="{{ asset('images/brand/logo.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass.' dark:hidden']) }}>
+    <img src="{{ asset('images/brand/logo-crimson.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass.' dark:hidden']) }}>
     <img src="{{ asset('images/brand/logo-light.png') }}" alt="Cerita Hari" {{ $attributes->merge(['class' => $heightClass.' hidden dark:block']) }}>
 @endif

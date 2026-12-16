@@ -15,6 +15,39 @@ class ThemeTemplateCatalog
             'theme-dusty-rose' => 'Mawar Debu (Putih & Mawar Lembut)',
             'theme-emerald-silk' => 'Zamrud Malam (Hijau Zamrud & Emas)',
             'theme-monochrome-ink' => 'Coklat Espresso (Espresso & Krem)',
+            'theme-nikahflix' => 'Nikahflix Cinema (Gelap & Merah Sinema)',
+            'theme-playlist-cinta' => 'Playlist Cinta (Gelap & Hijau Musik)',
+        ];
+    }
+
+    public static function layoutStyles(): array
+    {
+        return [
+            'editorial' => 'Editorial Elegan',
+            'netflix' => 'Konsep Cinema (Ala Netflix)',
+            'spotify' => 'Konsep Playlist (Ala Spotify)',
+        ];
+    }
+
+    public static function openingVariants(): array
+    {
+        return [
+            'envelope' => 'Amplop Segel Lilin Terbuka',
+            'ribbon_curtain' => 'Tirai Pita Satin Terbuka',
+            'petal_veil' => 'Sampul Kelopak Bunga Halus',
+            'cinema_intro' => 'Poster Film & Tombol Putar',
+            'music_card' => 'Kartu Album & Pemutar Lagu',
+        ];
+    }
+
+    public static function overlayVariants(): array
+    {
+        return [
+            'none' => 'Tanpa Overlay',
+            'satin_ribbon' => 'Pita Satin Mengalir',
+            'falling_petals' => 'Kelopak Bunga Jatuh Halus',
+            'film_grain' => 'Garis Bingkai Sinema',
+            'equalizer' => 'Gelombang Musik Halus',
         ];
     }
 
@@ -96,5 +129,15 @@ class ThemeTemplateCatalog
             'dark' => 'map-tone-dark',
             default => 'map-tone-warm',
         };
+    }
+
+    public static function isDarkStyle(string $styleToken): bool
+    {
+        return in_array($styleToken, [
+            'theme-emerald-silk',
+            'theme-monochrome-ink',
+            'theme-nikahflix',
+            'theme-playlist-cinta',
+        ], true);
     }
 }

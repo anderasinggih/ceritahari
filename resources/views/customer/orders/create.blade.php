@@ -1,7 +1,7 @@
 @php
     use App\Support\MoneyFormatter;
 @endphp
-<x-layouts.dashboard :title="'Aktifkan Undangan — '.$invitation->title" :siteName="$siteName" area="customer">
+<x-layouts.dashboard :title="'Aktifkan Undangan | '.$invitation->title" :siteName="$siteName" area="customer">
     <div x-data="{
         selectedPackageId: '{{ old('package_id', $packages->first()?->id) }}',
         promoCode: '{{ old('promo_code', '') }}',
@@ -42,7 +42,7 @@
         <div class="rounded-xl border border-stone-200 bg-white p-5 text-sm dark:border-stone-800 dark:bg-stone-900">
             <div class="text-xs text-stone-500">Undangan yang akan diaktifkan</div>
             <div class="mt-1 font-semibold">{{ $invitation->title }}</div>
-            <div class="mt-0.5 font-mono text-xs text-stone-500">/{{ $invitation->slug }} · Tema {{ $invitation->theme->name }} (Tier {{ ucfirst($invitation->theme->tier_level) }})</div>
+            <div class="mt-0.5 font-mono text-xs text-stone-500">/{{ $invitation->slug }} | Tema {{ $invitation->theme->name }} (Tier {{ ucfirst($invitation->theme->tier_level) }})</div>
         </div>
 
         <form method="POST" action="{{ route('customer.orders.store', $invitation) }}" class="space-y-6">

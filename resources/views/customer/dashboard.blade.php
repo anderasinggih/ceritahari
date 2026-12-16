@@ -60,10 +60,10 @@
                         <div class="mt-3 text-xs text-stone-500 dark:text-stone-400">
                             Tema: {{ $invitation->theme->name }}
                             @if ($invitation->package)
-                                · Paket {{ $invitation->package->name }}
+                                | Paket {{ $invitation->package->name }}
                             @endif
                             @if ($invitation->expires_at)
-                                · Aktif hingga {{ $invitation->expires_at->format('d M Y') }}
+                                | Aktif hingga {{ $invitation->expires_at->format('d M Y') }}
                             @endif
                         </div>
                     </div>

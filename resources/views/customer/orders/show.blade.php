@@ -8,14 +8,14 @@
         default => 'neutral',
     };
 @endphp
-<x-layouts.dashboard :title="'Pembayaran — '.$order->order_code" :siteName="$siteName" area="customer">
+<x-layouts.dashboard :title="'Pembayaran | '.$order->order_code" :siteName="$siteName" area="customer">
     <div class="grid gap-8 lg:grid-cols-12">
         <div class="space-y-6 lg:col-span-6">
             <div class="rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
                 <div class="flex items-center justify-between border-b border-stone-200 pb-4 dark:border-stone-800">
                     <div>
                         <div class="font-mono text-sm font-semibold">{{ $order->order_code }}</div>
-                        <div class="text-xs text-stone-500">{{ $order->invitation->title }} · Paket {{ $order->package->name }}</div>
+                        <div class="text-xs text-stone-500">{{ $order->invitation->title }} | Paket {{ $order->package->name }}</div>
                     </div>
                     <x-ui.badge :tone="$tone">{{ strtoupper(str_replace('_', ' ', $order->status)) }}</x-ui.badge>
                 </div>
@@ -44,7 +44,7 @@
                 </dl>
 
                 <div class="mt-6 flex flex-col items-center rounded-xl border border-stone-200 bg-stone-50 p-6 dark:border-stone-800 dark:bg-stone-950" x-data="qrisRenderer(@js($order->qris_dynamic_payload))">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">QRIS Dinamis · Nominal Otomatis</div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">QRIS Dinamis (Nominal Otomatis)</div>
                     <div class="mt-1 text-sm font-medium">{{ $merchantName }} ({{ $merchantCity }})</div>
                     <canvas x-ref="canvas" class="mt-4 rounded-lg border border-stone-200 bg-white p-2"></canvas>
                     <p x-show="error" x-text="error" class="mt-2 text-xs text-red-600"></p>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventTypeController as AdminEventTypeController;
+use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
 use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController;
 use App\Http\Controllers\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Admin\PaymentVerificationController as AdminPaymentVerificationController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\PromoController as AdminPromoController;
 use App\Http\Controllers\Admin\QrisSettingController as AdminQrisSettingController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
@@ -45,6 +47,7 @@ Route::middleware(['auth', 'role:customer,admin'])->group(function () {
     Route::post('/invitations', [InvitationController::class, 'store'])->name('customer.invitations.store');
     Route::get('/invitations/{invitation}/edit', [InvitationController::class, 'edit'])->name('customer.invitations.edit');
     Route::put('/invitations/{invitation}', [InvitationController::class, 'update'])->name('customer.invitations.update');
+    Route::put('/invitations/{invitation}/inline-save', [InvitationController::class, 'saveInline'])->name('customer.invitations.inline-save');
     Route::put('/invitations/{invitation}/sections', [InvitationController::class, 'updateSections'])->name('customer.invitations.sections.update');
     Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('customer.invitations.destroy');
 
@@ -73,6 +76,12 @@ Route::middleware(['auth', 'role:customer,admin'])->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
+
+    Route::get('/invitations', [AdminInvitationController::class, 'index'])->name('invitations.index');
+    Route::patch('/invitations/{invitation}/status', [AdminInvitationController::class, 'updateStatus'])->name('invitations.status');
 
     Route::get('/payments', [AdminPaymentVerificationController::class, 'index'])->name('payments.index');
     Route::get('/payments/proofs/{confirmation}', [AdminPaymentVerificationController::class, 'proof'])->name('payments.proof');

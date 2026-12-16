@@ -1,4 +1,4 @@
-<x-layouts.dashboard :title="'Tamu & RSVP — '.$invitation->title" :siteName="$siteName" area="customer">
+<x-layouts.dashboard :title="'Tamu & RSVP | '.$invitation->title" :siteName="$siteName" area="customer">
     <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
             <div class="text-xs text-stone-500">Total Tamu</div>
@@ -43,7 +43,7 @@
                                 <tr>
                                     <td class="px-4 py-3">
                                         <div class="font-medium">{{ $guest->name }}</div>
-                                        <div class="text-xs text-stone-500">{{ $guest->group_label ?: 'Umum' }} · Kuota {{ $guest->quota }}</div>
+                                        <div class="text-xs text-stone-500">{{ $guest->group_label ?: 'Umum' }} | Kuota {{ $guest->quota }}</div>
                                     </td>
                                     <td class="px-4 py-3 text-xs">
                                         @if ($guest->rsvp_status === 'attending')

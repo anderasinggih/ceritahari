@@ -1,4 +1,4 @@
-<x-layouts.dashboard :title="'Ubah Promo — '.$promo->code" :siteName="$siteName" area="admin">
+<x-layouts.dashboard :title="'Ubah Promo | '.$promo->code" :siteName="$siteName" area="admin">
     <form method="POST" action="{{ route('admin.promos.update', $promo) }}" class="max-w-2xl space-y-4 rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
         @csrf
         @method('PUT')

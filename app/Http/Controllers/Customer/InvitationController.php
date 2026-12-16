@@ -11,6 +11,7 @@ use App\Services\Invitations\InvitationService;
 use App\Services\Invitations\QuotaGuardService;
 use App\Services\Invitations\SlugGuard;
 use App\Services\Settings\SettingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -88,6 +89,7 @@ class InvitationController extends Controller
             'event_date' => ['nullable', 'date'],
             'music_track_id' => ['nullable', 'integer', Rule::exists('music_tracks', 'id')->where('is_active', true)],
             'cover_image' => ['nullable', 'image', 'max:4096'],
+            'cover_video' => ['nullable', 'file', 'mimes:mp4,webm', 'max:20480'],
             'custom_music' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a', 'max:10240'],
         ]);
 
@@ -112,6 +114,23 @@ class InvitationController extends Controller
             $coverPath = $request->file('cover_image')->store("invitations/{$invitation->id}/cover", 'public');
         }
 
+        $coverVideoPath = $invitation->cover_video_path;
+        if ($request->boolean('remove_cover_video') && $coverVideoPath !== null) {
+            Storage::disk('public')->delete($coverVideoPath);
+            $coverVideoPath = null;
+        }
+        if ($request->hasFile('cover_video')) {
+            try {
+                $this->quotaGuard->ensureCanUploadCoverVideo($invitation);
+            } catch (RuntimeException $e) {
+                return back()->withErrors(['cover_video' => $e->getMessage()])->withInput();
+            }
+            if ($coverVideoPath !== null) {
+                Storage::disk('public')->delete($coverVideoPath);
+            }
+            $coverVideoPath = $request->file('cover_video')->store("invitations/{$invitation->id}/video", 'public');
+        }
+
         $customMusicPath = $invitation->custom_music_path;
         if ($request->boolean('remove_custom_music') && $customMusicPath !== null) {
             Storage::disk('public')->delete($customMusicPath);
@@ -134,6 +153,7 @@ class InvitationController extends Controller
             'event_date' => $validated['event_date'] ?? null,
             'music_track_id' => $validated['music_track_id'] ?: null,
             'cover_image_path' => $coverPath,
+            'cover_video_path' => $coverVideoPath,
             'custom_music_path' => $customMusicPath,
         ]);
 
@@ -160,7 +180,54 @@ class InvitationController extends Controller
 
         $this->invitationService->syncSections($invitation->load('sections'), $validated['sections']);
 
-        return back()->with('status', 'Susunan dan isi blok modular berhasil disimpan.');
+        return back()->with('status', 'Susunan dan isi blok berhasil disimpan.');
+    }
+
+    public function saveInline(Request $request, Invitation $invitation): JsonResponse
+    {
+        $this->authorizeOwnership($request, $invitation);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'theme_id' => ['required', 'integer', Rule::exists('themes', 'id')->where('is_active', true)],
+            'event_date' => ['nullable', 'date'],
+            'music_track_id' => ['nullable', 'integer', Rule::exists('music_tracks', 'id')->where('is_active', true)],
+            'sections' => ['required', 'array'],
+            'sections.*.is_enabled' => ['nullable', 'boolean'],
+            'sections.*.title' => ['required', 'string', 'max:140'],
+            'sections.*.sort_order' => ['required', 'integer', 'min:1', 'max:99'],
+            'sections.*.heading' => ['nullable', 'string', 'max:200'],
+            'sections.*.subheading' => ['nullable', 'string', 'max:255'],
+            'sections.*.body' => ['nullable', 'string', 'max:2000'],
+            'sections.*.primary_name' => ['nullable', 'string', 'max:140'],
+            'sections.*.primary_detail' => ['nullable', 'string', 'max:255'],
+            'sections.*.secondary_name' => ['nullable', 'string', 'max:140'],
+            'sections.*.secondary_detail' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $theme = Theme::query()->findOrFail($validated['theme_id']);
+        if ($invitation->package !== null) {
+            try {
+                $this->quotaGuard->ensureThemeAllowedForPackage($theme, $invitation->package);
+            } catch (RuntimeException $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+        }
+
+        $invitation->update([
+            'title' => trim($validated['title']),
+            'theme_id' => $theme->id,
+            'event_date' => $validated['event_date'] ?? null,
+            'music_track_id' => ! empty($validated['music_track_id']) ? (int) $validated['music_track_id'] : null,
+        ]);
+
+        $this->invitationService->syncSections($invitation->load('sections'), $validated['sections']);
+
+        return response()->json([
+            'saved' => true,
+            'message' => 'Perubahan kanvas tersimpan.',
+            'saved_at' => now()->format('H:i:s'),
+        ]);
     }
 
     public function destroy(Request $request, Invitation $invitation): RedirectResponse

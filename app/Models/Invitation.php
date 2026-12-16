@@ -20,6 +20,7 @@ class Invitation extends Model
         'timezone',
         'status',
         'cover_image_path',
+        'cover_video_path',
         'custom_music_path',
         'published_at',
         'expires_at',

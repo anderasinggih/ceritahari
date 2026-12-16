@@ -3,11 +3,14 @@
         ? (str_starts_with($theme->preview_image_path, 'images/') ? asset($theme->preview_image_path) : asset('storage/'.$theme->preview_image_path))
         : asset('images/demo/wedding-crimson.jpg');
 @endphp
-<x-layouts.dashboard :title="$isEditing ? 'Template Editor — '.$theme->name : 'Buat Template Tema Baru'" :siteName="$siteName" area="admin">
+<x-layouts.dashboard :title="$isEditing ? 'Template Editor | '.$theme->name : 'Buat Template Tema Baru'" :siteName="$siteName" area="admin">
     <div
         x-data="{
             name: @js(old('name', $theme->name ?? 'Template Baru')),
             styleToken: @js(old('style_token', $theme->style_token ?? 'theme-crimson-ribbon')),
+            layoutStyle: @js(old('layout_style', $theme->layout_style ?? 'editorial')),
+            openingVariant: @js(old('opening_variant', $theme->opening_variant ?? 'envelope')),
+            overlayVariant: @js(old('overlay_variant', $theme->overlay_variant ?? 'satin_ribbon')),
             ribbonVariant: @js(old('ribbon_variant', $theme->ribbon_variant ?? 'bow_top')),
             coverLayout: @js(old('cover_layout', $theme->cover_layout ?? 'full_bleed')),
             cardElevation: @js(old('card_elevation', $theme->card_elevation ?? 'deep')),
@@ -53,6 +56,33 @@
                 <div>
                     <label class="ui-label">Kode Unik</label>
                     <input name="code" type="text" value="{{ old('code', $theme->code) }}" required placeholder="pita-merah-modern" class="ui-input mt-1">
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                    <label class="ui-label">Konsep Tata Letak</label>
+                    <select name="layout_style" x-model="layoutStyle" class="ui-input mt-1">
+                        @foreach ($layoutStyles as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ui-label">Animasi Pembuka</label>
+                    <select name="opening_variant" x-model="openingVariant" class="ui-input mt-1">
+                        @foreach ($openingVariants as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ui-label">Overlay Atmosfer</label>
+                    <select name="overlay_variant" x-model="overlayVariant" class="ui-input mt-1">
+                        @foreach ($overlayVariants as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 

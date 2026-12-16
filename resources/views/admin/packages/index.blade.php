@@ -120,6 +120,7 @@
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_rsvp" value="1" checked> RSVP &amp; Ucapan</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_digital_gift" value="1" checked> Amplop Digital</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_custom_music" value="1"> Musik Custom</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="allow_cover_video" value="1"> Video Sampul Looping</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_qr_checkin" value="1"> QR Check-in</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="remove_branding" value="1"> Hapus Branding</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="is_featured" value="1"> Tandai Populer</label>

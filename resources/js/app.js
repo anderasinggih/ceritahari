@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import Chart from 'chart.js/auto';
 import L from 'leaflet';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
@@ -283,6 +284,69 @@ Alpine.data('wishReaction', (endpoint, initialCounts, initialActive = []) => ({
             }
         } finally {
             this.busy = false;
+        }
+    },
+}));
+
+Alpine.data('adminChart', (config) => ({
+    chart: null,
+    init() {
+        this.$nextTick(() => {
+            const canvas = this.$refs.canvas;
+            if (!canvas) {
+                return;
+            }
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(37,23,15,0.08)';
+            const tickColor = isDark ? '#d8c5b6' : '#6c4d3c';
+            const type = config.type || 'line';
+            const datasets = (config.datasets || []).map((ds, idx) => ({
+                label: ds.label,
+                data: ds.data,
+                borderColor: ds.color || (idx === 0 ? '#851b2b' : '#25170f'),
+                backgroundColor: ds.fillColor || (type === 'bar' ? (idx === 0 ? 'rgba(133,27,43,0.85)' : 'rgba(37,23,15,0.75)') : 'rgba(133,27,43,0.12)'),
+                borderWidth: 2,
+                borderRadius: type === 'bar' ? 8 : 0,
+                tension: 0.35,
+                fill: type === 'line',
+                pointRadius: type === 'line' ? 3 : 0,
+            }));
+            this.chart = new Chart(canvas, {
+                type,
+                data: {
+                    labels: config.labels || [],
+                    datasets,
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: datasets.length > 1 || type === 'doughnut',
+                            labels: {
+                                color: tickColor,
+                                font: { family: 'Poppins, sans-serif', size: 11 },
+                            },
+                        },
+                    },
+                    scales: type === 'doughnut' ? {} : {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
+                        },
+                    },
+                },
+            });
+        });
+    },
+    destroy() {
+        if (this.chart) {
+            this.chart.destroy();
         }
     },
 }));

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} — {{ $siteName }}</title>
+    <title>{{ $title }} | {{ $siteName }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,6 +23,8 @@
                 @if ($area === 'admin')
                     <a href="{{ route('admin.dashboard') }}" class="ui-nav-link {{ request()->routeIs('admin.dashboard') ? 'ui-nav-link-active' : '' }}">Ringkasan</a>
                     <a href="{{ route('admin.payments.index') }}" class="ui-nav-link {{ request()->routeIs('admin.payments.*') ? 'ui-nav-link-active' : '' }}">Validasi Pembayaran</a>
+                    <a href="{{ route('admin.invitations.index') }}" class="ui-nav-link {{ request()->routeIs('admin.invitations.*') ? 'ui-nav-link-active' : '' }}">Semua Undangan</a>
+                    <a href="{{ route('admin.users.index') }}" class="ui-nav-link {{ request()->routeIs('admin.users.*') ? 'ui-nav-link-active' : '' }}">Pengguna</a>
                     <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-cocoa-400">Katalog</div>
                     <a href="{{ route('admin.packages.index') }}" class="ui-nav-link {{ request()->routeIs('admin.packages.*') ? 'ui-nav-link-active' : '' }}">Paket &amp; Harga</a>
                     <a href="{{ route('admin.promos.index') }}" class="ui-nav-link {{ request()->routeIs('admin.promos.*') ? 'ui-nav-link-active' : '' }}">Kode Promo</a>
@@ -80,6 +82,8 @@
                     @if ($area === 'admin')
                         <a href="{{ route('admin.dashboard') }}" class="ui-nav-link">Ringkasan</a>
                         <a href="{{ route('admin.payments.index') }}" class="ui-nav-link">Validasi Pembayaran</a>
+                        <a href="{{ route('admin.invitations.index') }}" class="ui-nav-link">Semua Undangan</a>
+                        <a href="{{ route('admin.users.index') }}" class="ui-nav-link">Pengguna</a>
                         <a href="{{ route('admin.packages.index') }}" class="ui-nav-link">Paket &amp; Harga</a>
                         <a href="{{ route('admin.promos.index') }}" class="ui-nav-link">Kode Promo</a>
                         <a href="{{ route('admin.event-types.index') }}" class="ui-nav-link">Jenis Acara</a>

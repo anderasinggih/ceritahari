@@ -1,4 +1,4 @@
-<x-layouts.dashboard :title="'Ubah Paket — '.$package->name" :siteName="$siteName" area="admin">
+<x-layouts.dashboard :title="'Ubah Paket | '.$package->name" :siteName="$siteName" area="admin">
     <form method="POST" action="{{ route('admin.packages.update', $package) }}" class="max-w-2xl space-y-4 rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
         @csrf
         @method('PUT')
@@ -61,6 +61,7 @@
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_rsvp" value="1" {{ old('allow_rsvp', $package->allow_rsvp) ? 'checked' : '' }}> RSVP &amp; Ucapan</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_digital_gift" value="1" {{ old('allow_digital_gift', $package->allow_digital_gift) ? 'checked' : '' }}> Amplop Digital</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_custom_music" value="1" {{ old('allow_custom_music', $package->allow_custom_music) ? 'checked' : '' }}> Musik Custom</label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="allow_cover_video" value="1" {{ old('allow_cover_video', $package->allow_cover_video) ? 'checked' : '' }}> Video Sampul Looping</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_qr_checkin" value="1" {{ old('allow_qr_checkin', $package->allow_qr_checkin) ? 'checked' : '' }}> QR Check-in</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="remove_branding" value="1" {{ old('remove_branding', $package->remove_branding) ? 'checked' : '' }}> Hapus Branding</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $package->is_featured) ? 'checked' : '' }}> Tandai Populer</label>

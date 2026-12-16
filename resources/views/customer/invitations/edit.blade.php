@@ -1,479 +1,602 @@
 @php
-    $themeMetaMap = $themes->mapWithKeys(fn ($t) => [
+    $themeMap = $themes->mapWithKeys(fn ($t) => [
         (string) $t->id => [
             'name' => $t->name,
             'style_token' => $t->style_token,
+            'layout_style' => $t->layout_style ?? 'editorial',
             'ribbon_variant' => $t->ribbon_variant ?? 'none',
             'cover_layout' => $t->cover_layout ?? 'full_bleed',
             'card_elevation' => $t->card_elevation ?? 'soft',
-            'preview_url' => $t->preview_image_path
+            'preview_image' => $t->preview_image_path
                 ? (str_starts_with($t->preview_image_path, 'images/') ? asset($t->preview_image_path) : asset('storage/'.$t->preview_image_path))
                 : asset('images/demo/wedding-crimson.jpg'),
         ],
     ]);
 
-    $initialSections = $invitation->sections->mapWithKeys(fn ($s) => [
-        (string) $s->id => [
-            'id' => $s->id,
-            'section_key' => $s->section_key,
-            'title' => $s->title,
-            'is_enabled' => (bool) $s->is_enabled,
-            'sort_order' => (int) $s->sort_order,
-            'heading' => (string) ($s->content_json['heading'] ?? ''),
-            'subheading' => (string) ($s->content_json['subheading'] ?? ''),
-            'body' => (string) ($s->content_json['body'] ?? ''),
-            'primary_name' => (string) ($s->content_json['primary_name'] ?? ''),
-            'primary_detail' => (string) ($s->content_json['primary_detail'] ?? ''),
-            'secondary_name' => (string) ($s->content_json['secondary_name'] ?? ''),
-            'secondary_detail' => (string) ($s->content_json['secondary_detail'] ?? ''),
-        ],
-    ]);
-
-    $initialCoverUrl = $invitation->cover_image_path
+    $coverPreview = $invitation->cover_image_path
         ? asset('storage/'.$invitation->cover_image_path)
-        : ($themeMetaMap[(string) $invitation->theme_id]['preview_url'] ?? asset('images/demo/wedding-crimson.jpg'));
+        : ($themeMap[(string) $invitation->theme_id]['preview_image'] ?? asset('images/demo/wedding-crimson.jpg'));
 
-    $firstSectionId = (string) ($invitation->sections->first()?->id ?? '');
+    $coverVideoPreview = $invitation->cover_video_path
+        ? asset('storage/'.$invitation->cover_video_path)
+        : '';
+
+    $sectionsState = $invitation->sections->mapWithKeys(function ($sec) {
+        $c = $sec->content_json ?? [];
+
+        return [
+            $sec->section_key => [
+                'id' => $sec->id,
+                'section_key' => $sec->section_key,
+                'title' => $sec->title,
+                'sort_order' => $sec->sort_order,
+                'is_enabled' => (bool) $sec->is_enabled,
+                'heading' => (string) ($c['heading'] ?? ''),
+                'subheading' => (string) ($c['subheading'] ?? ''),
+                'body' => (string) ($c['body'] ?? ''),
+                'primary_name' => (string) ($c['primary_name'] ?? ''),
+                'primary_detail' => (string) ($c['primary_detail'] ?? ''),
+                'secondary_name' => (string) ($c['secondary_name'] ?? ''),
+                'secondary_detail' => (string) ($c['secondary_detail'] ?? ''),
+            ],
+        ];
+    });
 @endphp
-<x-layouts.dashboard :title="'Editor Langsung — '.$invitation->title" :siteName="$siteName" area="customer">
+<x-layouts.dashboard :title="'Kanvas Langsung | '.$invitation->title" :siteName="$siteName" area="customer">
     <div
         x-data="{
-            tab: 'konten',
-            mobilePane: 'edit',
-            selectedSectionId: @js($firstSectionId),
-            title: @js($invitation->title),
-            eventDate: @js($invitation->event_date?->format('Y-m-d') ?? ''),
-            themeId: @js((string) $invitation->theme_id),
-            themes: @js($themeMetaMap),
-            sections: @js($initialSections),
-            coverUrl: @js($initialCoverUrl),
-            hasCustomCover: @js($invitation->cover_image_path !== null),
+            drawer: 'none',
+            saving: false,
+            dirty: false,
+            saveNotice: '',
+            saveError: '',
+            title: @js(old('title', $invitation->title)),
+            themeId: @js((string) old('theme_id', $invitation->theme_id)),
+            eventDate: @js(old('event_date', $invitation->event_date?->format('Y-m-d') ?? '')),
+            musicTrackId: @js((string) old('music_track_id', $invitation->music_track_id ?? '')),
+            coverPreview: @js($coverPreview),
+            coverVideoPreview: @js($coverVideoPreview),
+            themes: @js($themeMap),
+            sections: @js($sectionsState),
+            playingTrackId: '',
             currentTheme() {
                 return this.themes[this.themeId] || Object.values(this.themes)[0];
             },
-            activeCover() {
-                return this.hasCustomCover ? this.coverUrl : this.currentTheme().preview_url;
+            updateField(key, field, event) {
+                if (!this.sections[key]) return;
+                this.sections[key][field] = event.target.innerText.trim();
+                if (key === 'cover' && field === 'heading' && this.sections[key][field] !== '') {
+                    this.title = this.sections[key][field];
+                }
+                this.dirty = true;
+                this.saveNotice = '';
             },
-            sortedSections() {
-                return Object.values(this.sections).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+            toggleSection(key) {
+                if (!this.sections[key]) return;
+                this.sections[key].is_enabled = !this.sections[key].is_enabled;
+                this.dirty = true;
             },
-            selectBlock(sectionId, targetTab = 'konten') {
-                this.selectedSectionId = String(sectionId);
-                this.tab = targetTab;
-                this.mobilePane = 'edit';
+            previewTrack(trackId, url) {
+                const audio = this.$refs.trackPreview;
+                if (!audio) return;
+                if (this.playingTrackId === trackId) {
+                    audio.pause();
+                    this.playingTrackId = '';
+                    return;
+                }
+                audio.src = url;
+                audio.play().then(() => { this.playingTrackId = trackId; }).catch(() => {});
             },
-            previewCoverFile(event) {
-                const file = event.target.files?.[0];
-                if (!file) return;
-                this.coverUrl = URL.createObjectURL(file);
-                this.hasCustomCover = true;
-            },
-            elevationClass() {
-                const el = this.currentTheme().card_elevation;
-                if (el === 'deep') return 'inv-elev-deep';
-                if (el === 'flat_hairline') return 'inv-elev-flat';
-                return 'inv-elev-soft';
+            async saveCanvas() {
+                if (this.saving) return;
+                this.saving = true;
+                this.saveError = '';
+                this.saveNotice = '';
+                const payloadSections = {};
+                Object.values(this.sections).forEach((sec) => {
+                    payloadSections[sec.id] = {
+                        title: sec.title,
+                        sort_order: sec.sort_order,
+                        is_enabled: sec.is_enabled ? 1 : 0,
+                        heading: sec.heading,
+                        subheading: sec.subheading,
+                        body: sec.body,
+                        primary_name: sec.primary_name,
+                        primary_detail: sec.primary_detail,
+                        secondary_name: sec.secondary_name,
+                        secondary_detail: sec.secondary_detail,
+                    };
+                });
+                try {
+                    const res = await fetch(@js(route('customer.invitations.inline-save', $invitation)), {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        },
+                        body: JSON.stringify({
+                            title: this.title,
+                            theme_id: Number(this.themeId),
+                            event_date: this.eventDate || null,
+                            music_track_id: this.musicTrackId ? Number(this.musicTrackId) : null,
+                            sections: payloadSections,
+                        }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        this.saveError = data.message || 'Gagal menyimpan perubahan.';
+                        return;
+                    }
+                    this.dirty = false;
+                    this.saveNotice = 'Tersimpan pukul ' + data.saved_at;
+                } catch {
+                    this.saveError = 'Koneksi terputus saat menyimpan.';
+                } finally {
+                    this.saving = false;
+                }
             }
         }"
         class="space-y-5"
     >
-        <div class="ui-card flex flex-col gap-3 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
-            <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1 text-xs sm:pb-0">
-                <button type="button" x-on:click="tab = 'konten'; mobilePane = 'edit'" :class="tab === 'konten' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-cream-200 text-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Isi &amp; Bagian</button>
-                <button type="button" x-on:click="tab = 'tema'; mobilePane = 'edit'" :class="tab === 'tema' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-cream-200 text-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Tema &amp; Musik</button>
-                <button type="button" x-on:click="tab = 'jadwal'; mobilePane = 'edit'" :class="tab === 'jadwal' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-cream-200 text-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Jadwal &amp; Peta ({{ $invitation->events->count() }})</button>
-                <button type="button" x-on:click="tab = 'galeri'; mobilePane = 'edit'" :class="tab === 'galeri' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-cream-200 text-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Galeri ({{ $invitation->galleries->count() }})</button>
-                <button type="button" x-on:click="tab = 'hadiah'; mobilePane = 'edit'" :class="tab === 'hadiah' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-cream-200 text-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Amplop ({{ $invitation->gifts->count() }})</button>
+        <audio x-ref="trackPreview" class="hidden"></audio>
+
+        <div class="ui-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Ketuk teks langsung di undangan untuk mengedit</span>
+                <span x-show="dirty" x-cloak class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">Belum disimpan</span>
+                <span x-show="saveNotice !== ''" x-cloak x-text="saveNotice" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900"></span>
+                <span x-show="saveError !== ''" x-cloak x-text="saveError" class="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-medium text-red-900"></span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <x-ui.button variant="secondary" size="sm" :href="route('customer.guests.index', $invitation)">Tamu &amp; RSVP</x-ui.button>
-                <x-ui.button variant="secondary" size="sm" :href="route('customer.invitations.preview', $invitation)" target="_blank">Buka Fullscreen</x-ui.button>
-                @if (! $invitation->isCurrentlyActive())
-                    <x-ui.button size="sm" :href="route('customer.orders.create', $invitation)">Aktifkan</x-ui.button>
+            <div class="flex flex-wrap items-center gap-2">
+                <select x-model="themeId" x-on:change="dirty = true" aria-label="Pilih tema" class="ui-input w-40 py-1.5 text-xs">
+                    @foreach ($themes as $theme)
+                        <option value="{{ $theme->id }}">{{ $theme->name }}</option>
+                    @endforeach
+                </select>
+                <x-ui.button size="sm" x-on:click="saveCanvas()" x-bind:disabled="saving">
+                    <span x-text="saving ? 'Menyimpan...' : 'Simpan Kanvas'"></span>
+                </x-ui.button>
+                <x-ui.button variant="secondary" size="sm" x-on:click="drawer = (drawer === 'settings' ? 'none' : 'settings')">
+                    Media &amp; Musik
+                </x-ui.button>
+                <x-ui.button variant="secondary" size="sm" x-on:click="drawer = (drawer === 'sections' ? 'none' : 'sections')">
+                    Blok Halaman
+                </x-ui.button>
+                <x-ui.button variant="secondary" size="sm" :href="route('customer.invitations.preview', $invitation)" target="_blank">
+                    Pratinjau
+                </x-ui.button>
+                <x-ui.button variant="secondary" size="sm" :href="route('customer.guests.index', $invitation)">
+                    Tamu &amp; RSVP
+                </x-ui.button>
+                @if ($invitation->status !== 'active')
+                    <x-ui.button size="sm" :href="route('customer.orders.create', $invitation)">
+                        Aktifkan
+                    </x-ui.button>
                 @endif
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 lg:hidden">
-            <button type="button" x-on:click="mobilePane = 'edit'" :class="mobilePane === 'edit' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-white text-cocoa-800 shadow-sm'" class="rounded-xl py-2.5 text-xs font-semibold">Edit Konten</button>
-            <button type="button" x-on:click="mobilePane = 'preview'" :class="mobilePane === 'preview' ? 'bg-crimson-700 text-white shadow-sm' : 'bg-white text-cocoa-800 shadow-sm'" class="rounded-xl py-2.5 text-xs font-semibold">Lihat Pratinjau HP</button>
-        </div>
-
         <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <div :class="mobilePane === 'edit' ? 'block' : 'hidden lg:block'" class="space-y-5 lg:col-span-6">
-                <div x-show="tab === 'konten'">
-                    <form method="POST" action="{{ route('customer.invitations.sections.update', $invitation) }}" class="space-y-4">
-                        @csrf
-                        @method('PUT')
+            <div :class="drawer === 'none' ? 'lg:col-span-12' : 'lg:col-span-7'" class="flex flex-col items-center">
+                <div class="w-full max-w-[400px] sm:phone-frame sm:overflow-hidden">
+                    <div :class="currentTheme().style_token" class="inv-canvas max-h-[80vh] overflow-y-auto no-scrollbar rounded-2xl shadow-2xl sm:rounded-none sm:shadow-none">
+                        <section class="relative flex min-h-[540px] flex-col justify-between overflow-hidden text-white">
+                            <template x-if="coverVideoPreview !== ''">
+                                <video autoplay muted loop playsinline class="absolute inset-0 h-full w-full object-cover">
+                                    <source :src="coverVideoPreview">
+                                </video>
+                            </template>
+                            <template x-if="coverVideoPreview === ''">
+                                <img :src="coverPreview" alt="Sampul" class="absolute inset-0 h-full w-full object-cover">
+                            </template>
+                            <div class="inv-cover-scrim absolute inset-0"></div>
 
-                        <div class="ui-card p-5">
-                            <div class="mb-3 flex items-center justify-between">
-                                <h2 class="text-sm font-semibold">Pilih Bagian untuk Diedit</h2>
-                                <span class="text-[11px] text-cocoa-500">Atau klik langsung di layar HP sebelah</span>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <template x-for="sec in sortedSections()" :key="sec.id">
-                                    <button
-                                        type="button"
-                                        x-on:click="selectedSectionId = String(sec.id)"
-                                        :class="selectedSectionId === String(sec.id) ? 'bg-crimson-700 text-white shadow-sm' : (sec.is_enabled ? 'bg-cream-200 text-cocoa-800' : 'bg-cream-200/40 text-cocoa-400 line-through')"
-                                        class="rounded-full px-3 py-1.5 text-xs font-medium transition"
-                                        x-text="sec.title"
-                                    ></button>
-                                </template>
-                            </div>
-                        </div>
-
-                        @foreach ($invitation->sections as $section)
-                            <div x-show="selectedSectionId === '{{ $section->id }}'" x-cloak class="ui-card space-y-4 p-5">
-                                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cream-300 pb-3 dark:border-cocoa-800">
-                                    <label class="flex items-center gap-2 text-xs font-semibold">
-                                        <input type="checkbox" name="sections[{{ $section->id }}][is_enabled]" value="1" x-model="sections['{{ $section->id }}'].is_enabled">
-                                        <span>Tampilkan bagian {{ $section->title }}</span>
-                                    </label>
-                                    <div class="flex items-center gap-2 text-xs">
-                                        <span class="text-cocoa-500">Urutan</span>
-                                        <input type="number" min="1" max="99" name="sections[{{ $section->id }}][sort_order]" x-model.number="sections['{{ $section->id }}'].sort_order" class="ui-input w-16 py-1 text-center text-xs tabular-nums">
-                                    </div>
+                            <div class="relative z-10 flex min-h-[540px] flex-col justify-between p-6 text-center">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="rounded-full bg-black/35 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em]">{{ $invitation->eventType->name }}</span>
+                                    <button type="button" x-on:click="drawer = 'settings'" class="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-cocoa-900 shadow-sm hover:bg-white">
+                                        Ganti Foto / Video
+                                    </button>
                                 </div>
 
-                                <div class="grid gap-3 sm:grid-cols-2">
+                                <div class="space-y-3 pb-2">
+                                    <h1
+                                        contenteditable="true"
+                                        x-on:blur="updateField('cover', 'heading', $event)"
+                                        x-text="sections.cover?.heading || title"
+                                        class="figma-editable text-3xl font-semibold leading-tight tracking-tight"
+                                    ></h1>
+                                    <p
+                                        contenteditable="true"
+                                        x-on:blur="updateField('cover', 'subheading', $event)"
+                                        x-text="sections.cover?.subheading || 'Ketuk untuk isi tanggal atau subjudul'"
+                                        class="figma-editable text-sm text-cream-200"
+                                    ></p>
+                                    <p
+                                        contenteditable="true"
+                                        x-on:blur="updateField('cover', 'body', $event)"
+                                        x-text="sections.cover?.body || 'Ketuk untuk menulis kata sambutan sampul'"
+                                        class="figma-editable mx-auto max-w-xs text-xs leading-relaxed text-cream-200"
+                                    ></p>
+                                    <div class="pt-2">
+                                        <span class="inv-accent-btn inline-block rounded-full px-6 py-2.5 text-xs font-semibold">Buka Undangan</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="space-y-6 p-5">
+                            <section x-show="sections.quote?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
+                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Kutipan Pembuka</div>
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('quote', 'body', $event)"
+                                    x-text="sections.quote?.body || 'Ketuk untuk menulis kutipan atau ayat pembuka'"
+                                    class="figma-editable inv-muted mt-3 whitespace-pre-line text-sm leading-relaxed"
+                                ></p>
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('quote', 'subheading', $event)"
+                                    x-text="sections.quote?.subheading || 'Sumber kutipan'"
+                                    class="figma-editable inv-accent-text mt-3 text-xs font-semibold"
+                                ></p>
+                            </section>
+
+                            <section x-show="sections.hosts?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
+                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Mempelai / Tuan Rumah</div>
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('hosts', 'body', $event)"
+                                    x-text="sections.hosts?.body || 'Ketuk untuk menulis pengantar keluarga'"
+                                    class="figma-editable inv-muted mt-2 text-xs leading-relaxed"
+                                ></p>
+
+                                <div class="mt-5 space-y-4">
                                     <div>
-                                        <label class="ui-label">Nama Bagian</label>
-                                        <input type="text" name="sections[{{ $section->id }}][title]" x-model="sections['{{ $section->id }}'].title" required class="ui-input mt-1">
+                                        <div
+                                            contenteditable="true"
+                                            x-on:blur="updateField('hosts', 'primary_name', $event)"
+                                            x-text="sections.hosts?.primary_name || 'Nama Pertama'"
+                                            class="figma-editable text-2xl font-semibold tracking-tight"
+                                        ></div>
+                                        <div
+                                            contenteditable="true"
+                                            x-on:blur="updateField('hosts', 'primary_detail', $event)"
+                                            x-text="sections.hosts?.primary_detail || 'Putra/Putri dari Bapak ... & Ibu ...'"
+                                            class="figma-editable inv-muted mt-1 text-xs"
+                                        ></div>
                                     </div>
+
+                                    <div class="inv-accent-text text-lg font-semibold">&amp;</div>
+
                                     <div>
-                                        <label class="ui-label">Judul Tampil</label>
-                                        <input type="text" name="sections[{{ $section->id }}][heading]" x-model="sections['{{ $section->id }}'].heading" class="ui-input mt-1">
+                                        <div
+                                            contenteditable="true"
+                                            x-on:blur="updateField('hosts', 'secondary_name', $event)"
+                                            x-text="sections.hosts?.secondary_name || 'Nama Kedua'"
+                                            class="figma-editable text-2xl font-semibold tracking-tight"
+                                        ></div>
+                                        <div
+                                            contenteditable="true"
+                                            x-on:blur="updateField('hosts', 'secondary_detail', $event)"
+                                            x-text="sections.hosts?.secondary_detail || 'Putra/Putri dari Bapak ... & Ibu ...'"
+                                            class="figma-editable inv-muted mt-1 text-xs"
+                                        ></div>
                                     </div>
                                 </div>
+                            </section>
 
-                                <div>
-                                    <label class="ui-label">Subjudul / Keterangan Singkat</label>
-                                    <input type="text" name="sections[{{ $section->id }}][subheading]" x-model="sections['{{ $section->id }}'].subheading" class="ui-input mt-1">
+                            <section x-show="sections.events?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Jadwal &amp; Peta</div>
+                                    <button type="button" x-on:click="drawer = 'events'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
+                                        + Tambah Jadwal
+                                    </button>
                                 </div>
 
-                                @if ($section->section_key === 'hosts')
-                                    <div class="grid gap-3 sm:grid-cols-2">
-                                        <div>
-                                            <label class="ui-label">Nama Pertama (Mempelai 1 / Tuan Rumah)</label>
-                                            <input type="text" name="sections[{{ $section->id }}][primary_name]" x-model="sections['{{ $section->id }}'].primary_name" class="ui-input mt-1">
-                                        </div>
-                                        <div>
-                                            <label class="ui-label">Keterangan Orang Tua 1</label>
-                                            <input type="text" name="sections[{{ $section->id }}][primary_detail]" x-model="sections['{{ $section->id }}'].primary_detail" class="ui-input mt-1">
-                                        </div>
-                                        <div>
-                                            <label class="ui-label">Nama Kedua (Opsional)</label>
-                                            <input type="text" name="sections[{{ $section->id }}][secondary_name]" x-model="sections['{{ $section->id }}'].secondary_name" class="ui-input mt-1">
-                                        </div>
-                                        <div>
-                                            <label class="ui-label">Keterangan Orang Tua 2</label>
-                                            <input type="text" name="sections[{{ $section->id }}][secondary_detail]" x-model="sections['{{ $section->id }}'].secondary_detail" class="ui-input mt-1">
+                                @forelse ($invitation->events as $event)
+                                    <div class="rounded-xl inv-tint p-4 text-center">
+                                        <div class="text-base font-semibold">{{ $event->name }}</div>
+                                        <div class="inv-muted mt-1 text-xs">{{ $event->event_date->format('d M Y') }} pukul {{ substr($event->start_time, 0, 5) }} {{ $event->end_time ? 'sampai '.substr($event->end_time, 0, 5) : 'selesai' }} WIB</div>
+                                        <div class="mt-2 text-xs font-medium">{{ $event->venue_name }}</div>
+                                        <div class="inv-muted text-[11px]">{{ $event->venue_address }}</div>
+                                        <div class="mt-2 flex items-center justify-center gap-3 text-[11px]">
+                                            @if ($event->latitude && $event->longitude)
+                                                <span class="inv-accent-text font-medium">Pin peta aktif</span>
+                                            @endif
+                                            <form method="POST" action="{{ route('customer.invitations.events.destroy', [$invitation, $event]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                                            </form>
                                         </div>
                                     </div>
-                                @endif
+                                @empty
+                                    <button type="button" x-on:click="drawer = 'events'" class="w-full rounded-xl border border-dashed inv-border py-6 text-xs inv-muted">
+                                        Belum ada jadwal. Ketuk di sini untuk menambahkan Akad, Resepsi, dan koordinat peta.
+                                    </button>
+                                @endforelse
+                            </section>
 
-                                <div>
-                                    <label class="ui-label">Isi Teks</label>
-                                    <textarea rows="3" name="sections[{{ $section->id }}][body]" x-model="sections['{{ $section->id }}'].body" class="ui-input mt-1"></textarea>
+                            <section x-show="sections.story?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
+                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Cerita Singkat</div>
+                                <h3
+                                    contenteditable="true"
+                                    x-on:blur="updateField('story', 'heading', $event)"
+                                    x-text="sections.story?.heading || 'Judul Cerita'"
+                                    class="figma-editable mt-2 text-lg font-semibold"
+                                ></h3>
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('story', 'body', $event)"
+                                    x-text="sections.story?.body || 'Ketuk untuk menceritakan kisah pertemuan Anda'"
+                                    class="figma-editable inv-muted mt-2 whitespace-pre-line text-xs leading-relaxed"
+                                ></p>
+                            </section>
+
+                            <section x-show="sections.gallery?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Galeri Foto ({{ $invitation->galleries->count() }})</div>
+                                    <button type="button" x-on:click="drawer = 'gallery'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
+                                        + Unggah Foto
+                                    </button>
                                 </div>
-                            </div>
-                        @endforeach
 
-                        <x-ui.button type="submit" class="w-full sm:w-auto">Simpan Semua Bagian</x-ui.button>
-                    </form>
-                </div>
-
-                <div x-show="tab === 'tema'" x-cloak>
-                    <form method="POST" action="{{ route('customer.invitations.update', $invitation) }}" enctype="multipart/form-data" class="ui-card space-y-4 p-5">
-                        @csrf
-                        @method('PUT')
-                        <h2 class="text-sm font-semibold">Identitas, Tema &amp; Musik Latar</h2>
-
-                        <div>
-                            <label class="ui-label">Judul Acara</label>
-                            <input name="title" type="text" x-model="title" required class="ui-input mt-1">
-                        </div>
-
-                        <div class="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <label class="ui-label">Alamat Link (Slug)</label>
-                                <input name="slug" type="text" value="{{ old('slug', $invitation->slug) }}" required class="ui-input mt-1">
-                            </div>
-                            <div>
-                                <label class="ui-label">Tanggal Acara</label>
-                                <input name="event_date" type="date" x-model="eventDate" class="ui-input mt-1">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="ui-label">Pilih Tema (Langsung Berubah di Pratinjau)</label>
-                            <div class="mt-2 grid grid-cols-2 gap-2.5">
-                                @foreach ($themes as $theme)
-                                    <label class="{{ $theme->style_token }} flex cursor-pointer items-center justify-between gap-2 rounded-xl p-3 text-xs transition" :class="themeId === '{{ $theme->id }}' ? 'bg-crimson-50 ring-2 ring-crimson-700' : 'bg-cream-200/70'">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <input type="radio" name="theme_id" value="{{ $theme->id }}" x-model="themeId">
-                                            <div class="truncate">
-                                                <div class="font-semibold text-cocoa-900">{{ $theme->name }}</div>
-                                                <div class="text-[10px] text-cocoa-500">Tier {{ ucfirst($theme->tier_level) }}</div>
+                                @if ($invitation->galleries->isNotEmpty())
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        @foreach ($invitation->galleries as $photo)
+                                            <div class="group relative overflow-hidden rounded-xl">
+                                                <img src="{{ asset('storage/'.$photo->image_path) }}" alt="{{ $photo->caption }}" class="h-32 w-full object-cover">
+                                                <form method="POST" action="{{ route('customer.invitations.galleries.destroy', [$invitation, $photo]) }}" class="absolute top-1.5 right-1.5">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="rounded-md bg-black/70 px-2 py-0.5 text-[10px] text-white">Hapus</button>
+                                                </form>
                                             </div>
-                                        </div>
-                                        <span class="h-4 w-4 shrink-0 rounded-full inv-accent-btn"></span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="ui-label">Foto Sampul Utama (JPG/PNG/WebP maks 4MB)</label>
-                            <input name="cover_image" type="file" accept="image/*" x-on:change="previewCoverFile($event)" class="mt-1.5 block w-full text-xs">
-                        </div>
-
-                        <div class="space-y-2">
-                            <label class="ui-label">Musik Latar dari Koleksi</label>
-                            <select name="music_track_id" class="ui-input">
-                                <option value="">Tanpa musik</option>
-                                @foreach ($musicTracks as $track)
-                                    <option value="{{ $track->id }}" {{ (int) old('music_track_id', $invitation->music_track_id) === $track->id ? 'selected' : '' }}>
-                                        {{ $track->title }} — {{ $track->artist }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @if ($musicTracks->isNotEmpty())
-                                <div class="space-y-2 rounded-xl bg-cream-200/60 p-3 dark:bg-cocoa-900/60">
-                                    <div class="text-[11px] font-medium text-cocoa-600 dark:text-cocoa-300">Coba dengar koleksi lagu:</div>
-                                    @foreach ($musicTracks->take(5) as $track)
-                                        <div class="text-xs">
-                                            <div class="font-medium">{{ $track->title }} · {{ $track->artist }}</div>
-                                            <audio controls preload="none" class="mt-1 h-8 w-full">
-                                                <source src="{{ asset('storage/'.$track->file_path) }}">
-                                            </audio>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="ui-label">Unggah Musik Sendiri (Khusus Paket Musik Custom)</label>
-                            <input name="custom_music" type="file" accept="audio/*" class="mt-1.5 block w-full text-xs">
-                            @if ($invitation->custom_music_path)
-                                <label class="mt-2 flex items-center gap-2 text-xs text-red-600">
-                                    <input type="checkbox" name="remove_custom_music" value="1">
-                                    <span>Hapus musik custom yang sedang terpasang</span>
-                                </label>
-                            @endif
-                        </div>
-
-                        <x-ui.button type="submit" class="w-full sm:w-auto">Simpan Tema &amp; Pengaturan</x-ui.button>
-                    </form>
-                </div>
-
-                <div x-show="tab === 'jadwal'" x-cloak class="space-y-4">
-                    <form method="POST" action="{{ route('customer.invitations.events.store', $invitation) }}" class="ui-card space-y-3 p-5">
-                        @csrf
-                        <h2 class="text-sm font-semibold">Tambah Sesi Acara &amp; Peta</h2>
-                        <input name="name" type="text" required placeholder="Akad Nikah / Resepsi" class="ui-input">
-                        <div class="grid gap-3 sm:grid-cols-3">
-                            <input name="event_date" type="date" required class="ui-input text-xs">
-                            <input name="start_time" type="time" required class="ui-input text-xs">
-                            <input name="end_time" type="time" class="ui-input text-xs">
-                        </div>
-                        <input name="venue_name" type="text" required placeholder="Nama Tempat / Gedung" class="ui-input">
-                        <textarea name="venue_address" rows="2" required placeholder="Alamat lengkap lokasi" class="ui-input"></textarea>
-                        <input name="map_url" type="url" placeholder="Tempel link Google Maps (koordinat peta otomatis dibaca)" class="ui-input text-xs">
-                        <div class="grid gap-3 sm:grid-cols-2">
-                            <input name="latitude" type="text" placeholder="Latitude opsional (mis. -6.8794)" class="ui-input text-xs tabular-nums">
-                            <input name="longitude" type="text" placeholder="Longitude opsional (mis. 107.6048)" class="ui-input text-xs tabular-nums">
-                        </div>
-                        <x-ui.button type="submit" class="w-full">Tambah Jadwal</x-ui.button>
-                    </form>
-
-                    @foreach ($invitation->events as $event)
-                        <div class="ui-card flex items-start justify-between gap-4 p-4 text-sm">
-                            <div>
-                                <div class="font-semibold">{{ $event->name }}</div>
-                                <div class="mt-0.5 text-xs text-cocoa-500">{{ $event->event_date->format('d M Y') }} · {{ substr($event->start_time, 0, 5) }} {{ $event->end_time ? '- '.substr($event->end_time, 0, 5) : 'selesai' }}</div>
-                                <div class="mt-1.5 text-xs font-medium">{{ $event->venue_name }}</div>
-                                <div class="text-xs text-cocoa-500">{{ $event->venue_address }}</div>
-                                @if ($event->latitude && $event->longitude)
-                                    <div class="mt-1 text-[11px] text-crimson-700">Peta interaktif aktif ({{ $event->latitude }}, {{ $event->longitude }})</div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <button type="button" x-on:click="drawer = 'gallery'" class="w-full rounded-xl border border-dashed inv-border py-6 text-xs inv-muted">
+                                        Belum ada foto galeri. Ketuk untuk unggah foto pertama.
+                                    </button>
                                 @endif
-                            </div>
-                            <form method="POST" action="{{ route('customer.invitations.events.destroy', [$invitation, $event]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-xs text-red-600 hover:underline">Hapus</button>
-                            </form>
-                        </div>
-                    @endforeach
-                </div>
+                            </section>
 
-                <div x-show="tab === 'galeri'" x-cloak class="space-y-4">
-                    <form method="POST" action="{{ route('customer.invitations.galleries.store', $invitation) }}" enctype="multipart/form-data" class="ui-card space-y-3 p-5">
-                        @csrf
-                        <h2 class="text-sm font-semibold">Unggah Foto Galeri</h2>
-                        <input name="photo" type="file" accept="image/*" required class="block w-full text-xs">
-                        <input name="caption" type="text" placeholder="Keterangan singkat (opsional)" class="ui-input">
-                        <x-ui.button type="submit" class="w-full">Unggah Foto</x-ui.button>
-                    </form>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        @foreach ($invitation->galleries as $photo)
-                            <div class="ui-card overflow-hidden">
-                                <img src="{{ asset('storage/'.$photo->image_path) }}" alt="{{ $photo->caption ?? 'Galeri' }}" class="h-36 w-full object-cover">
-                                <div class="flex items-center justify-between px-3 py-2 text-xs">
-                                    <span class="truncate text-cocoa-600">{{ $photo->caption ?: 'Foto' }}</span>
-                                    <form method="POST" action="{{ route('customer.invitations.galleries.destroy', [$invitation, $photo]) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:underline">Hapus</button>
-                                    </form>
+                            <section x-show="sections.gifts?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Tanda Kasih &amp; QRIS</div>
+                                    <button type="button" x-on:click="drawer = 'gifts'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
+                                        + Tambah Rekening
+                                    </button>
                                 </div>
-                            </div>
-                        @endforeach
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('gifts', 'body', $event)"
+                                    x-text="sections.gifts?.body || 'Ketuk untuk menulis pesan tanda kasih'"
+                                    class="figma-editable inv-muted text-xs leading-relaxed"
+                                ></p>
+
+                                @forelse ($invitation->gifts as $gift)
+                                    <div class="flex items-center justify-between gap-2 rounded-xl inv-tint px-3.5 py-3 text-xs">
+                                        <div>
+                                            <div class="font-semibold">{{ $gift->provider_name }} ({{ $gift->account_number }})</div>
+                                            <div class="inv-muted">a.n. {{ $gift->account_holder }}</div>
+                                        </div>
+                                        <form method="POST" action="{{ route('customer.invitations.gifts.destroy', [$invitation, $gift]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                                        </form>
+                                    </div>
+                                @empty
+                                    <button type="button" x-on:click="drawer = 'gifts'" class="w-full rounded-xl border border-dashed inv-border py-5 text-xs inv-muted">
+                                        Ketuk untuk menambah rekening bank, e-wallet, atau gambar QRIS.
+                                    </button>
+                                @endforelse
+                            </section>
+
+                            <section x-show="sections.closing?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
+                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Penutup</div>
+                                <h3
+                                    contenteditable="true"
+                                    x-on:blur="updateField('closing', 'heading', $event)"
+                                    x-text="sections.closing?.heading || 'Terima Kasih'"
+                                    class="figma-editable mt-2 text-xl font-semibold"
+                                ></h3>
+                                <p
+                                    contenteditable="true"
+                                    x-on:blur="updateField('closing', 'body', $event)"
+                                    x-text="sections.closing?.body || 'Ketuk untuk menulis salam penutup'"
+                                    class="figma-editable inv-muted mt-2 whitespace-pre-line text-xs leading-relaxed"
+                                ></p>
+                            </section>
+                        </div>
                     </div>
-                </div>
-
-                <div x-show="tab === 'hadiah'" x-cloak class="space-y-4">
-                    <form method="POST" action="{{ route('customer.invitations.gifts.store', $invitation) }}" enctype="multipart/form-data" class="ui-card space-y-3 p-5">
-                        @csrf
-                        <h2 class="text-sm font-semibold">Tambah Amplop Digital / Donasi / Kado</h2>
-                        <select name="type" class="ui-input">
-                            <option value="bank">Transfer Bank</option>
-                            <option value="ewallet">E-Wallet</option>
-                            <option value="qris">QRIS Pribadi</option>
-                            <option value="address">Alamat Kirim Kado</option>
-                        </select>
-                        <input name="provider_name" type="text" required placeholder="BCA / Mandiri / GoPay / QRIS / Alamat Rumah" class="ui-input">
-                        <input name="account_number" type="text" required placeholder="Nomor rekening / nomor HP / alamat" class="ui-input">
-                        <input name="account_holder" type="text" required placeholder="Nama penerima" class="ui-input">
-                        <div>
-                            <label class="ui-label">Gambar QRIS Pribadi (Opsional)</label>
-                            <input name="qris_image" type="file" accept="image/*" class="mt-1 block w-full text-xs">
-                        </div>
-                        <x-ui.button type="submit" class="w-full">Simpan Tanda Kasih</x-ui.button>
-                    </form>
-
-                    @foreach ($invitation->gifts as $gift)
-                        <div class="ui-card flex items-center justify-between gap-3 p-4 text-sm">
-                            <div>
-                                <div class="text-[11px] font-medium uppercase text-cocoa-500">{{ $gift->type }} · {{ $gift->provider_name }}</div>
-                                <div class="mt-0.5 font-semibold tabular-nums">{{ $gift->account_number }}</div>
-                                <div class="text-xs text-cocoa-500">a.n. {{ $gift->account_holder }}</div>
-                            </div>
-                            <form method="POST" action="{{ route('customer.invitations.gifts.destroy', [$invitation, $gift]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-xs text-red-600 hover:underline">Hapus</button>
-                            </form>
-                        </div>
-                    @endforeach
                 </div>
             </div>
 
-            <div :class="mobilePane === 'preview' ? 'block' : 'hidden lg:block'" class="mx-auto w-full max-w-[360px] lg:sticky lg:top-6 lg:col-span-6">
-                <div class="mb-2.5 flex items-center justify-between px-1 text-xs text-cocoa-500">
-                    <span>Pratinjau Langsung (Klik bagian untuk edit)</span>
-                    <span class="font-medium text-crimson-700" x-text="currentTheme().name"></span>
+            <div x-show="drawer !== 'none'" x-cloak class="ui-card space-y-5 p-6 lg:sticky lg:top-6 lg:col-span-5">
+                <div class="flex items-center justify-between border-b border-cream-300 pb-3 dark:border-cocoa-800">
+                    <h2 class="text-sm font-semibold" x-text="drawer === 'settings' ? 'Media, Video & Musik' : (drawer === 'events' ? 'Tambah Jadwal & Peta' : (drawer === 'gallery' ? 'Unggah Foto Galeri' : (drawer === 'gifts' ? 'Tambah Amplop Digital & QRIS' : 'Atur Blok Halaman')))"></h2>
+                    <button type="button" x-on:click="drawer = 'none'" class="text-xs font-medium text-cocoa-500 hover:text-cocoa-900">Tutup</button>
                 </div>
 
-                <div class="phone-frame overflow-hidden">
-                    <div :class="currentTheme().style_token" class="inv-canvas max-h-[680px] overflow-y-auto no-scrollbar">
-                        <template x-for="sec in sortedSections()" :key="sec.id">
-                            <div
-                                x-show="sec.is_enabled"
-                                x-on:click="selectBlock(sec.id, sec.section_key === 'events' ? 'jadwal' : (sec.section_key === 'gallery' ? 'galeri' : (sec.section_key === 'gifts' ? 'hadiah' : 'konten')))"
-                                :class="selectedSectionId === String(sec.id) ? 'ring-2 ring-inset ring-crimson-600' : 'hover:opacity-95'"
-                                class="cursor-pointer transition"
-                            >
-                                <template x-if="sec.section_key === 'cover'">
-                                    <div class="relative aspect-[9/13] overflow-hidden">
-                                        <img :src="activeCover()" alt="Sampul undangan" class="h-full w-full object-cover">
-                                        <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-6 text-center text-white">
-                                            <div class="flex flex-col items-center">
-                                                <span x-show="currentTheme().ribbon_variant === 'bookmark'" class="ribbon-bookmark-flag -mt-6 mb-2 h-10 w-6"></span>
-                                                <span class="text-[10px] uppercase tracking-[0.2em] text-cream-200">{{ $invitation->eventType->name }}</span>
-                                            </div>
-                                            <div>
-                                                <div class="text-2xl font-semibold" x-text="sec.heading || title"></div>
-                                                <div class="mt-1 text-xs text-cream-200" x-text="sec.subheading || eventDate"></div>
-                                                <div class="mt-3 rounded-xl bg-white/95 px-4 py-2.5 text-cocoa-900">
-                                                    <div class="text-[10px] text-cocoa-500">Kepada Yth.</div>
-                                                    <div class="text-xs font-semibold">Nama Tamu</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
+                <form x-show="drawer === 'settings'" method="POST" action="{{ route('customer.invitations.update', $invitation) }}" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="title" :value="title">
+                    <input type="hidden" name="theme_id" :value="themeId">
 
-                                <template x-if="sec.section_key === 'hosts'">
-                                    <div class="p-5">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <p x-show="sec.body" class="inv-muted mt-2 text-xs" x-text="sec.body"></p>
-                                            <div class="mt-4 space-y-2">
-                                                <div class="text-lg font-semibold" x-text="sec.primary_name || 'Nama Mempelai 1'"></div>
-                                                <div x-show="sec.primary_detail" class="inv-muted text-[11px]" x-text="sec.primary_detail"></div>
-                                                <div x-show="sec.secondary_name" class="inv-accent-text text-sm">&amp;</div>
-                                                <div x-show="sec.secondary_name" class="text-lg font-semibold" x-text="sec.secondary_name"></div>
-                                                <div x-show="sec.secondary_detail" class="inv-muted text-[11px]" x-text="sec.secondary_detail"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-
-                                <template x-if="sec.section_key === 'quote' || sec.section_key === 'story' || sec.section_key === 'closing'">
-                                    <div class="px-5 py-3">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <div x-show="sec.heading" class="mt-1 text-base font-semibold" x-text="sec.heading"></div>
-                                            <p class="inv-muted mt-2 text-xs leading-relaxed" x-text="sec.body || 'Klik untuk mengisi teks bagian ini.'"></p>
-                                            <div x-show="sec.subheading" class="inv-accent-text mt-2 text-[11px]" x-text="sec.subheading"></div>
-                                        </div>
-                                    </div>
-                                </template>
-
-                                <template x-if="sec.section_key === 'events'">
-                                    <div class="px-5 py-3">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <div class="mt-2 text-xs inv-muted">{{ $invitation->events->count() > 0 ? $invitation->events->count().' jadwal acara & peta siap tampil' : 'Klik untuk menambah jadwal & peta lokasi' }}</div>
-                                        </div>
-                                    </div>
-                                </template>
-
-                                <template x-if="sec.section_key === 'gallery'">
-                                    <div class="px-5 py-3">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <div class="mt-2 text-xs inv-muted">{{ $invitation->galleries->count() > 0 ? $invitation->galleries->count().' foto galeri terpasang' : 'Klik untuk mengunggah foto galeri' }}</div>
-                                        </div>
-                                    </div>
-                                </template>
-
-                                <template x-if="sec.section_key === 'gifts'">
-                                    <div class="px-5 py-3">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <div class="mt-2 text-xs inv-muted">{{ $invitation->gifts->count() > 0 ? $invitation->gifts->count().' rekening / QRIS tanda kasih terpasang' : 'Klik untuk menambah rekening / QRIS' }}</div>
-                                        </div>
-                                    </div>
-                                </template>
-
-                                <template x-if="sec.section_key === 'rsvp'">
-                                    <div class="px-5 py-3 pb-6">
-                                        <div :class="elevationClass()" class="inv-surface rounded-2xl p-5 text-center">
-                                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider" x-text="sec.title"></div>
-                                            <div class="mt-2 text-xs inv-muted">Form konfirmasi kehadiran, buku ucapan &amp; reaksi emoji</div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-                        </template>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="ui-label">Slug Link Undangan</label>
+                            <input name="slug" type="text" value="{{ old('slug', $invitation->slug) }}" required class="ui-input mt-1 text-xs">
+                        </div>
+                        <div>
+                            <label class="ui-label">Tanggal Utama Acara</label>
+                            <input name="event_date" type="date" x-model="eventDate" class="ui-input mt-1 text-xs">
+                        </div>
                     </div>
+
+                    <div>
+                        <label class="ui-label">Foto Sampul Utama (JPG/PNG/WebP maks 4MB)</label>
+                        <input name="cover_image" type="file" accept="image/*" class="mt-1.5 block w-full text-xs">
+                    </div>
+
+                    <div class="rounded-xl bg-cream-200/70 p-4 dark:bg-cocoa-900/60">
+                        <label class="ui-label">Video Sampul Looping (MP4/WebM maks 20MB)</label>
+                        @if ($invitation->package === null || $invitation->package->allow_cover_video)
+                            <input name="cover_video" type="file" accept="video/mp4,video/webm" class="mt-1.5 block w-full text-xs">
+                            <p class="mt-1 text-[11px] text-cocoa-500">Video diputar otomatis tanpa suara di layar pembuka undangan.</p>
+                            @if ($invitation->cover_video_path)
+                                <label class="mt-2 flex items-center gap-2 text-xs text-red-600">
+                                    <input type="checkbox" name="remove_cover_video" value="1">
+                                    <span>Hapus video sampul saat ini</span>
+                                </label>
+                            @endif
+                        @else
+                            <p class="mt-1 text-xs text-cocoa-500">Fitur video sampul tersedia di paket yang mendukung video looping.</p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="ui-label">Musik Latar Pilihan</label>
+                        <select name="music_track_id" x-model="musicTrackId" class="ui-input mt-1 text-xs">
+                            <option value="">Tanpa musik latar</option>
+                            @foreach ($musicTracks as $track)
+                                <option value="{{ $track->id }}">{{ $track->title }} ({{ $track->artist }})</option>
+                            @endforeach
+                        </select>
+                        @if ($musicTracks->isNotEmpty())
+                            <div class="mt-2 space-y-1.5">
+                                @foreach ($musicTracks as $track)
+                                    <div class="flex items-center justify-between rounded-lg bg-cream-200/70 px-3 py-2 text-xs dark:bg-cocoa-900/60">
+                                        <span class="truncate">{{ $track->title }}</span>
+                                        <button type="button" x-on:click="previewTrack('{{ $track->id }}', '{{ asset('storage/'.$track->file_path) }}')" class="font-medium text-crimson-700 hover:underline">
+                                            <span x-text="playingTrackId === '{{ $track->id }}' ? 'Jeda' : 'Putar'"></span>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="ui-label">Unggah Musik Sendiri (MP3/M4A maks 10MB)</label>
+                        <input name="custom_music" type="file" accept="audio/*" class="mt-1.5 block w-full text-xs">
+                        @if ($invitation->custom_music_path)
+                            <label class="mt-2 flex items-center gap-2 text-xs text-red-600">
+                                <input type="checkbox" name="remove_custom_music" value="1">
+                                <span>Hapus musik custom saat ini</span>
+                            </label>
+                        @endif
+                    </div>
+
+                    <x-ui.button type="submit" class="w-full">Simpan Media &amp; Pengaturan</x-ui.button>
+                </form>
+
+                <form x-show="drawer === 'events'" method="POST" action="{{ route('customer.invitations.events.store', $invitation) }}" class="space-y-3">
+                    @csrf
+                    <div>
+                        <label class="ui-label">Nama Sesi Acara</label>
+                        <input name="name" type="text" required placeholder="Akad Nikah / Resepsi" class="ui-input mt-1">
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div>
+                            <label class="ui-label">Tanggal</label>
+                            <input name="event_date" type="date" required class="ui-input mt-1">
+                        </div>
+                        <div>
+                            <label class="ui-label">Mulai</label>
+                            <input name="start_time" type="time" required class="ui-input mt-1">
+                        </div>
+                        <div>
+                            <label class="ui-label">Selesai</label>
+                            <input name="end_time" type="time" class="ui-input mt-1">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="ui-label">Nama Lokasi / Gedung</label>
+                        <input name="venue_name" type="text" required placeholder="Pendopo Ciumbuleuit" class="ui-input mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-label">Alamat Lengkap</label>
+                        <textarea name="venue_address" rows="2" required class="ui-input mt-1"></textarea>
+                    </div>
+                    <div>
+                        <label class="ui-label">Link Google Maps</label>
+                        <input name="map_url" type="url" placeholder="https://maps.google.com/?q=-6.8794,107.6048" class="ui-input mt-1">
+                        <p class="mt-1 text-[11px] text-cocoa-500">Koordinat peta otomatis dibaca dari link Google Maps atau isi manual di bawah.</p>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="ui-label">Latitude (Opsional)</label>
+                            <input name="latitude" type="number" step="any" placeholder="-6.879412" class="ui-input mt-1">
+                        </div>
+                        <div>
+                            <label class="ui-label">Longitude (Opsional)</label>
+                            <input name="longitude" type="number" step="any" placeholder="107.604891" class="ui-input mt-1">
+                        </div>
+                    </div>
+                    <x-ui.button type="submit" class="w-full">Tambah Jadwal &amp; Peta</x-ui.button>
+                </form>
+
+                <form x-show="drawer === 'gallery'" method="POST" action="{{ route('customer.invitations.galleries.store', $invitation) }}" enctype="multipart/form-data" class="space-y-3">
+                    @csrf
+                    <div>
+                        <label class="ui-label">Pilih Foto (JPG/PNG/WebP maks 4MB)</label>
+                        <input name="image" type="file" accept="image/*" required class="mt-1.5 block w-full text-xs">
+                    </div>
+                    <div>
+                        <label class="ui-label">Keterangan Foto (Opsional)</label>
+                        <input name="caption" type="text" placeholder="Momen lamaran" class="ui-input mt-1">
+                    </div>
+                    <x-ui.button type="submit" class="w-full">Unggah Foto</x-ui.button>
+                </form>
+
+                <form x-show="drawer === 'gifts'" method="POST" action="{{ route('customer.invitations.gifts.store', $invitation) }}" enctype="multipart/form-data" class="space-y-3">
+                    @csrf
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="ui-label">Jenis</label>
+                            <select name="type" class="ui-input mt-1">
+                                <option value="bank">Rekening Bank</option>
+                                <option value="ewallet">Dompet Digital</option>
+                                <option value="qris">QRIS Pribadi</option>
+                                <option value="address">Alamat Kirim Kado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="ui-label">Bank / Penyedia</label>
+                            <input name="provider_name" type="text" required placeholder="Bank BCA / GoPay" class="ui-input mt-1">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="ui-label">Nomor Rekening / HP / Alamat</label>
+                        <input name="account_number" type="text" required class="ui-input mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-label">Atas Nama</label>
+                        <input name="account_holder" type="text" required class="ui-input mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-label">Gambar QRIS (Opsional, maks 3MB)</label>
+                        <input name="qris_image" type="file" accept="image/*" class="mt-1.5 block w-full text-xs">
+                    </div>
+                    <x-ui.button type="submit" class="w-full">Simpan Rekening / Kado</x-ui.button>
+                </form>
+
+                <div x-show="drawer === 'sections'" class="space-y-3">
+                    <p class="text-xs text-cocoa-500">Nyalakan atau matikan halaman tertentu di undangan, lalu klik Simpan Kanvas.</p>
+                    <template x-for="sec in Object.values(sections)" :key="sec.section_key">
+                        <label class="flex items-center justify-between rounded-xl bg-cream-200/70 px-3.5 py-2.5 text-xs dark:bg-cocoa-900/60">
+                            <span class="font-medium" x-text="sec.title"></span>
+                            <input type="checkbox" :checked="sec.is_enabled" x-on:change="toggleSection(sec.section_key)">
+                        </label>
+                    </template>
+                    <x-ui.button type="button" x-on:click="saveCanvas()" class="w-full">Simpan Susunan Blok</x-ui.button>
                 </div>
             </div>
         </div>

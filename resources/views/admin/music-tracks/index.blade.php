@@ -11,7 +11,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold">{{ $track->title }}</div>
-                                    <div class="text-xs text-cocoa-500">{{ $track->artist }} · {{ $track->category }}</div>
+                                    <div class="text-xs text-cocoa-500">{{ $track->artist }} ({{ $track->category }})</div>
                                 </div>
                                 <div class="flex items-center gap-3 text-xs">
                                     <x-ui.badge :tone="$track->is_active ? 'success' : 'neutral'">

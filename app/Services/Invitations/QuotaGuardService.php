@@ -35,6 +35,18 @@ class QuotaGuardService
         }
     }
 
+    public function ensureCanUploadCoverVideo(Invitation $invitation): void
+    {
+        $package = $invitation->package;
+        if ($package === null) {
+            return;
+        }
+
+        if (! $package->allow_cover_video) {
+            throw new RuntimeException("Video sampul looping belum termasuk di paket {$package->name}.");
+        }
+    }
+
     public function ensureThemeAllowedForPackage(Theme $theme, Package $package): void
     {
         if (! $package->allowsThemeTier($theme->tier_level)) {
@@ -56,6 +68,10 @@ class QuotaGuardService
 
         if ($invitation->custom_music_path !== null && ! $package->allow_custom_music) {
             throw new RuntimeException("Musik custom tidak termasuk di paket {$package->name}. Hapus musik custom atau pilih paket lain.");
+        }
+
+        if ($invitation->cover_video_path !== null && ! $package->allow_cover_video) {
+            throw new RuntimeException("Video sampul looping tidak termasuk di paket {$package->name}. Hapus video sampul atau pilih paket lain.");
         }
     }
 }

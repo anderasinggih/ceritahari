@@ -29,7 +29,7 @@
                             <x-ui.badge :tone="$badgeTone">{{ strtoupper(str_replace('_', ' ', $order->status)) }}</x-ui.badge>
                         </div>
                         <div class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                            {{ $order->user->name }} ({{ $order->user->email }}) · Paket {{ $order->package->name }} · Undangan /{{ $order->invitation->slug }}
+                            {{ $order->user->name }} ({{ $order->user->email }}) | Paket {{ $order->package->name }} | Undangan /{{ $order->invitation->slug }}
                         </div>
                     </div>
                     <div class="text-right font-mono tabular-nums">
@@ -37,10 +37,10 @@
                         <div class="text-xs text-stone-500">
                             Dasar {{ MoneyFormatter::rupiah($order->base_amount) }}
                             @if ($order->discount_amount > 0)
-                                · Diskon -{{ MoneyFormatter::rupiah($order->discount_amount) }}
+                                | Diskon -{{ MoneyFormatter::rupiah($order->discount_amount) }}
                             @endif
                             @if ($order->unique_code_amount > 0)
-                                · Unik +{{ $order->unique_code_amount }}
+                                | Unik +{{ $order->unique_code_amount }}
                             @endif
                         </div>
                     </div>
