@@ -44,6 +44,42 @@ Alpine.store('dashboardTheme', {
     },
 });
 
+Alpine.store('pwaInstall', {
+    deferredPrompt: null,
+    canInstall: false,
+    initialized: false,
+    init() {
+        if (this.initialized) {
+            return;
+        }
+        this.initialized = true;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            this.deferredPrompt = event;
+            this.canInstall = true;
+        });
+        window.addEventListener('appinstalled', () => {
+            this.deferredPrompt = null;
+            this.canInstall = false;
+        });
+    },
+    async prompt() {
+        if (!this.deferredPrompt) {
+            return;
+        }
+        this.deferredPrompt.prompt();
+        await this.deferredPrompt.userChoice;
+        this.deferredPrompt = null;
+        this.canInstall = false;
+    },
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
 Alpine.data('qrisRenderer', (payload) => ({
     payload,
     error: '',
@@ -698,15 +734,27 @@ Alpine.data('chatRoom', (config) => ({
 
 Alpine.data('appleStoryStage', () => ({
     step: 0,
+    rafId: null,
     scrollHandler: null,
     init() {
         this.updateStep();
-        this.scrollHandler = () => this.updateStep();
+        this.scrollHandler = () => {
+            if (this.rafId !== null) {
+                return;
+            }
+            this.rafId = window.requestAnimationFrame(() => {
+                this.rafId = null;
+                this.updateStep();
+            });
+        };
         window.addEventListener('scroll', this.scrollHandler, { passive: true });
     },
     destroy() {
         if (this.scrollHandler) {
             window.removeEventListener('scroll', this.scrollHandler);
+        }
+        if (this.rafId !== null) {
+            window.cancelAnimationFrame(this.rafId);
         }
     },
     updateStep() {
@@ -722,6 +770,12 @@ Alpine.data('appleStoryStage', () => ({
         } else {
             this.step = 2;
         }
+    },
+    copyState(index) {
+        if (this.step === index) {
+            return 'apple-stage-copy-active';
+        }
+        return this.step > index ? 'apple-stage-copy-above' : 'apple-stage-copy-below';
     },
 }));
 

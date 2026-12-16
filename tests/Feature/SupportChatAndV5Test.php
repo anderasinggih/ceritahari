@@ -82,4 +82,33 @@ class SupportChatAndV5Test extends TestCase
             ->assertOk()
             ->assertSee('cinema-reel-slide');
     }
+
+    public function test_pwa_manifest_targets_admin_and_chat_renders_fullscreen(): void
+    {
+        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+        $this->assertSame('/admin', $manifest['start_url'] ?? null);
+        $this->assertSame('standalone', $manifest['display'] ?? null);
+        $this->assertFileExists(public_path('sw.js'));
+        $this->assertFileExists(public_path('icons/icon-192.png'));
+        $this->assertFileExists(public_path('icons/icon-512.png'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest')
+            ->assertSee('apple-stage-copy')
+            ->assertSee('landing-hd-1.jpg')
+            ->assertDontSee('Undangan online yang rapi, ringan di HP, dan cepat dibuat.');
+
+        $customer = User::factory()->create(['role' => 'customer', 'is_active' => true]);
+        $this->actingAs($customer)
+            ->get(route('customer.chat.index'))
+            ->assertOk()
+            ->assertSee('chat-wa-wallpaper');
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin)
+            ->get(route('admin.chat.index'))
+            ->assertOk()
+            ->assertSee('chat-wa-wallpaper');
+    }
 }

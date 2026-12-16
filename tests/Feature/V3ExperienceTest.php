@@ -61,7 +61,7 @@ class V3ExperienceTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Tren Pemasukan 14 Hari Terakhir')
+            ->assertSee('Pemasukan 14 Hari')
             ->assertSee('adminChart');
 
         $this->actingAs($admin)

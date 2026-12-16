@@ -57,6 +57,7 @@ class ChatController extends Controller
             'siteName' => $this->settings->requireString('site_name'),
             'conversations' => $conversations,
             'activeConversation' => $activeConversation,
+            'hasExplicitSelection' => $selectedId > 0,
             'initialMessages' => $initialMessages,
             'search' => $search,
         ]);

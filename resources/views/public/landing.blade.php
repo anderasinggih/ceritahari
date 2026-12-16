@@ -10,12 +10,10 @@
     $boardingTheme = $themes->firstWhere('code', 'boarding-pass');
     $nikahflixTheme = $themes->firstWhere('code', 'nikahflix');
     $spotifyTheme = $themes->firstWhere('code', 'playlist-cinta');
-    $storyPhoto = file_exists(public_path('images/demo/landing-story-full.jpg'))
-        ? asset('images/demo/landing-story-full.jpg')
-        : asset('images/demo/hero-thirds-backlight.jpg');
-    $heroPortrait = file_exists(public_path('images/demo/couple-editorial-1.jpg'))
-        ? asset('images/demo/couple-editorial-1.jpg')
-        : asset($featuredTheme?->preview_image_path ?? 'images/demo/wedding-crimson.jpg');
+    $storyPhotoOne = asset('images/demo/landing-hd-1.jpg');
+    $storyPhotoTwo = asset('images/demo/landing-hd-2.jpg');
+    $storyPhotoThree = asset('images/demo/landing-hd-3.jpg');
+    $heroPortrait = asset('images/demo/couple-editorial-1.jpg');
     $hasLandingMusic = ($landingAudioUrl ?? null) !== null || ($landingYoutubeId ?? null) !== null;
 @endphp
 <x-layouts.public :title="$siteTagline" :siteName="$siteName">
@@ -98,16 +96,16 @@
 
                     <div class="mt-10 grid grid-cols-3 gap-4 pt-2 text-xs text-cocoa-600 sm:max-w-lg">
                         <div>
-                            <div class="font-semibold text-crimson-700">Edit Langsung</div>
-                            <div class="mt-0.5">Ketuk teks &amp; foto langsung di layar HP</div>
+                            <div class="font-semibold text-crimson-700">Nama Tiap Tamu</div>
+                            <div class="mt-0.5">Sapa keluarga dan teman dengan nama mereka sendiri</div>
                         </div>
                         <div>
-                            <div class="font-semibold text-crimson-700">Peta Merah</div>
-                            <div class="mt-0.5">Lokasi interaktif &amp; musik YouTube</div>
+                            <div class="font-semibold text-crimson-700">Arah Lokasi</div>
+                            <div class="mt-0.5">Ketuk peta untuk langsung buka rute ke gedung</div>
                         </div>
                         <div>
-                            <div class="font-semibold text-crimson-700">Bayar QRIS</div>
-                            <div class="mt-0.5">Coba gratis dulu, bayar saat aktif</div>
+                            <div class="font-semibold text-crimson-700">Coba Gratis</div>
+                            <div class="mt-0.5">Susun sampai pas, bayar QRIS saat siap dikirim</div>
                         </div>
                     </div>
                 </div>
@@ -203,28 +201,28 @@
             </div>
         </section>
 
-        <section id="cerita" x-data="appleStoryStage" x-ref="track" class="apple-band relative min-h-[240dvh] bg-cocoa-950 text-white">
+        <section id="cerita" x-data="appleStoryStage" x-ref="track" class="apple-band relative min-h-[260dvh] bg-cocoa-950 text-white">
             <div class="sticky top-0 flex h-dvh items-center overflow-hidden">
                 <img
-                    src="{{ $storyPhoto }}"
-                    alt="Suasana acara Cerita Hari Ini"
-                    loading="lazy"
+                    src="{{ $storyPhotoOne }}"
+                    alt="Pasangan berjalan di taman"
+                    loading="eager"
                     :class="step === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
-                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                    class="apple-stage-photo absolute inset-0 h-full w-full object-cover object-center"
                 >
                 <img
-                    src="{{ $heroPortrait }}"
-                    alt="Potret pasangan Cerita Hari Ini"
+                    src="{{ $storyPhotoTwo }}"
+                    alt="Potret tawa hangat pasangan"
                     loading="lazy"
                     :class="step === 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
-                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                    class="apple-stage-photo absolute inset-0 h-full w-full object-cover object-center"
                 >
                 <img
-                    src="{{ asset('images/demo/wedding-cinema.jpg') }}"
-                    alt="Tampilan malam Cerita Hari Ini"
+                    src="{{ $storyPhotoThree }}"
+                    alt="Momen bahagia bersama keluarga"
                     loading="lazy"
                     :class="step === 2 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
-                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                    class="apple-stage-photo absolute inset-0 h-full w-full object-cover object-center"
                 >
 
                 <div class="apple-story-scrim absolute inset-0"></div>
@@ -233,40 +231,42 @@
 
                 <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
                     <div class="max-w-xl">
-                        <div class="mb-5 flex items-center gap-2">
-                            <span :class="step === 0 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
-                            <span :class="step === 1 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
-                            <span :class="step === 2 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
+                        <div class="mb-6 flex items-center gap-2">
+                            <span :class="step === 0 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-700"></span>
+                            <span :class="step === 1 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-700"></span>
+                            <span :class="step === 2 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-700"></span>
                         </div>
 
-                        <div x-show="step === 0" x-transition.opacity.duration.500ms class="space-y-4">
-                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Cerita Hari Ini</span>
-                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
-                                Buka dari WhatsApp, tampil rapi di setiap layar.
-                            </h2>
-                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
-                                Tanpa perlu unduh aplikasi. Tamu mengetuk tautan, melihat nama mereka tertulis khusus, lalu menikmati undangan yang ringan.
-                            </p>
-                        </div>
+                        <div class="relative min-h-[215px] sm:min-h-[245px]">
+                            <div :class="copyState(0)" class="apple-stage-copy space-y-4">
+                                <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Untuk Tamu Terdekat</span>
+                                <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                    Satu tautan yang hangat untuk keluarga dan sahabat.
+                                </h2>
+                                <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                    Begitu dibuka dari WhatsApp, tamu melihat nama mereka tertulis khusus, jadwal acara, hingga cerita singkat perjalanan kalian.
+                                </p>
+                            </div>
 
-                        <div x-show="step === 1" x-cloak x-transition.opacity.duration.500ms class="space-y-4">
-                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Animasi &amp; Peta Merah</span>
-                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
-                                Amplop terbuka, galeri mengalir, peta siap memandu.
-                            </h2>
-                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
-                                Gulir sekali untuk membuka segel lilin, nikmati kolase foto yang berganti lembut, dan klik peta merah langsung ke Google Maps.
-                            </p>
-                        </div>
+                            <div :class="copyState(1)" class="apple-stage-copy space-y-4">
+                                <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Dari Amplop ke Galeri</span>
+                                <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                    Buka amplop, susuri foto, lalu catat arah lokasi.
+                                </h2>
+                                <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                    Foto prewedding tampil penuh, musik pilihan mengiringi pelan, dan peta lokasi terhubung langsung ke Google Maps.
+                                </p>
+                            </div>
 
-                        <div x-show="step === 2" x-cloak x-transition.opacity.duration.500ms class="space-y-4">
-                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Edit Langsung</span>
-                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
-                                Ketik langsung di layar, aktifkan lewat QRIS.
-                            </h2>
-                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
-                                Ubah nama, jadwal, musik YouTube, dan crop foto langsung sebelum simpan. Bayar sekali lewat QRIS saat siap dibagikan.
-                            </p>
+                            <div :class="copyState(2)" class="apple-stage-copy space-y-4">
+                                <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Atur Sendiri dari HP</span>
+                                <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                    Ubah tulisan dan foto sendiri, langsung siap dikirim.
+                                </h2>
+                                <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                    Ketuk teks di layar untuk mengganti nama atau jam acara, sesuaikan potongan foto, lalu kirim ke daftar tamu.
+                                </p>
+                            </div>
                         </div>
 
                         <div class="mt-7 flex flex-wrap gap-3">
@@ -303,47 +303,49 @@
 
         <section id="konsep" class="apple-band bg-cream-200">
             <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                <x-ui.section-header title="Beda tema, beda gaya dan tata letak" description="Bukan sekadar ganti warna. Setiap konsep punya cara membuka undangan, susunan galeri, dan bentuk jadwal sendiri." />
+                <div x-reveal class="anim-fade-up">
+                    <x-ui.section-header title="Pilih gaya yang pas untuk acaramu" description="Setiap tema punya suasana pembuka, susunan foto, dan tampilan jadwal yang berbeda." />
+                </div>
 
                 <div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <div x-reveal class="anim-fade-up ui-card flex flex-col justify-between p-6">
                         <div>
-                            <div class="text-xs font-semibold text-crimson-700">Amplop 3D</div>
+                            <div class="text-xs font-semibold text-crimson-700">Amplop Pita</div>
                             <h3 class="mt-1.5 text-base font-semibold text-cocoa-900">Pita Merah</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Segel lilin terbuka saat digulir, kartu undangan meluncur keluar, diikuti kolase foto dan auto-scroll halus.</p>
+                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Segel lilin terbuka saat digulir, kartu undangan meluncur keluar, dilanjutkan galeri foto dan jadwal.</p>
                         </div>
                         @if ($featuredTheme)
                             <a href="{{ route('public.theme.demo', $featuredTheme) }}" target="_blank" class="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">Lihat Demo</a>
                         @endif
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card flex flex-col justify-between p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-1 ui-card flex flex-col justify-between p-6">
                         <div>
                             <div class="text-xs font-semibold text-crimson-700">Surat Kabar</div>
                             <h3 class="mt-1.5 text-base font-semibold text-cocoa-900">Edisi Khusus</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Tajuk koran klasik, kisah cinta kolom berita dengan drop-cap, dan kotak jadwal bergaya pengumuman cetak.</p>
+                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Tajuk koran klasik, kisah cinta dua kolom berita, dan kotak jadwal bergaya pengumuman cetak.</p>
                         </div>
                         @if ($koranTheme)
                             <a href="{{ route('public.theme.demo', $koranTheme) }}" target="_blank" class="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">Lihat Demo</a>
                         @endif
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card flex flex-col justify-between p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-2 ui-card flex flex-col justify-between p-6">
                         <div>
                             <div class="text-xs font-semibold text-crimson-700">Tiket Pesawat</div>
                             <h3 class="mt-1.5 text-base font-semibold text-cocoa-900">Tiket Bahagia</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Pesawat melintas di jalur rute, potongan tiket fisik sobek saat dibuka, dan polaroid perjalanan.</p>
+                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Pesawat melintas di jalur rute, potongan tiket sobek saat dibuka, dilengkapi foto polaroid.</p>
                         </div>
                         @if ($boardingTheme)
                             <a href="{{ route('public.theme.demo', $boardingTheme) }}" target="_blank" class="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">Lihat Demo</a>
                         @endif
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card flex flex-col justify-between p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-3 ui-card flex flex-col justify-between p-6">
                         <div>
                             <div class="text-xs font-semibold text-crimson-700">Sinema &amp; Musik</div>
                             <h3 class="mt-1.5 text-base font-semibold text-cocoa-900">Nikahflix &amp; Playlist</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Poster film lengkap dengan episode acara atau kartu album lagu dengan equalizer dan tracklist.</p>
+                            <p class="mt-2 text-xs leading-relaxed text-cocoa-600">Poster film berisi rangkaian acara atau tampilan album lagu lengkap dengan daftar momen.</p>
                         </div>
                         <div class="mt-4 flex gap-4 text-xs font-semibold text-crimson-700">
                             @if ($nikahflixTheme)
@@ -435,55 +437,55 @@
 
         <section id="fitur" class="apple-band bg-cream-200">
             <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                <x-ui.section-header title="Lengkap untuk tamu dan tuan rumah" description="Ringan di HP, cepat diisi, dan mudah diubah kapan saja." />
+                <x-ui.section-header title="Semua kebutuhan acaramu di satu tempat" description="Dari daftar tamu, arah lokasi, sampai ucapan doa yang bisa dibaca kembali kapan saja." />
 
                 <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Ketik Langsung di Kanvas</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Ketuk langsung teks di layar HP untuk mengubah nama, tanggal, atau pesan tanpa ribet mengisi form panjang.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Ubah Langsung di Layar</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Ganti nama mempelai, jam akad, atau sambutan cukup dengan mengetuk tulisannya langsung di layar.</p>
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-1 ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Peta Merah Interaktif</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Peta lokasi bernuansa merah khas Cerita Hari, langsung terhubung ke Google Maps dan simpan jadwal ke kalender.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Peta Lokasi &amp; Kalender</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tamu langsung tahu rute menuju lokasi lewat Google Maps dan bisa menyimpan tanggal acara di kalender HP.</p>
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-2 ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Musik YouTube Audio Saja</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tempel tautan YouTube dan tentukan menit atau detik mulainya. Hanya lagunya yang berputar di undangan.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Lagu Pilihan dari YouTube</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tempel tautan lagu favorit kalian dari YouTube dan atur detik mulainya. Hanya lagunya yang mengalun pelan.</p>
                     </div>
 
                     <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1m8-6a8 8 0 11-16 0 8 8 0 0116 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Amplop Digital &amp; QRIS</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tampilkan rekening bank, e-wallet, QRIS pribadi, atau alamat kirim kado dengan tombol salin cepat.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Amplop &amp; Kirim Hadiah</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Sertakan nomor rekening, QRIS pribadi, atau alamat kirim kado untuk sahabat yang berhalangan datang.</p>
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-1 ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">RSVP, Ucapan &amp; Reaksi</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tamu dapat mengirim doa, memberi reaksi emoji, konfirmasi kehadiran, dan rekap bisa diunduh dalam format CSV.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Ucapan, Doa &amp; Kehadiran</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tamu dapat mengirim doa, memberi reaksi, dan mengonfirmasi jumlah yang hadir. Rekapnya siap diunduh.</p>
                     </div>
 
-                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                    <div x-reveal class="anim-fade-up anim-delay-2 ui-card ui-hover-lift p-6">
                         <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Chat Langsung ke Admin</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Butuh bantuan memilih paket atau edit undangan? Masuk ke akun Anda dan chat admin langsung dari dashboard.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Dibantu Langsung Admin</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Bingung memilih tema atau butuh bantuan merapikan isi? Chat admin langsung dari akunmu.</p>
                     </div>
                 </div>
             </div>
