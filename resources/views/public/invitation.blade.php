@@ -294,8 +294,8 @@
                                         <div class="mt-0.5 truncate text-sm font-semibold tabular-nums">{{ $gift->account_number }}</div>
                                         <div class="inv-muted text-xs">a.n. {{ $gift->account_holder }}</div>
                                     </div>
-                                    <button type="button" x-on:click="copy(@js($gift->account_number), 'gift-{{ $gift->id }}')" class="inv-accent-btn shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium">
-                                        <span x-text="copiedKey === 'gift-{{ $gift->id }}' ? 'Tersalin' : 'Salin'"></span>
+                                    <button type="button" x-on:click="copy(@js($gift->account_number), 'gift-{{ $loop->iteration }}')" class="inv-accent-btn shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium">
+                                        <span x-text="copiedKey === 'gift-{{ $loop->iteration }}' ? 'Tersalin' : 'Salin'"></span>
                                     </button>
                                 </div>
                             @endforeach
