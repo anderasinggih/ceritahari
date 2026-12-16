@@ -10,7 +10,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
-                        <thead class="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
+                        <thead class="border-b border-stone-200 bg-stone-50 text-xs font-medium text-stone-500 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
                             <tr>
                                 <th class="px-4 py-3">Paket</th>
                                 <th class="px-4 py-3">Harga</th>
@@ -120,6 +120,7 @@
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_rsvp" value="1" checked> RSVP &amp; Ucapan</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_digital_gift" value="1" checked> Amplop Digital</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_custom_music" value="1"> Musik Custom</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" name="allow_youtube_music" value="1" checked> Musik YouTube (Audio)</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_cover_video" value="1"> Video Sampul Looping</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="allow_qr_checkin" value="1"> QR Check-in</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="remove_branding" value="1"> Hapus Branding</label>

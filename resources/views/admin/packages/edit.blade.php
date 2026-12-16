@@ -61,6 +61,7 @@
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_rsvp" value="1" {{ old('allow_rsvp', $package->allow_rsvp) ? 'checked' : '' }}> RSVP &amp; Ucapan</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_digital_gift" value="1" {{ old('allow_digital_gift', $package->allow_digital_gift) ? 'checked' : '' }}> Amplop Digital</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_custom_music" value="1" {{ old('allow_custom_music', $package->allow_custom_music) ? 'checked' : '' }}> Musik Custom</label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="allow_youtube_music" value="1" {{ old('allow_youtube_music', $package->allow_youtube_music) ? 'checked' : '' }}> Musik YouTube (Audio)</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_cover_video" value="1" {{ old('allow_cover_video', $package->allow_cover_video) ? 'checked' : '' }}> Video Sampul Looping</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="allow_qr_checkin" value="1" {{ old('allow_qr_checkin', $package->allow_qr_checkin) ? 'checked' : '' }}> QR Check-in</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="remove_branding" value="1" {{ old('remove_branding', $package->remove_branding) ? 'checked' : '' }}> Hapus Branding</label>

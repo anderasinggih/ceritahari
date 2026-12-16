@@ -22,6 +22,8 @@ class Invitation extends Model
         'cover_image_path',
         'cover_video_path',
         'custom_music_path',
+        'youtube_music_url',
+        'youtube_music_start_seconds',
         'published_at',
         'expires_at',
     ];
@@ -30,6 +32,7 @@ class Invitation extends Model
     {
         return [
             'event_date' => 'date',
+            'youtube_music_start_seconds' => 'integer',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
         ];

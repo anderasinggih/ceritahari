@@ -39,7 +39,7 @@ class PublicInvitationInteractionTest extends TestCase
         ]);
 
         $wedding = EventType::query()->where('code', 'wedding')->firstOrFail();
-        $theme = Theme::query()->where('code', 'editorial-ivory')->firstOrFail();
+        $theme = Theme::query()->where('code', 'crimson-ribbon')->firstOrFail();
 
         $this->invitation = app(InvitationService::class)->createDraft($this->customer, [
             'title' => 'Pernikahan Bima & Tari',
@@ -135,7 +135,7 @@ class PublicInvitationInteractionTest extends TestCase
 
     public function test_theme_demo_page_renders_interactive_invitation_without_login(): void
     {
-        $theme = Theme::query()->where('code', 'editorial-ivory')->firstOrFail();
+        $theme = Theme::query()->where('code', 'crimson-ribbon')->firstOrFail();
 
         $this->get(route('public.theme.demo', $theme))
             ->assertOk()

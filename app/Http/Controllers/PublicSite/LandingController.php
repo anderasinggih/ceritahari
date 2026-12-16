@@ -4,9 +4,11 @@ namespace App\Http\Controllers\PublicSite;
 
 use App\Http\Controllers\Controller;
 use App\Models\EventType;
+use App\Models\MusicTrack;
 use App\Models\Package;
 use App\Models\Promo;
 use App\Models\Theme;
+use App\Services\Media\YouTubeAudioParser;
 use App\Services\Settings\SettingService;
 use Illuminate\View\View;
 
@@ -35,6 +37,32 @@ class LandingController extends Controller
             ->orderByDesc('discount_value')
             ->get();
 
+        $landingMusicEnabled = $this->settings->optionalString('landing_music_enabled') === '1';
+        $landingAudioUrl = null;
+        $landingYoutubeId = null;
+        $landingYoutubeStart = (int) ($this->settings->optionalString('landing_youtube_start_seconds') ?? 0);
+
+        if ($landingMusicEnabled) {
+            $ytUrl = $this->settings->optionalString('landing_youtube_url');
+            if ($ytUrl !== null && trim($ytUrl) !== '') {
+                try {
+                    $landingYoutubeId = YouTubeAudioParser::extractVideoId($ytUrl);
+                } catch (\InvalidArgumentException) {
+                    $landingYoutubeId = null;
+                }
+            }
+
+            if ($landingYoutubeId === null) {
+                $trackId = $this->settings->optionalString('landing_music_track_id');
+                if ($trackId !== null && $trackId !== '') {
+                    $track = MusicTrack::query()->whereKey($trackId)->where('is_active', true)->first();
+                    if ($track !== null) {
+                        $landingAudioUrl = asset('storage/'.$track->file_path);
+                    }
+                }
+            }
+        }
+
         return view('public.landing', [
             'siteName' => $this->settings->requireString('site_name'),
             'siteTagline' => $this->settings->requireString('site_tagline'),
@@ -50,6 +78,9 @@ class LandingController extends Controller
             'themes' => Theme::query()->with('eventType')->where('is_active', true)->orderBy('sort_order')->get(),
             'packages' => Package::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'activePromos' => $activePromos,
+            'landingAudioUrl' => $landingAudioUrl,
+            'landingYoutubeId' => $landingYoutubeId,
+            'landingYoutubeStart' => $landingYoutubeStart,
         ]);
     }
 }

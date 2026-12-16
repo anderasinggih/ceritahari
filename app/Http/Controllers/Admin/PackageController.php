@@ -120,6 +120,7 @@ class PackageController extends Controller
             'max_guests' => $validated['max_guests'] !== null && $validated['max_guests'] !== '' ? (int) $validated['max_guests'] : null,
             'max_gallery_photos' => (int) $validated['max_gallery_photos'],
             'allow_custom_music' => $request->boolean('allow_custom_music'),
+            'allow_youtube_music' => $request->boolean('allow_youtube_music'),
             'allow_cover_video' => $request->boolean('allow_cover_video'),
             'allow_rsvp' => $request->boolean('allow_rsvp'),
             'allow_digital_gift' => $request->boolean('allow_digital_gift'),

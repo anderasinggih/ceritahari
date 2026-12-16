@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label class="ui-label">Konsep Tata Letak</label>
                     <select name="layout_style" x-model="layoutStyle" class="ui-input mt-1">
@@ -81,6 +81,14 @@
                     <select name="overlay_variant" x-model="overlayVariant" class="ui-input mt-1">
                         @foreach ($overlayVariants as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="ui-label">Latar Foto di Slide Isi</label>
+                    <select name="slide_bg_mode" class="ui-input mt-1">
+                        @foreach ($slideBgModes as $key => $label)
+                            <option value="{{ $key }}" {{ old('slide_bg_mode', $theme->slide_bg_mode ?? 'photo_alternate') === $key ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -169,7 +177,7 @@
 
             <div>
                 <label class="ui-label">Foto Sampul Bawaan Template (Opsional, JPG/PNG/WebP maks 4MB)</label>
-                <input name="preview_image" type="file" accept="image/*" x-on:change="handleFile($event)" class="mt-1.5 block w-full text-xs">
+                <input name="preview_image" type="file" accept="image/*" x-on:change="handleFile($event)" class="ui-file mt-1.5">
             </div>
 
             <label class="flex items-center gap-2 text-sm">
@@ -192,7 +200,7 @@
                         <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-5 text-center text-white">
                             <div class="flex flex-col items-center">
                                 <span x-show="ribbonVariant === 'bookmark'" class="ribbon-bookmark-flag -mt-5 mb-2 h-10 w-6"></span>
-                                <span class="text-[10px] uppercase tracking-[0.2em] text-cream-200">Undangan Pernikahan</span>
+                                <span class="text-xs font-medium text-cream-200">Undangan Pernikahan</span>
                             </div>
                             <div>
                                 <div class="text-2xl font-semibold">Raka &amp; Naya</div>
@@ -231,7 +239,7 @@
                             <div x-show="ribbonVariant === 'wax_seal'" class="mb-3 flex justify-center">
                                 <x-ui.ribbon variant="wax_seal" />
                             </div>
-                            <div class="inv-accent-text text-[11px] font-medium uppercase tracking-wider">Jadwal Acara</div>
+                            <div class="inv-accent-text text-xs font-semibold">Jadwal Acara</div>
                             <div class="mt-1 text-base font-semibold">Akad &amp; Resepsi</div>
                             <div class="inv-muted mt-1 text-xs">Pendopo Ciumbuleuit, Bandung</div>
                             <div class="mt-3 rounded-xl inv-tint px-3 py-2 text-[11px] inv-accent-text font-medium">

@@ -3,31 +3,28 @@
 namespace App\Http\Controllers\PublicSite;
 
 use App\Http\Controllers\Controller;
-use App\Models\EventType;
-use App\Models\Guest;
 use App\Models\Invitation;
-use App\Models\InvitationEvent;
-use App\Models\InvitationGallery;
-use App\Models\InvitationGift;
-use App\Models\InvitationSection;
 use App\Models\Theme;
 use App\Models\Wish;
+use App\Services\Invitations\DemoContentFactory;
 use App\Services\Invitations\WishReactionService;
+use App\Services\Media\YouTubeAudioParser;
 use App\Services\Settings\SettingService;
 use App\Services\Themes\ThemeTemplateCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Models\Guest;
 
 class InvitationPublicController extends Controller
 {
     public function __construct(
         private readonly SettingService $settings,
         private readonly WishReactionService $wishReactions,
+        private readonly DemoContentFactory $demoFactory,
     ) {
     }
 
@@ -83,155 +80,8 @@ class InvitationPublicController extends Controller
             abort(404);
         }
 
-        $eventType = $theme->eventType ?? EventType::query()->where('code', 'wedding')->first() ?? new EventType(['name' => 'Pernikahan']);
-        $targetDate = now()->addDays(45)->startOfDay();
-
-        $invitation = new Invitation([
-            'slug' => 'demo-'.$theme->slug,
-            'title' => 'Raka & Naya',
-            'event_date' => $targetDate,
-            'timezone' => 'Asia/Jakarta',
-            'status' => 'active',
-        ]);
-        $invitation->setRelation('eventType', $eventType);
-        $invitation->setRelation('theme', $theme);
-        $invitation->setRelation('package', null);
-        $invitation->setRelation('musicTrack', null);
-
-        $sections = new Collection([
-            new InvitationSection([
-                'section_key' => 'cover',
-                'title' => 'Sampul',
-                'is_enabled' => true,
-                'sort_order' => 1,
-                'content_json' => [
-                    'heading' => 'Raka & Naya',
-                    'subheading' => $targetDate->translatedFormat('l, d F Y'),
-                    'body' => 'Dengan memohon rahmat Tuhan Yang Maha Esa, kami mengundang Anda untuk hadir di hari pernikahan kami.',
-                ],
-            ]),
-            new InvitationSection([
-                'section_key' => 'quote',
-                'title' => 'Kutipan',
-                'is_enabled' => true,
-                'sort_order' => 2,
-                'content_json' => [
-                    'heading' => '',
-                    'subheading' => 'QS. Ar-Rum: 21',
-                    'body' => 'Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.',
-                ],
-            ]),
-            new InvitationSection([
-                'section_key' => 'hosts',
-                'title' => 'Mempelai',
-                'is_enabled' => true,
-                'sort_order' => 3,
-                'content_json' => [
-                    'heading' => 'Mempelai',
-                    'body' => 'Dengan segala kerendahan hati, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami.',
-                    'primary_name' => 'Raka Pratama',
-                    'primary_detail' => 'Putra pertama dari Bapak Hendra Wijaya & Ibu Ratna Dewi',
-                    'secondary_name' => 'Naya Putri',
-                    'secondary_detail' => 'Putri kedua dari Bapak Bambang Santoso & Ibu Sri Wahyuni',
-                ],
-            ]),
-            new InvitationSection([
-                'section_key' => 'events',
-                'title' => 'Jadwal & Lokasi',
-                'is_enabled' => true,
-                'sort_order' => 4,
-                'content_json' => ['heading' => 'Rangkaian Acara'],
-            ]),
-            new InvitationSection([
-                'section_key' => 'story',
-                'title' => 'Kisah Kami',
-                'is_enabled' => true,
-                'sort_order' => 5,
-                'content_json' => [
-                    'heading' => 'Dari Pertemuan Pertama',
-                    'subheading' => '2021 sampai 2026',
-                    'body' => "Pertama kali bertemu di sebuah acara kampus di Bandung pada tahun 2021. Obrolan ringan yang semula biasa saja perlahan tumbuh menjadi rasa saling percaya.\n\nSetelah melewati berbagai cerita bersama keluarga kedua belah pihak, kami mantap melangkah ke babak baru kehidupan berdua.",
-                ],
-            ]),
-            new InvitationSection([
-                'section_key' => 'gallery',
-                'title' => 'Galeri Foto',
-                'is_enabled' => true,
-                'sort_order' => 6,
-                'content_json' => ['heading' => 'Galeri'],
-            ]),
-            new InvitationSection([
-                'section_key' => 'gifts',
-                'title' => 'Tanda Kasih',
-                'is_enabled' => true,
-                'sort_order' => 7,
-                'content_json' => ['body' => 'Kehadiran dan doa restu Anda sudah cukup bagi kami. Apabila ingin menyampaikan tanda kasih, dapat melalui rekening berikut.'],
-            ]),
-            new InvitationSection([
-                'section_key' => 'rsvp',
-                'title' => 'Konfirmasi & Ucapan',
-                'is_enabled' => true,
-                'sort_order' => 8,
-                'content_json' => ['heading' => 'Ucapan & Doa'],
-            ]),
-            new InvitationSection([
-                'section_key' => 'closing',
-                'title' => 'Penutup',
-                'is_enabled' => true,
-                'sort_order' => 9,
-                'content_json' => [
-                    'heading' => 'Terima Kasih',
-                    'body' => 'Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
-                ],
-            ]),
-        ]);
-
-        $events = new Collection([
-            new InvitationEvent([
-                'name' => 'Akad Nikah',
-                'event_date' => $targetDate,
-                'start_time' => '08:30:00',
-                'end_time' => '10:00:00',
-                'venue_name' => 'Pendopo Ciumbuleuit',
-                'venue_address' => 'Jl. Ciumbuleuit No. 42, Cidadap, Bandung',
-                'map_url' => 'https://maps.google.com/?q=-6.8794123,107.6048912',
-                'latitude' => -6.8794123,
-                'longitude' => 107.6048912,
-            ]),
-            new InvitationEvent([
-                'name' => 'Resepsi',
-                'event_date' => $targetDate,
-                'start_time' => '11:00:00',
-                'end_time' => '14:00:00',
-                'venue_name' => 'Pendopo Ciumbuleuit',
-                'venue_address' => 'Jl. Ciumbuleuit No. 42, Cidadap, Bandung',
-                'map_url' => 'https://maps.google.com/?q=-6.8794123,107.6048912',
-                'latitude' => null,
-                'longitude' => null,
-            ]),
-        ]);
-
-        $galleries = new Collection([
-            new InvitationGallery(['image_path' => $theme->preview_image_path ?? 'images/demo/wedding-crimson.jpg', 'caption' => 'Raka & Naya']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-krem.jpg', 'caption' => 'Momen Bersama']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-zaitun.jpg', 'caption' => 'Lokasi Acara']),
-        ]);
-
-        $gifts = new Collection([
-            new InvitationGift(['type' => 'bank', 'provider_name' => 'Bank BCA', 'account_number' => '7310294812', 'account_holder' => 'Raka Pratama']),
-            new InvitationGift(['type' => 'ewallet', 'provider_name' => 'GoPay', 'account_number' => '081234567890', 'account_holder' => 'Naya Putri']),
-        ]);
-
-        $w1 = new Wish(['sender_name' => 'Budi Santoso', 'message' => 'Selamat menempuh hidup baru Raka dan Naya, semoga lancar sampai hari acara.', 'created_at' => now()->subHours(3)]);
-        $w1->setRelation('reactions', new Collection());
-        $w2 = new Wish(['sender_name' => 'Siti Rahma', 'message' => 'Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. InsyaAllah hadir.', 'created_at' => now()->subHours(7)]);
-        $w2->setRelation('reactions', new Collection());
-
-        $invitation->setRelation('sections', $sections);
-        $invitation->setRelation('events', $events);
-        $invitation->setRelation('galleries', $galleries);
-        $invitation->setRelation('gifts', $gifts);
-        $invitation->setRelation('wishes', new Collection([$w1, $w2]));
+        $theme->load('eventType');
+        $invitation = $this->demoFactory->buildForTheme($theme);
 
         return $this->renderInvitation($request, $invitation, isPreview: true, isDemo: true);
     }
@@ -372,10 +222,23 @@ class InvitationPublicController extends Controller
         }
 
         $audioUrl = null;
-        if ($invitation->custom_music_path !== null) {
-            $audioUrl = asset('storage/'.$invitation->custom_music_path);
-        } elseif ($invitation->musicTrack !== null && $invitation->musicTrack->is_active) {
-            $audioUrl = asset('storage/'.$invitation->musicTrack->file_path);
+        $youtubeVideoId = null;
+        $youtubeStartSeconds = (int) ($invitation->youtube_music_start_seconds ?? 0);
+
+        if ($invitation->youtube_music_url !== null && trim($invitation->youtube_music_url) !== '') {
+            try {
+                $youtubeVideoId = YouTubeAudioParser::extractVideoId($invitation->youtube_music_url);
+            } catch (\InvalidArgumentException) {
+                $youtubeVideoId = null;
+            }
+        }
+
+        if ($youtubeVideoId === null) {
+            if ($invitation->custom_music_path !== null) {
+                $audioUrl = asset('storage/'.$invitation->custom_music_path);
+            } elseif ($invitation->musicTrack !== null && $invitation->musicTrack->is_active) {
+                $audioUrl = asset('storage/'.$invitation->musicTrack->file_path);
+            }
         }
 
         $coverUrl = null;
@@ -417,6 +280,27 @@ class InvitationPublicController extends Controller
         }
 
         $theme = $invitation->theme;
+        $slidePhotoPool = [];
+        if ($coverUrl !== null) {
+            $slidePhotoPool[] = $coverUrl;
+        }
+        foreach ($invitation->galleries as $photo) {
+            $url = str_starts_with($photo->image_path, 'images/')
+                ? asset($photo->image_path)
+                : asset('storage/'.$photo->image_path);
+            if (! in_array($url, $slidePhotoPool, true)) {
+                $slidePhotoPool[] = $url;
+            }
+        }
+
+        $orderedSections = $invitation->sections;
+        if (! $isDemo && is_array($theme?->section_order_json) && $theme->section_order_json !== []) {
+            $orderMap = array_flip($theme->section_order_json);
+            $orderedSections = $invitation->sections
+                ->sortBy(fn ($s) => $orderMap[$s->section_key] ?? (100 + $s->sort_order))
+                ->values();
+            $invitation->setRelation('sections', $orderedSections);
+        }
 
         return view('public.invitation', [
             'siteName' => $this->settings->requireString('site_name'),
@@ -426,6 +310,11 @@ class InvitationPublicController extends Controller
             'coverUrl' => $coverUrl,
             'coverVideoUrl' => $coverVideoUrl,
             'audioUrl' => $audioUrl,
+            'youtubeVideoId' => $youtubeVideoId,
+            'youtubeStartSeconds' => $youtubeStartSeconds,
+            'slidePhotoPool' => $slidePhotoPool,
+            'slideBgMode' => $theme?->slide_bg_mode ?? 'photo_alternate',
+            'isCoupleEvent' => DemoContentFactory::isCoupleEvent($invitation->eventType),
             'isPreview' => $isPreview,
             'isDemo' => $isDemo,
             'showBranding' => ! ($invitation->package?->remove_branding ?? false),
@@ -439,7 +328,7 @@ class InvitationPublicController extends Controller
             'coverLayout' => $theme?->cover_layout ?? 'full_bleed',
             'elevationClass' => ThemeTemplateCatalog::elevationClass($theme?->card_elevation ?? 'soft'),
             'animationClass' => ThemeTemplateCatalog::animationClass($theme?->animation_variant ?? 'fade_up'),
-            'mapToneClass' => ThemeTemplateCatalog::mapToneClass($theme?->map_style_variant ?? 'warm'),
+            'mapToneClass' => ThemeTemplateCatalog::mapToneClass($theme?->map_style_variant ?? 'crimson'),
             'allowedEmojis' => WishReactionService::ALLOWED_EMOJIS,
             'reactionCountsByWish' => $reactionCountsByWish,
             'activeEmojisByWish' => $activeEmojisByWish,

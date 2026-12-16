@@ -7,9 +7,11 @@ use App\Models\EventType;
 use App\Models\Invitation;
 use App\Models\MusicTrack;
 use App\Models\Theme;
+use App\Services\Invitations\DemoContentFactory;
 use App\Services\Invitations\InvitationService;
 use App\Services\Invitations\QuotaGuardService;
 use App\Services\Invitations\SlugGuard;
+use App\Services\Media\YouTubeAudioParser;
 use App\Services\Settings\SettingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -71,6 +73,8 @@ class InvitationController extends Controller
         return view('customer.invitations.edit', [
             'siteName' => $this->settings->requireString('site_name'),
             'invitation' => $invitation,
+            'isCoupleEvent' => DemoContentFactory::isCoupleEvent($invitation->eventType),
+            'youtubeStartParts' => YouTubeAudioParser::splitSeconds((int) ($invitation->youtube_music_start_seconds ?? 0)),
             'themes' => Theme::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'musicTracks' => MusicTrack::query()->where('is_active', true)->orderBy('sort_order')->get(),
         ]);
@@ -91,6 +95,9 @@ class InvitationController extends Controller
             'cover_image' => ['nullable', 'image', 'max:4096'],
             'cover_video' => ['nullable', 'file', 'mimes:mp4,webm', 'max:20480'],
             'custom_music' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a', 'max:10240'],
+            'youtube_music_url' => ['nullable', 'string', 'max:255'],
+            'youtube_start_minutes' => ['nullable', 'integer', 'min:0', 'max:600'],
+            'youtube_start_seconds' => ['nullable', 'integer', 'min:0', 'max:59'],
         ]);
 
         if (SlugGuard::isReserved($validated['slug'])) {
@@ -146,15 +153,37 @@ class InvitationController extends Controller
             $customMusicPath = $request->file('custom_music')->store("invitations/{$invitation->id}/music", 'public');
         }
 
+        $youtubeUrl = trim((string) ($validated['youtube_music_url'] ?? ''));
+        $youtubeStartSeconds = YouTubeAudioParser::toStartSeconds(
+            (int) ($validated['youtube_start_minutes'] ?? 0),
+            (int) ($validated['youtube_start_seconds'] ?? 0),
+        );
+
+        if ($youtubeUrl !== '') {
+            if ($invitation->package !== null && ! $invitation->package->allow_youtube_music) {
+                return back()->withErrors(['youtube_music_url' => "Musik YouTube belum tersedia di paket {$invitation->package->name}."])->withInput();
+            }
+            try {
+                YouTubeAudioParser::extractVideoId($youtubeUrl);
+            } catch (InvalidArgumentException $e) {
+                return back()->withErrors(['youtube_music_url' => $e->getMessage()])->withInput();
+            }
+        } else {
+            $youtubeUrl = null;
+            $youtubeStartSeconds = 0;
+        }
+
         $invitation->update([
             'title' => trim($validated['title']),
             'slug' => $validated['slug'],
             'theme_id' => $theme->id,
             'event_date' => $validated['event_date'] ?? null,
-            'music_track_id' => $validated['music_track_id'] ?: null,
+            'music_track_id' => ! empty($validated['music_track_id']) ? (int) $validated['music_track_id'] : null,
             'cover_image_path' => $coverPath,
             'cover_video_path' => $coverVideoPath,
             'custom_music_path' => $customMusicPath,
+            'youtube_music_url' => $youtubeUrl,
+            'youtube_music_start_seconds' => $youtubeStartSeconds,
         ]);
 
         return back()->with('status', 'Pengaturan dasar undangan berhasil disimpan.');

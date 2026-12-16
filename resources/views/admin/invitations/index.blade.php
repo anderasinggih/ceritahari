@@ -21,7 +21,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-cream-300 bg-cream-50 text-xs uppercase tracking-wider text-cocoa-500 dark:border-cocoa-800 dark:bg-cocoa-950/60 dark:text-cocoa-400">
+                <thead class="border-b border-cream-300 bg-cream-50 text-xs font-medium text-cocoa-500 dark:border-cocoa-800 dark:bg-cocoa-950/60 dark:text-cocoa-400">
                     <tr>
                         <th class="px-4 py-3">Undangan</th>
                         <th class="px-4 py-3">Pemilik</th>

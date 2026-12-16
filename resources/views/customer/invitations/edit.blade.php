@@ -195,7 +195,7 @@
 
                             <div class="relative z-10 flex min-h-[540px] flex-col justify-between p-6 text-center">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="rounded-full bg-black/35 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em]">{{ $invitation->eventType->name }}</span>
+                                    <span class="rounded-full bg-black/35 px-3 py-1 text-xs font-medium">{{ $invitation->eventType->name }}</span>
                                     <button type="button" x-on:click="drawer = 'settings'" class="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-cocoa-900 shadow-sm hover:bg-white">
                                         Ganti Foto / Video
                                     </button>
@@ -229,7 +229,7 @@
 
                         <div class="space-y-6 p-5">
                             <section x-show="sections.quote?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
-                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Kutipan Pembuka</div>
+                                <div class="inv-accent-text text-xs font-semibold">Kutipan Pembuka</div>
                                 <p
                                     contenteditable="true"
                                     x-on:blur="updateField('quote', 'body', $event)"
@@ -245,7 +245,7 @@
                             </section>
 
                             <section x-show="sections.hosts?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
-                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Mempelai / Tuan Rumah</div>
+                                <div class="inv-accent-text text-xs font-semibold">{{ $isCoupleEvent ? 'Mempelai' : 'Tuan Rumah' }}</div>
                                 <p
                                     contenteditable="true"
                                     x-on:blur="updateField('hosts', 'body', $event)"
@@ -258,39 +258,41 @@
                                         <div
                                             contenteditable="true"
                                             x-on:blur="updateField('hosts', 'primary_name', $event)"
-                                            x-text="sections.hosts?.primary_name || 'Nama Pertama'"
+                                            x-text="sections.hosts?.primary_name || '{{ $isCoupleEvent ? 'Nama Mempelai Pertama' : 'Nama Utama' }}'"
                                             class="figma-editable text-2xl font-semibold tracking-tight"
                                         ></div>
                                         <div
                                             contenteditable="true"
                                             x-on:blur="updateField('hosts', 'primary_detail', $event)"
-                                            x-text="sections.hosts?.primary_detail || 'Putra/Putri dari Bapak ... & Ibu ...'"
+                                            x-text="sections.hosts?.primary_detail || 'Keterangan orang tua atau detail singkat'"
                                             class="figma-editable inv-muted mt-1 text-xs"
                                         ></div>
                                     </div>
 
-                                    <div class="inv-accent-text text-lg font-semibold">&amp;</div>
+                                    @if ($isCoupleEvent)
+                                        <div class="inv-accent-text text-lg font-semibold">&amp;</div>
 
-                                    <div>
-                                        <div
-                                            contenteditable="true"
-                                            x-on:blur="updateField('hosts', 'secondary_name', $event)"
-                                            x-text="sections.hosts?.secondary_name || 'Nama Kedua'"
-                                            class="figma-editable text-2xl font-semibold tracking-tight"
-                                        ></div>
-                                        <div
-                                            contenteditable="true"
-                                            x-on:blur="updateField('hosts', 'secondary_detail', $event)"
-                                            x-text="sections.hosts?.secondary_detail || 'Putra/Putri dari Bapak ... & Ibu ...'"
-                                            class="figma-editable inv-muted mt-1 text-xs"
-                                        ></div>
-                                    </div>
+                                        <div>
+                                            <div
+                                                contenteditable="true"
+                                                x-on:blur="updateField('hosts', 'secondary_name', $event)"
+                                                x-text="sections.hosts?.secondary_name || 'Nama Mempelai Kedua'"
+                                                class="figma-editable text-2xl font-semibold tracking-tight"
+                                            ></div>
+                                            <div
+                                                contenteditable="true"
+                                                x-on:blur="updateField('hosts', 'secondary_detail', $event)"
+                                                x-text="sections.hosts?.secondary_detail || 'Putra/Putri dari Bapak ... & Ibu ...'"
+                                                class="figma-editable inv-muted mt-1 text-xs"
+                                            ></div>
+                                        </div>
+                                    @endif
                                 </div>
                             </section>
 
                             <section x-show="sections.events?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Jadwal &amp; Peta</div>
+                                    <div class="inv-accent-text text-xs font-semibold">Jadwal &amp; Peta Merah</div>
                                     <button type="button" x-on:click="drawer = 'events'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
                                         + Tambah Jadwal
                                     </button>
@@ -321,7 +323,7 @@
                             </section>
 
                             <section x-show="sections.story?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
-                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Cerita Singkat</div>
+                                <div class="inv-accent-text text-xs font-semibold">Cerita Singkat</div>
                                 <h3
                                     contenteditable="true"
                                     x-on:blur="updateField('story', 'heading', $event)"
@@ -338,7 +340,7 @@
 
                             <section x-show="sections.gallery?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Galeri Foto ({{ $invitation->galleries->count() }})</div>
+                                    <div class="inv-accent-text text-xs font-semibold">Galeri Foto ({{ $invitation->galleries->count() }})</div>
                                     <button type="button" x-on:click="drawer = 'gallery'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
                                         + Unggah Foto
                                     </button>
@@ -366,7 +368,7 @@
 
                             <section x-show="sections.gifts?.is_enabled" class="inv-surface inv-elev-soft space-y-4 rounded-2xl p-6">
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Tanda Kasih &amp; QRIS</div>
+                                    <div class="inv-accent-text text-xs font-semibold">Tanda Kasih &amp; QRIS</div>
                                     <button type="button" x-on:click="drawer = 'gifts'" class="inv-accent-btn rounded-full px-3 py-1 text-[11px] font-medium">
                                         + Tambah Rekening
                                     </button>
@@ -398,7 +400,7 @@
                             </section>
 
                             <section x-show="sections.closing?.is_enabled" class="inv-surface inv-elev-soft rounded-2xl p-6 text-center">
-                                <div class="inv-accent-text text-[11px] font-semibold uppercase tracking-[0.16em]">Penutup</div>
+                                <div class="inv-accent-text text-xs font-semibold">Penutup</div>
                                 <h3
                                     contenteditable="true"
                                     x-on:blur="updateField('closing', 'heading', $event)"
@@ -442,14 +444,14 @@
 
                     <div>
                         <label class="ui-label">Foto Sampul Utama (JPG/PNG/WebP maks 4MB)</label>
-                        <input name="cover_image" type="file" accept="image/*" class="mt-1.5 block w-full text-xs">
+                        <input name="cover_image" type="file" accept="image/*" class="ui-file mt-1.5">
                     </div>
 
                     <div class="rounded-xl bg-cream-200/70 p-4 dark:bg-cocoa-900/60">
                         <label class="ui-label">Video Sampul Looping (MP4/WebM maks 20MB)</label>
                         @if ($invitation->package === null || $invitation->package->allow_cover_video)
-                            <input name="cover_video" type="file" accept="video/mp4,video/webm" class="mt-1.5 block w-full text-xs">
-                            <p class="mt-1 text-[11px] text-cocoa-500">Video diputar otomatis tanpa suara di layar pembuka undangan.</p>
+                            <input name="cover_video" type="file" accept="video/mp4,video/webm" class="ui-file mt-1.5">
+                            <p class="mt-1.5 text-[11px] text-cocoa-500">Video diputar otomatis tanpa suara di layar pembuka undangan.</p>
                             @if ($invitation->cover_video_path)
                                 <label class="mt-2 flex items-center gap-2 text-xs text-red-600">
                                     <input type="checkbox" name="remove_cover_video" value="1">
@@ -461,10 +463,28 @@
                         @endif
                     </div>
 
+                    <div class="space-y-3 rounded-xl bg-cream-200/70 p-4 dark:bg-cocoa-900/60">
+                        <div>
+                            <label class="ui-label">Musik dari YouTube (Audio Saja, Video Tersembunyi)</label>
+                            <input name="youtube_music_url" type="url" value="{{ old('youtube_music_url', $invitation->youtube_music_url) }}" placeholder="https://youtu.be/... atau https://www.youtube.com/watch?v=..." class="ui-input mt-1.5 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="ui-label">Mulai di Menit ke</label>
+                                <input name="youtube_start_minutes" type="number" min="0" max="600" value="{{ old('youtube_start_minutes', $youtubeStartParts['minutes']) }}" class="ui-input mt-1 text-xs tabular-nums">
+                            </div>
+                            <div>
+                                <label class="ui-label">Detik ke</label>
+                                <input name="youtube_start_seconds" type="number" min="0" max="59" value="{{ old('youtube_start_seconds', $youtubeStartParts['seconds']) }}" class="ui-input mt-1 text-xs tabular-nums">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-cocoa-500">Hanya suaranya yang diputar saat tamu membuka undangan; video YouTube tidak ditampilkan.</p>
+                    </div>
+
                     <div>
-                        <label class="ui-label">Musik Latar Pilihan</label>
+                        <label class="ui-label">Atau Pilih Musik Latar Koleksi</label>
                         <select name="music_track_id" x-model="musicTrackId" class="ui-input mt-1 text-xs">
-                            <option value="">Tanpa musik latar</option>
+                            <option value="">Tanpa musik koleksi</option>
                             @foreach ($musicTracks as $track)
                                 <option value="{{ $track->id }}">{{ $track->title }} ({{ $track->artist }})</option>
                             @endforeach
@@ -484,8 +504,8 @@
                     </div>
 
                     <div>
-                        <label class="ui-label">Unggah Musik Sendiri (MP3/M4A maks 10MB)</label>
-                        <input name="custom_music" type="file" accept="audio/*" class="mt-1.5 block w-full text-xs">
+                        <label class="ui-label">Atau Unggah Musik Sendiri (MP3/M4A maks 10MB)</label>
+                        <input name="custom_music" type="file" accept="audio/*" class="ui-file mt-1.5">
                         @if ($invitation->custom_music_path)
                             <label class="mt-2 flex items-center gap-2 text-xs text-red-600">
                                 <input type="checkbox" name="remove_custom_music" value="1">
@@ -547,7 +567,7 @@
                     @csrf
                     <div>
                         <label class="ui-label">Pilih Foto (JPG/PNG/WebP maks 4MB)</label>
-                        <input name="image" type="file" accept="image/*" required class="mt-1.5 block w-full text-xs">
+                        <input name="image" type="file" accept="image/*" required class="ui-file mt-1.5">
                     </div>
                     <div>
                         <label class="ui-label">Keterangan Foto (Opsional)</label>
@@ -583,7 +603,7 @@
                     </div>
                     <div>
                         <label class="ui-label">Gambar QRIS (Opsional, maks 3MB)</label>
-                        <input name="qris_image" type="file" accept="image/*" class="mt-1.5 block w-full text-xs">
+                        <input name="qris_image" type="file" accept="image/*" class="ui-file mt-1.5">
                     </div>
                     <x-ui.button type="submit" class="w-full">Simpan Rekening / Kado</x-ui.button>
                 </form>

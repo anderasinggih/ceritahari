@@ -61,7 +61,7 @@
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label class="ui-label">File Audio (MP3/WAV/OGG/M4A, maks 10MB)</label>
-                        <input name="audio_file" type="file" accept="audio/*" required class="mt-1.5 block w-full text-xs">
+                        <input name="audio_file" type="file" accept="audio/*" required class="ui-file mt-1.5">
                     </div>
                     <div>
                         <label class="ui-label">Urutan</label>

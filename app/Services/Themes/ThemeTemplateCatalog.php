@@ -8,6 +8,8 @@ class ThemeTemplateCatalog
     {
         return [
             'theme-crimson-ribbon' => 'Merah Pita (Putih & Burgundy)',
+            'theme-newspaper' => 'Koran Klasik (Kertas Hangat & Tinta Hitam)',
+            'theme-boarding' => 'Boarding Pass (Putih Tiket & Navy Merah)',
             'theme-editorial-ivory' => 'Krem Klasik (Putih & Coklat Kopi)',
             'theme-botanical-sage' => 'Zaitun Taman (Putih & Hijau Zaitun)',
             'theme-porcelain-navy' => 'Biru Porselen (Putih & Biru Navy)',
@@ -24,15 +26,20 @@ class ThemeTemplateCatalog
     {
         return [
             'editorial' => 'Editorial Elegan',
+            'newspaper' => 'Koran Pernikahan (Broadsheet)',
+            'boarding_pass' => 'Tiket Boarding Pass',
             'netflix' => 'Konsep Cinema (Ala Netflix)',
             'spotify' => 'Konsep Playlist (Ala Spotify)',
+            'tasyakuran' => 'Tasyakuran Aqiqah & Khitanan',
+            'party_poster' => 'Poster Ulang Tahun',
+            'minimal_event' => 'Agenda Acara Umum',
         ];
     }
 
     public static function openingVariants(): array
     {
         return [
-            'envelope' => 'Amplop Segel Lilin Terbuka',
+            'envelope' => 'Amplop Segel Lilin 3D (Scroll)',
             'ribbon_curtain' => 'Tirai Pita Satin Terbuka',
             'petal_veil' => 'Sampul Kelopak Bunga Halus',
             'cinema_intro' => 'Poster Film & Tombol Putar',
@@ -48,6 +55,15 @@ class ThemeTemplateCatalog
             'falling_petals' => 'Kelopak Bunga Jatuh Halus',
             'film_grain' => 'Garis Bingkai Sinema',
             'equalizer' => 'Gelombang Musik Halus',
+        ];
+    }
+
+    public static function slideBgModes(): array
+    {
+        return [
+            'photo_alternate' => 'Latar Foto Pudar Bergantian',
+            'photo_full' => 'Latar Foto Lembut di Semua Slide',
+            'editorial_clean' => 'Kertas Editorial Bersih',
         ];
     }
 
@@ -92,7 +108,7 @@ class ThemeTemplateCatalog
     public static function mapStyleVariants(): array
     {
         return [
-            'crimson' => 'Peta Aksen Merah Pita',
+            'crimson' => 'Peta Merah Cerita Hari (Standar)',
             'warm' => 'Peta Hangat Sepia',
             'olive' => 'Peta Hijau Zaitun',
             'navy' => 'Peta Biru Klasik',
@@ -122,12 +138,12 @@ class ThemeTemplateCatalog
     public static function mapToneClass(string $variant): string
     {
         return match ($variant) {
-            'crimson' => 'map-tone-crimson',
             'olive' => 'map-tone-olive',
             'navy' => 'map-tone-navy',
             'rose' => 'map-tone-rose',
             'dark' => 'map-tone-dark',
-            default => 'map-tone-warm',
+            'warm' => 'map-tone-warm',
+            default => 'map-tone-crimson',
         };
     }
 
@@ -139,5 +155,19 @@ class ThemeTemplateCatalog
             'theme-nikahflix',
             'theme-playlist-cinta',
         ], true);
+    }
+
+    public static function conceptLabel(string $layoutStyle): string
+    {
+        return match ($layoutStyle) {
+            'newspaper' => 'Konsep Koran',
+            'boarding_pass' => 'Konsep Boarding Pass',
+            'netflix' => 'Konsep Film',
+            'spotify' => 'Konsep Musik',
+            'tasyakuran' => 'Aqiqah & Khitanan',
+            'party_poster' => 'Ulang Tahun',
+            'minimal_event' => 'Acara Umum',
+            default => 'Editorial',
+        };
     }
 }

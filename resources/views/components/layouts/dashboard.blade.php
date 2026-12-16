@@ -25,23 +25,23 @@
                     <a href="{{ route('admin.payments.index') }}" class="ui-nav-link {{ request()->routeIs('admin.payments.*') ? 'ui-nav-link-active' : '' }}">Validasi Pembayaran</a>
                     <a href="{{ route('admin.invitations.index') }}" class="ui-nav-link {{ request()->routeIs('admin.invitations.*') ? 'ui-nav-link-active' : '' }}">Semua Undangan</a>
                     <a href="{{ route('admin.users.index') }}" class="ui-nav-link {{ request()->routeIs('admin.users.*') ? 'ui-nav-link-active' : '' }}">Pengguna</a>
-                    <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-cocoa-400">Katalog</div>
+                    <div class="pt-4 pb-1 px-3 text-xs font-semibold text-cocoa-400">Katalog</div>
                     <a href="{{ route('admin.packages.index') }}" class="ui-nav-link {{ request()->routeIs('admin.packages.*') ? 'ui-nav-link-active' : '' }}">Paket &amp; Harga</a>
                     <a href="{{ route('admin.promos.index') }}" class="ui-nav-link {{ request()->routeIs('admin.promos.*') ? 'ui-nav-link-active' : '' }}">Kode Promo</a>
                     <a href="{{ route('admin.event-types.index') }}" class="ui-nav-link {{ request()->routeIs('admin.event-types.*') ? 'ui-nav-link-active' : '' }}">Jenis Acara</a>
                     <a href="{{ route('admin.themes.index') }}" class="ui-nav-link {{ request()->routeIs('admin.themes.*') ? 'ui-nav-link-active' : '' }}">Tema Undangan</a>
                     <a href="{{ route('admin.music-tracks.index') }}" class="ui-nav-link {{ request()->routeIs('admin.music-tracks.*') ? 'ui-nav-link-active' : '' }}">Musik Latar</a>
-                    <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-cocoa-400">Pengaturan</div>
+                    <div class="pt-4 pb-1 px-3 text-xs font-semibold text-cocoa-400">Pengaturan</div>
                     <a href="{{ route('admin.qris.edit') }}" class="ui-nav-link {{ request()->routeIs('admin.qris.*') ? 'ui-nav-link-active' : '' }}">QRIS Statis</a>
                     <a href="{{ route('admin.settings.edit') }}" class="ui-nav-link {{ request()->routeIs('admin.settings.*') ? 'ui-nav-link-active' : '' }}">Pengaturan Situs</a>
-                    <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-cocoa-400">Studio</div>
+                    <div class="pt-4 pb-1 px-3 text-xs font-semibold text-cocoa-400">Studio</div>
                     <a href="{{ route('customer.dashboard') }}" class="ui-nav-link">Undangan Saya</a>
                 @else
                     <a href="{{ route('customer.dashboard') }}" class="ui-nav-link {{ request()->routeIs('customer.dashboard') ? 'ui-nav-link-active' : '' }}">Undangan Saya</a>
                     <a href="{{ route('customer.invitations.create') }}" class="ui-nav-link {{ request()->routeIs('customer.invitations.create') ? 'ui-nav-link-active' : '' }}">Buat Undangan</a>
                     <a href="{{ route('customer.orders.index') }}" class="ui-nav-link {{ request()->routeIs('customer.orders.*') ? 'ui-nav-link-active' : '' }}">Riwayat Pesanan</a>
                     @if (auth()->user()->isAdmin())
-                        <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-cocoa-400">Admin</div>
+                        <div class="pt-4 pb-1 px-3 text-xs font-semibold text-cocoa-400">Admin</div>
                         <a href="{{ route('admin.dashboard') }}" class="ui-nav-link">Buka Panel Admin</a>
                     @endif
                 @endif

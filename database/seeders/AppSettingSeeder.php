@@ -115,6 +115,34 @@ class AppSettingSeeder extends Seeder
                 'value' => "Halo {guest_name},\n\nKami mengundang Anda untuk hadir di acara {event_title}.\n\nDetail jadwal dan konfirmasi kehadiran dapat dibuka melalui tautan berikut:\n{invitation_url}\n\nTerima kasih.",
                 'value_type' => 'text',
             ],
+            [
+                'setting_key' => 'landing_music_enabled',
+                'setting_group' => 'landing',
+                'label' => 'Aktifkan Musik Latar Halaman Utama',
+                'value' => '0',
+                'value_type' => 'boolean',
+            ],
+            [
+                'setting_key' => 'landing_music_track_id',
+                'setting_group' => 'landing',
+                'label' => 'Pilih Musik Latar Halaman Utama (Koleksi Admin)',
+                'value' => '',
+                'value_type' => 'string',
+            ],
+            [
+                'setting_key' => 'landing_youtube_url',
+                'setting_group' => 'landing',
+                'label' => 'Atau Link YouTube Musik Halaman Utama (Audio Saja)',
+                'value' => '',
+                'value_type' => 'string',
+            ],
+            [
+                'setting_key' => 'landing_youtube_start_seconds',
+                'setting_group' => 'landing',
+                'label' => 'Mulai Musik YouTube Halaman Utama di Detik ke',
+                'value' => '0',
+                'value_type' => 'integer',
+            ],
         ];
 
         foreach ($settings as $item) {

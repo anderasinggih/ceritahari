@@ -70,7 +70,7 @@
             </div>
 
             <div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-                <label class="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-stone-400">Kode Promo (Opsional)</label>
+                <label class="ui-label">Kode Promo (Opsional)</label>
                 <div class="mt-2 flex flex-wrap gap-2">
                     <input name="promo_code" type="text" x-model="promoCode" placeholder="Masukkan kode promo" class="flex-1 rounded-lg border border-stone-300 bg-white px-3.5 py-2 font-mono text-sm uppercase dark:border-stone-700 dark:bg-stone-950">
                     <button type="button" x-on:click="checkPromo()" class="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium hover:border-stone-900 dark:border-stone-700">

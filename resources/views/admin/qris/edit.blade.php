@@ -14,7 +14,7 @@
 
                 <div class="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-stone-700 dark:bg-stone-950/60">
                     <label class="block text-xs font-medium text-stone-700 dark:text-stone-300">Baca dari Gambar QRIS (PNG/JPG)</label>
-                    <input type="file" accept="image/*" x-on:change="decodeFile($event)" class="mt-2 block w-full text-xs text-stone-600 file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-medium dark:text-stone-300 dark:file:border-stone-700 dark:file:bg-stone-900">
+                    <input type="file" accept="image/*" x-on:change="decodeFile($event)" class="ui-file mt-2">
                     <p x-show="statusMessage" x-text="statusMessage" :class="isError ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'" class="mt-2 text-xs"></p>
                 </div>
 

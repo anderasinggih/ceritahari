@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\MusicTrack;
+use App\Services\Media\YouTubeAudioParser;
 use App\Services\Settings\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 class SettingController extends Controller
 {
@@ -28,6 +31,7 @@ class SettingController extends Controller
         return view('admin.settings.edit', [
             'siteName' => $this->settings->requireString('site_name'),
             'groupedSettings' => $grouped,
+            'musicTracks' => MusicTrack::query()->where('is_active', true)->orderBy('sort_order')->get(),
         ]);
     }
 
@@ -43,6 +47,19 @@ class SettingController extends Controller
             $key = $setting->setting_key;
             if ($setting->value_type === 'boolean') {
                 $newValue = isset($values[$key]) && in_array((string) $values[$key], ['1', 'true', 'on'], true) ? '1' : '0';
+            } elseif (in_array($key, ['landing_music_track_id', 'landing_youtube_url'], true)) {
+                $raw = trim((string) ($values[$key] ?? ''));
+                if ($key === 'landing_youtube_url' && $raw !== '') {
+                    try {
+                        YouTubeAudioParser::extractVideoId($raw);
+                    } catch (InvalidArgumentException $e) {
+                        return back()->withErrors([$key => $e->getMessage()])->withInput();
+                    }
+                }
+                if ($key === 'landing_music_track_id' && $raw !== '' && ! MusicTrack::query()->whereKey($raw)->exists()) {
+                    return back()->withErrors([$key => 'Musik latar yang dipilih tidak ditemukan.'])->withInput();
+                }
+                $newValue = $raw;
             } else {
                 $raw = trim((string) ($values[$key] ?? ''));
                 if ($raw === '') {

@@ -4,28 +4,39 @@
         @method('PUT')
 
         @foreach ($groupedSettings as $group => $items)
-            <div class="rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-                <h2 class="border-b border-stone-200 pb-3 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:text-stone-400">
-                    {{ strtoupper($group) }}
+            <div class="ui-card p-6">
+                <h2 class="border-b border-cream-300 pb-3 text-sm font-semibold text-cocoa-800 dark:border-cocoa-800 dark:text-cream-100">
+                    {{ ucfirst($group) }}
                 </h2>
                 <div class="mt-4 space-y-4">
                     @foreach ($items as $item)
                         <div>
-                            <label for="setting_{{ $item->setting_key }}" class="block text-xs font-medium text-stone-700 dark:text-stone-300">
+                            <label for="setting_{{ $item->setting_key }}" class="ui-label">
                                 {{ $item->label }}
-                                <span class="ml-1 font-mono text-[11px] text-stone-400">{{ $item->setting_key }}</span>
+                                <span class="ml-1 font-mono text-[11px] text-cocoa-400">{{ $item->setting_key }}</span>
                             </label>
                             @if ($item->value_type === 'boolean')
                                 <label class="mt-2 flex items-center gap-2 text-sm">
                                     <input id="setting_{{ $item->setting_key }}" type="checkbox" name="settings[{{ $item->setting_key }}]" value="1" {{ old('settings.'.$item->setting_key, $item->value) === '1' ? 'checked' : '' }}>
                                     <span>Aktifkan</span>
                                 </label>
+                            @elseif ($item->setting_key === 'landing_music_track_id')
+                                <select id="setting_{{ $item->setting_key }}" name="settings[{{ $item->setting_key }}]" class="ui-input mt-1.5">
+                                    <option value="">Tidak memilih musik koleksi</option>
+                                    @foreach ($musicTracks as $track)
+                                        <option value="{{ $track->id }}" {{ (string) old('settings.'.$item->setting_key, $item->value) === (string) $track->id ? 'selected' : '' }}>
+                                            {{ $track->title }} ({{ $track->artist }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @elseif ($item->setting_key === 'landing_youtube_url')
+                                <input id="setting_{{ $item->setting_key }}" type="text" name="settings[{{ $item->setting_key }}]" value="{{ old('settings.'.$item->setting_key, $item->value) }}" placeholder="Contoh: https://youtu.be/dQw4w9WgXcQ" class="ui-input mt-1.5">
                             @elseif ($item->value_type === 'text')
-                                <textarea id="setting_{{ $item->setting_key }}" name="settings[{{ $item->setting_key }}]" rows="4" required class="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">{{ old('settings.'.$item->setting_key, $item->value) }}</textarea>
+                                <textarea id="setting_{{ $item->setting_key }}" name="settings[{{ $item->setting_key }}]" rows="4" required class="ui-input mt-1.5">{{ old('settings.'.$item->setting_key, $item->value) }}</textarea>
                             @elseif ($item->value_type === 'integer')
-                                <input id="setting_{{ $item->setting_key }}" type="number" name="settings[{{ $item->setting_key }}]" value="{{ old('settings.'.$item->setting_key, $item->value) }}" required class="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-sm dark:border-stone-700 dark:bg-stone-950">
+                                <input id="setting_{{ $item->setting_key }}" type="number" min="0" name="settings[{{ $item->setting_key }}]" value="{{ old('settings.'.$item->setting_key, $item->value) }}" required class="ui-input mt-1.5 font-mono">
                             @else
-                                <input id="setting_{{ $item->setting_key }}" type="text" name="settings[{{ $item->setting_key }}]" value="{{ old('settings.'.$item->setting_key, $item->value) }}" required class="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">
+                                <input id="setting_{{ $item->setting_key }}" type="text" name="settings[{{ $item->setting_key }}]" value="{{ old('settings.'.$item->setting_key, $item->value) }}" required class="ui-input mt-1.5">
                             @endif
                         </div>
                     @endforeach
@@ -33,8 +44,6 @@
             </div>
         @endforeach
 
-        <button type="submit" class="rounded-lg bg-stone-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900">
-            Simpan Semua Pengaturan
-        </button>
+        <x-ui.button type="submit">Simpan Semua Pengaturan</x-ui.button>
     </form>
 </x-layouts.dashboard>

@@ -16,22 +16,22 @@
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="ui-card p-5">
-            <div class="text-xs font-medium uppercase tracking-wider text-cocoa-500 dark:text-cocoa-400">Menunggu Validasi</div>
+            <div class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Menunggu Validasi</div>
             <div class="mt-2 font-mono text-2xl font-semibold tabular-nums text-brand-700 dark:text-brand-300">{{ $metrics['pending_verification'] }}</div>
             <a href="{{ route('admin.payments.index', ['status' => 'pending_verification']) }}" class="mt-2 inline-block text-xs font-medium text-cocoa-500 hover:underline dark:text-cocoa-400">Buka antrean</a>
         </div>
         <div class="ui-card p-5">
-            <div class="text-xs font-medium uppercase tracking-wider text-cocoa-500 dark:text-cocoa-400">Pemasukan Bulan Ini</div>
+            <div class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Pemasukan Bulan Ini</div>
             <div class="mt-2 font-mono text-2xl font-semibold tabular-nums">{{ MoneyFormatter::rupiah($metrics['revenue_month']) }}</div>
             <div class="mt-2 text-xs text-cocoa-500 dark:text-cocoa-400">Dari pesanan lunas</div>
         </div>
         <div class="ui-card p-5">
-            <div class="text-xs font-medium uppercase tracking-wider text-cocoa-500 dark:text-cocoa-400">Undangan Aktif</div>
+            <div class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Undangan Aktif</div>
             <div class="mt-2 font-mono text-2xl font-semibold tabular-nums">{{ $metrics['active_invitations'] }}</div>
             <a href="{{ route('admin.invitations.index') }}" class="mt-2 inline-block text-xs font-medium text-cocoa-500 hover:underline dark:text-cocoa-400">Total {{ $metrics['total_invitations'] }} undangan</a>
         </div>
         <div class="ui-card p-5">
-            <div class="text-xs font-medium uppercase tracking-wider text-cocoa-500 dark:text-cocoa-400">Pelanggan Terdaftar</div>
+            <div class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Pelanggan Terdaftar</div>
             <div class="mt-2 font-mono text-2xl font-semibold tabular-nums">{{ $metrics['total_customers'] }}</div>
             <a href="{{ route('admin.users.index') }}" class="mt-2 inline-block text-xs font-medium text-cocoa-500 hover:underline dark:text-cocoa-400">Kelola pengguna</a>
         </div>

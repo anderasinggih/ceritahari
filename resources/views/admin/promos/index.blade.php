@@ -10,7 +10,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
-                        <thead class="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
+                        <thead class="border-b border-stone-200 bg-stone-50 text-xs font-medium text-stone-500 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
                             <tr>
                                 <th class="px-4 py-3">Kode</th>
                                 <th class="px-4 py-3">Nilai</th>
@@ -86,7 +86,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label class="block text-xs font-medium text-stone-600 dark:text-stone-400">Jenis Diskon</label>
-                        <select name="discount_type" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">
+                        <select name="discount_type" class="ui-input mt-1">
                             <option value="percent">Persentase (%)</option>
                             <option value="fixed">Nominal Tetap (IDR)</option>
                         </select>

@@ -44,7 +44,7 @@
                 </dl>
 
                 <div class="mt-6 flex flex-col items-center rounded-xl border border-stone-200 bg-stone-50 p-6 dark:border-stone-800 dark:bg-stone-950" x-data="qrisRenderer(@js($order->qris_dynamic_payload))">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">QRIS Dinamis (Nominal Otomatis)</div>
+                    <div class="text-xs font-semibold text-stone-600">QRIS Dinamis (Nominal Otomatis)</div>
                     <div class="mt-1 text-sm font-medium">{{ $merchantName }} ({{ $merchantCity }})</div>
                     <canvas x-ref="canvas" class="mt-4 rounded-lg border border-stone-200 bg-white p-2"></canvas>
                     <p x-show="error" x-text="error" class="mt-2 text-xs text-red-600"></p>
@@ -109,7 +109,7 @@
 
                     <div>
                         <label class="block text-xs text-stone-500">Screenshot Bukti Transfer (JPG/PNG/WebP, maks 5MB)</label>
-                        <input name="proof_image" type="file" accept="image/*" required class="mt-1 block w-full text-xs">
+                        <input name="proof_image" type="file" accept="image/*" required class="ui-file mt-1.5">
                     </div>
 
                     <div>

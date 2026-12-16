@@ -30,7 +30,7 @@ class V3ExperienceTest extends TestCase
     {
         $nikahflix = $this->get('/demo/nikahflix');
         $nikahflix->assertOk()
-            ->assertSee('NIKAHFLIX')
+            ->assertSee('Nikahflix')
             ->assertSee('Putar Undangan')
             ->assertSee('Pemeran Utama')
             ->assertSee('inv-slide')

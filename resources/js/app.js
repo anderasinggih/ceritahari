@@ -351,4 +351,229 @@ Alpine.data('adminChart', (config) => ({
     },
 }));
 
+let ytApiPromise = null;
+
+function ensureYouTubeApi() {
+    if (window.YT && window.YT.Player) {
+        return Promise.resolve(window.YT);
+    }
+    if (!ytApiPromise) {
+        ytApiPromise = new Promise((resolve) => {
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+                if (typeof prev === 'function') {
+                    prev();
+                }
+                resolve(window.YT);
+            };
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(script);
+        });
+    }
+    return ytApiPromise;
+}
+
+Alpine.data('invitationExperience', (config) => ({
+    opened: false,
+    armed: false,
+    envStage: 0,
+    openingBusy: false,
+    playing: false,
+    lightboxUrl: '',
+    audioUrl: config.audioUrl || '',
+    youtubeId: config.youtubeId || '',
+    startSeconds: Number(config.startSeconds || 0),
+    isEnvelope: Boolean(config.isEnvelope),
+    ytPlayer: null,
+    ytReady: false,
+    pendingPlay: false,
+    touchStartY: 0,
+    init() {
+        window.setTimeout(() => {
+            this.armed = true;
+        }, 420);
+        if (this.youtubeId) {
+            ensureYouTubeApi().then((YT) => {
+                if (!this.$refs.ytMount) {
+                    return;
+                }
+                this.ytPlayer = new YT.Player(this.$refs.ytMount, {
+                    height: '1',
+                    width: '1',
+                    videoId: this.youtubeId,
+                    playerVars: {
+                        autoplay: 0,
+                        controls: 0,
+                        loop: 1,
+                        playlist: this.youtubeId,
+                        start: this.startSeconds,
+                        playsinline: 1,
+                    },
+                    events: {
+                        onReady: () => {
+                            this.ytReady = true;
+                            if (this.pendingPlay) {
+                                this.startAudio();
+                            }
+                        },
+                        onStateChange: (ev) => {
+                            if (ev.data === YT.PlayerState.ENDED) {
+                                this.ytPlayer.seekTo(this.startSeconds, true);
+                                this.ytPlayer.playVideo();
+                            }
+                        },
+                    },
+                });
+            });
+        }
+    },
+    onWheelTrigger(event) {
+        if (this.armed && !this.opened && event.deltaY > 24) {
+            this.openInvitation(true);
+        }
+    },
+    onTouchStart(event) {
+        this.touchStartY = event.touches?.[0]?.clientY || 0;
+    },
+    onTouchMove(event) {
+        const currentY = event.touches?.[0]?.clientY || 0;
+        if (this.armed && !this.opened && this.touchStartY - currentY > 36) {
+            this.openInvitation(true);
+        }
+    },
+    startAudio() {
+        if (this.youtubeId) {
+            if (this.ytReady && this.ytPlayer) {
+                this.ytPlayer.seekTo(this.startSeconds, true);
+                this.ytPlayer.playVideo();
+                this.playing = true;
+                this.pendingPlay = false;
+            } else {
+                this.pendingPlay = true;
+            }
+            return;
+        }
+        const el = this.$refs.bgm;
+        if (el && !this.playing) {
+            el.play().then(() => { this.playing = true; }).catch(() => {});
+        }
+    },
+    toggleAudio() {
+        if (this.youtubeId) {
+            if (!this.ytReady || !this.ytPlayer) {
+                this.pendingPlay = !this.pendingPlay;
+                return;
+            }
+            if (this.playing) {
+                this.ytPlayer.pauseVideo();
+                this.playing = false;
+            } else {
+                this.ytPlayer.playVideo();
+                this.playing = true;
+            }
+            return;
+        }
+        const el = this.$refs.bgm;
+        if (!el) return;
+        if (this.playing) {
+            el.pause();
+            this.playing = false;
+        } else {
+            el.play().then(() => { this.playing = true; }).catch(() => {});
+        }
+    },
+    openInvitation(fromScroll = false) {
+        if (this.opened || this.openingBusy) return;
+        this.openingBusy = true;
+        this.startAudio();
+        this.envStage = 1;
+        window.setTimeout(() => {
+            this.envStage = 2;
+        }, this.isEnvelope ? 260 : 120);
+        window.setTimeout(() => {
+            this.opened = true;
+            this.openingBusy = false;
+            this.$nextTick(() => {
+                const target = this.$refs.firstSlide;
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }, this.isEnvelope ? (fromScroll ? 780 : 920) : 460);
+    },
+}));
+
+Alpine.data('landingMusicPlayer', (config) => ({
+    playing: false,
+    audioUrl: config.audioUrl || '',
+    youtubeId: config.youtubeId || '',
+    startSeconds: Number(config.startSeconds || 0),
+    ytPlayer: null,
+    ytReady: false,
+    pendingPlay: false,
+    init() {
+        if (this.youtubeId) {
+            ensureYouTubeApi().then((YT) => {
+                if (!this.$refs.ytMount) {
+                    return;
+                }
+                this.ytPlayer = new YT.Player(this.$refs.ytMount, {
+                    height: '1',
+                    width: '1',
+                    videoId: this.youtubeId,
+                    playerVars: {
+                        autoplay: 0,
+                        controls: 0,
+                        loop: 1,
+                        playlist: this.youtubeId,
+                        start: this.startSeconds,
+                        playsinline: 1,
+                    },
+                    events: {
+                        onReady: () => {
+                            this.ytReady = true;
+                            if (this.pendingPlay) {
+                                this.toggle();
+                            }
+                        },
+                        onStateChange: (ev) => {
+                            if (ev.data === YT.PlayerState.ENDED) {
+                                this.ytPlayer.seekTo(this.startSeconds, true);
+                                this.ytPlayer.playVideo();
+                            }
+                        },
+                    },
+                });
+            });
+        }
+    },
+    toggle() {
+        if (this.youtubeId) {
+            if (!this.ytReady || !this.ytPlayer) {
+                this.pendingPlay = true;
+                return;
+            }
+            if (this.playing) {
+                this.ytPlayer.pauseVideo();
+                this.playing = false;
+            } else {
+                this.ytPlayer.seekTo(this.startSeconds, true);
+                this.ytPlayer.playVideo();
+                this.playing = true;
+                this.pendingPlay = false;
+            }
+            return;
+        }
+        const el = this.$refs.bgm;
+        if (!el) return;
+        if (this.playing) {
+            el.pause();
+            this.playing = false;
+        } else {
+            el.play().then(() => { this.playing = true; }).catch(() => {});
+        }
+    },
+}));
+
 Alpine.start();

@@ -18,6 +18,8 @@ class Theme extends Model
         'layout_style',
         'opening_variant',
         'overlay_variant',
+        'section_order_json',
+        'slide_bg_mode',
         'ribbon_variant',
         'cover_layout',
         'card_elevation',
@@ -32,6 +34,7 @@ class Theme extends Model
     protected function casts(): array
     {
         return [
+            'section_order_json' => 'array',
             'default_sections_json' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
