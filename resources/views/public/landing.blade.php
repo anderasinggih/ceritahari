@@ -2,19 +2,20 @@
     use App\Support\MoneyFormatter;
     $waDigits = preg_replace('/[^0-9]/', '', $adminWhatsapp);
     $waIntl = str_starts_with($waDigits, '0') ? '62'.substr($waDigits, 1) : $waDigits;
+    $featuredTheme = $themes->firstWhere('code', 'crimson-ribbon') ?? $themes->first();
 @endphp
 <x-layouts.public :title="$siteTagline" :siteName="$siteName">
-    <header x-data="{ navOpen: false }" class="sticky top-0 z-40 border-b border-cream-300 bg-white/95">
+    <header x-data="{ navOpen: false }" class="sticky top-0 z-40 bg-white/95 shadow-[0_1px_0_rgba(37,23,15,0.06)]">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <a href="{{ route('landing') }}" class="flex items-center">
                 <x-ui.brand-logo variant="dark" size="md" />
             </a>
 
             <nav class="hidden items-center gap-8 text-sm font-medium text-cocoa-700 md:flex">
-                <a href="#tema" class="hover:text-cocoa-900">Tema</a>
-                <a href="#fitur" class="hover:text-cocoa-900">Fitur</a>
-                <a href="#paket" class="hover:text-cocoa-900">Harga</a>
-                <a href="#faq" class="hover:text-cocoa-900">FAQ</a>
+                <a href="#tema" class="transition hover:text-crimson-700">Tema</a>
+                <a href="#fitur" class="transition hover:text-crimson-700">Fitur</a>
+                <a href="#paket" class="transition hover:text-crimson-700">Harga</a>
+                <a href="#faq" class="transition hover:text-crimson-700">FAQ</a>
             </nav>
 
             <div class="hidden items-center gap-3 text-sm md:flex">
@@ -23,7 +24,7 @@
                         Dashboard
                     </x-ui.button>
                 @else
-                    <a href="{{ route('login') }}" class="px-3 py-2 font-medium text-cocoa-700 hover:text-cocoa-900">Masuk</a>
+                    <a href="{{ route('login') }}" class="px-3 py-2 font-medium text-cocoa-700 transition hover:text-crimson-700">Masuk</a>
                     <x-ui.button :href="route('register')" size="sm">{{ $ctaPrimaryLabel }}</x-ui.button>
                 @endauth
             </div>
@@ -34,7 +35,7 @@
                 @else
                     <x-ui.button :href="route('register')" size="sm">Buat Gratis</x-ui.button>
                 @endauth
-                <button type="button" x-on:click="navOpen = !navOpen" aria-label="Buka menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-cream-300 text-cocoa-800">
+                <button type="button" x-on:click="navOpen = !navOpen" aria-label="Buka menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cream-200 text-cocoa-900">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
                     </svg>
@@ -42,72 +43,75 @@
             </div>
         </div>
 
-        <div x-show="navOpen" x-cloak class="border-t border-cream-300 bg-white px-4 py-4 md:hidden">
+        <div x-show="navOpen" x-cloak class="bg-white px-4 py-4 shadow-lg md:hidden">
             <div class="flex flex-col gap-1 text-sm font-medium text-cocoa-800">
-                <a href="#tema" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-cream-200">Pilihan Tema</a>
-                <a href="#fitur" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-cream-200">Fitur Undangan</a>
-                <a href="#paket" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-cream-200">Paket Harga</a>
-                <a href="#faq" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-cream-200">Pertanyaan Umum</a>
+                <a href="#tema" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Pilihan Tema</a>
+                <a href="#fitur" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Fitur Undangan</a>
+                <a href="#paket" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Paket Harga</a>
+                <a href="#faq" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Pertanyaan Umum</a>
                 @guest
-                    <a href="{{ route('login') }}" class="mt-2 rounded-lg border border-cream-300 px-3 py-2.5 text-center font-medium text-cocoa-800">Masuk ke Akun</a>
+                    <a href="{{ route('login') }}" class="mt-2 rounded-lg bg-cream-200 px-3 py-2.5 text-center font-medium text-cocoa-900">Masuk ke Akun</a>
                 @endguest
             </div>
         </div>
     </header>
 
     <main>
-        <section class="border-b border-cream-300 bg-white">
-            <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
+        <section class="relative overflow-hidden bg-white">
+            <div class="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
                 <div class="lg:col-span-7">
-                    <h1 class="text-3xl font-semibold leading-tight tracking-tight text-cocoa-900 sm:text-5xl sm:leading-[1.15]">
+                    <x-ui.ribbon variant="bow_top" brand class="-ml-2 mb-3" />
+
+                    <h1 class="text-3xl font-semibold leading-tight tracking-tight text-cocoa-900 sm:text-5xl sm:leading-[1.14]">
                         {{ $heroHeadline }}
                     </h1>
                     <p class="mt-4 max-w-xl text-sm leading-relaxed text-cocoa-600 sm:text-base">
                         {{ $heroSubheadline }}
                     </p>
 
-                    <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                         <x-ui.button :href="auth()->check() ? route('customer.invitations.create') : route('register')" class="w-full sm:w-auto">
                             {{ $ctaPrimaryLabel }}
                         </x-ui.button>
                         <x-ui.button variant="secondary" href="#tema" class="w-full sm:w-auto">
-                            Lihat Demo Tema
+                            Lihat {{ $themes->count() }} Pilihan Tema
                         </x-ui.button>
                     </div>
 
-                    <div class="mt-8 grid grid-cols-3 gap-4 border-t border-cream-300 pt-6 text-xs text-cocoa-600 sm:max-w-lg">
+                    <div class="mt-10 grid grid-cols-3 gap-4 pt-2 text-xs text-cocoa-600 sm:max-w-lg">
                         <div>
-                            <div class="font-semibold text-cocoa-900">Draft Gratis</div>
-                            <div class="mt-0.5">Coba isi dulu sebelum bayar</div>
+                            <div class="font-semibold text-crimson-700">Draft Gratis</div>
+                            <div class="mt-0.5">Edit langsung di HP sebelum bayar</div>
                         </div>
                         <div>
-                            <div class="font-semibold text-cocoa-900">Ringan di HP</div>
-                            <div class="mt-0.5">Cepat dibuka lewat WhatsApp</div>
+                            <div class="font-semibold text-crimson-700">Peta &amp; Ucapan</div>
+                            <div class="mt-0.5">Maps interaktif, RSVP, dan reaksi emoji</div>
                         </div>
                         <div>
-                            <div class="font-semibold text-cocoa-900">Bayar via QRIS</div>
-                            <div class="mt-0.5">Sekali bayar, tanpa langganan</div>
+                            <div class="font-semibold text-crimson-700">Bayar via QRIS</div>
+                            <div class="mt-0.5">Sekali bayar, tanpa biaya bulanan</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="mx-auto w-full max-w-[300px] sm:max-w-[320px] lg:col-span-5">
+                <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[320px] lg:col-span-5">
                     <div class="phone-frame overflow-hidden">
                         <div class="relative aspect-[9/16] w-full overflow-hidden bg-cocoa-900">
-                            <img src="{{ asset('images/demo/wedding-krem.jpg') }}" alt="Contoh tampilan undangan Cerita Hari di ponsel" class="h-full w-full object-cover">
+                            <img src="{{ asset($featuredTheme?->preview_image_path ?? 'images/demo/wedding-crimson.jpg') }}" alt="Contoh undangan Cerita Hari" class="anim-cover-zoom h-full w-full object-cover">
                             <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-6 text-center text-white">
-                                <div class="pt-4">
-                                    <div class="text-[11px] font-medium uppercase tracking-[0.18em] text-cream-200">Undangan Pernikahan</div>
+                                <div class="flex flex-col items-center pt-2">
+                                    <div class="ribbon-bookmark-flag -mt-8 mb-3 h-10 w-6 shadow-md"></div>
+                                    <div class="text-[11px] font-medium uppercase tracking-[0.2em] text-cream-200">Undangan Pernikahan</div>
                                 </div>
-                                <div class="pb-2">
+                                <div class="pb-1">
                                     <div class="text-3xl font-semibold tracking-tight">Raka &amp; Naya</div>
                                     <div class="mt-1 text-xs text-cream-200">Sabtu, 14 November · Bandung</div>
-                                    <div class="mt-4 rounded-xl bg-white/95 px-4 py-3 text-cocoa-900">
+                                    <div class="mt-4 rounded-xl bg-white/95 px-4 py-3 text-cocoa-900 shadow-lg">
                                         <div class="text-[10px] text-cocoa-500">Kepada Yth.</div>
                                         <div class="mt-0.5 text-xs font-semibold">Budi Santoso</div>
                                     </div>
-                                    @if ($themes->isNotEmpty())
-                                        <a href="{{ route('public.theme.demo', $themes->first()) }}" class="mt-3 block w-full rounded-lg bg-cocoa-700 py-2.5 text-xs font-medium text-white hover:bg-cocoa-800">
+                                    @if ($featuredTheme)
+                                        <a href="{{ route('public.theme.demo', $featuredTheme) }}" class="mt-3 block w-full rounded-lg bg-crimson-700 py-2.5 text-xs font-medium text-white shadow-lg transition hover:bg-crimson-800">
                                             Buka Undangan
                                         </a>
                                     @endif
@@ -120,16 +124,16 @@
         </section>
 
         @if ($activePromos->isNotEmpty())
-            <section class="border-b border-cocoa-900 bg-cocoa-800 text-cream-50" x-data="copyControl">
+            <section class="bg-crimson-800 text-white shadow-md" x-data="copyControl">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs sm:px-6 sm:text-sm">
                     @foreach ($activePromos->take(2) as $promo)
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="rounded bg-cocoa-700 px-2 py-0.5 text-[11px] font-medium text-cream-100">Promo</span>
+                            <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">Promo</span>
                             <span class="font-medium">{{ $promo->name }}</span>
-                            <span class="text-cream-200">
+                            <span class="text-crimson-100">
                                 {{ $promo->discount_type === 'percent' ? $promo->discount_value.'%' : MoneyFormatter::rupiah($promo->discount_value) }}
                             </span>
-                            <button type="button" x-on:click="copy('{{ $promo->code }}', 'promo-{{ $promo->id }}')" class="rounded border border-cocoa-500 bg-cocoa-900 px-2.5 py-1 font-medium text-cream-50 hover:border-cream-200">
+                            <button type="button" x-on:click="copy('{{ $promo->code }}', 'promo-{{ $promo->id }}')" class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-crimson-800 shadow-sm transition hover:bg-crimson-50">
                                 <span x-text="copiedKey === 'promo-{{ $promo->id }}' ? 'Tersalin' : '{{ $promo->code }}'"></span>
                             </button>
                         </div>
@@ -138,159 +142,173 @@
             </section>
         @endif
 
-        <section id="tema" x-data="{ activeFilter: 'all' }" class="border-b border-cream-300 bg-cream-200/60">
-            <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <section id="tema" x-data="{ activeFilter: 'all' }" class="bg-cream-200/70">
+            <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
                 <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-                    <x-ui.section-header title="Pilihan tema undangan" description="Klik Lihat Demo untuk mencoba langsung tampilan undangan di layar HP." />
+                    <x-ui.section-header title="Pilihan tema warna & gaya pita" description="Klik Lihat Demo untuk merasakan animasi, peta interaktif, dan tampilan HP setiap tema." />
                     <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-                        <button type="button" x-on:click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-cocoa-700 text-white border-cocoa-700' : 'bg-white text-cocoa-700 border-cream-300'" class="shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition">
-                            Semua
+                        <button type="button" x-on:click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-crimson-700 text-white shadow-md' : 'bg-white text-cocoa-700 shadow-sm'" class="shrink-0 rounded-full px-4 py-2 text-xs font-medium transition">
+                            Semua ({{ $themes->count() }})
                         </button>
                         @foreach ($eventTypes as $et)
-                            <button type="button" x-on:click="activeFilter = '{{ $et->id }}'" :class="activeFilter === '{{ $et->id }}' ? 'bg-cocoa-700 text-white border-cocoa-700' : 'bg-white text-cocoa-700 border-cream-300'" class="shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition">
+                            <button type="button" x-on:click="activeFilter = '{{ $et->id }}'" :class="activeFilter === '{{ $et->id }}' ? 'bg-crimson-700 text-white shadow-md' : 'bg-white text-cocoa-700 shadow-sm'" class="shrink-0 rounded-full px-4 py-2 text-xs font-medium transition">
                                 {{ $et->name }}
                             </button>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($themes as $theme)
-                        <div x-show="activeFilter === 'all' || activeFilter === '{{ $theme->event_type_id }}' || '{{ $theme->event_type_id }}' === ''" class="flex flex-col overflow-hidden rounded-2xl border border-cream-300 bg-white">
-                            <div class="relative aspect-[4/5] w-full overflow-hidden bg-cream-200">
+                        <article
+                            x-reveal
+                            x-show="activeFilter === 'all' || activeFilter === '{{ $theme->event_type_id }}' || '{{ $theme->event_type_id }}' === ''"
+                            class="{{ $theme->style_token }} anim-fade-up ui-elevated ui-hover-lift flex flex-col overflow-hidden rounded-2xl bg-white"
+                        >
+                            <div class="relative aspect-[4/5] w-full overflow-hidden inv-canvas">
                                 @if ($theme->preview_image_path)
-                                    <img src="{{ asset($theme->preview_image_path) }}" alt="Tema {{ $theme->name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]">
-                                    <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-5 text-white">
-                                        <div class="flex items-center justify-between">
-                                            <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-cocoa-900">
+                                    <img src="{{ str_starts_with($theme->preview_image_path, 'images/') ? asset($theme->preview_image_path) : asset('storage/'.$theme->preview_image_path) }}" alt="Tema {{ $theme->name }}" loading="lazy" class="h-full w-full object-cover transition duration-500 hover:scale-105">
+                                    <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-4 text-white">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-cocoa-900">
                                                 {{ $theme->eventType?->name ?? 'Semua Acara' }}
                                             </span>
-                                            <span class="rounded-full bg-cocoa-900/80 px-2.5 py-0.5 text-[11px] font-medium text-cream-100">
-                                                {{ ucfirst($theme->tier_level) }}
-                                            </span>
+                                            @if ($theme->ribbon_variant === 'bookmark')
+                                                <span class="ribbon-bookmark-flag -mt-4 h-9 w-5 shadow-md"></span>
+                                            @else
+                                                <span class="rounded-full inv-accent-btn px-2.5 py-0.5 text-[10px] font-medium">
+                                                    {{ ucfirst($theme->tier_level) }}
+                                                </span>
+                                            @endif
                                         </div>
-                                        <div class="text-center">
-                                            <div class="text-xs text-cream-200">Undangan Pernikahan</div>
-                                            <div class="mt-1 text-2xl font-semibold tracking-tight">Raka &amp; Naya</div>
-                                            <div class="mt-0.5 text-xs text-cream-200">Sabtu, 14 November</div>
+                                        <div class="text-center pb-1">
+                                            <div class="text-[11px] text-cream-200">Undangan</div>
+                                            <div class="mt-0.5 text-xl font-semibold tracking-tight">Raka &amp; Naya</div>
                                         </div>
                                     </div>
                                 @else
-                                    <div class="{{ $theme->style_token }} inv-canvas flex h-full flex-col items-center justify-center p-6 text-center">
+                                    <div class="flex h-full flex-col items-center justify-center p-6 text-center">
                                         <div class="inv-accent-text text-xs font-medium">{{ $theme->eventType?->name ?? 'Semua Acara' }}</div>
                                         <div class="mt-2 text-2xl font-semibold">Raka &amp; Naya</div>
                                     </div>
                                 @endif
                             </div>
 
-                            <div class="flex flex-1 flex-col justify-between p-5">
+                            <div class="flex flex-1 flex-col justify-between p-4">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-base font-semibold text-cocoa-900">{{ $theme->name }}</h3>
-                                    <x-ui.badge tone="brand">Tier {{ ucfirst($theme->tier_level) }}</x-ui.badge>
+                                    <h3 class="text-sm font-semibold text-cocoa-900">{{ $theme->name }}</h3>
+                                    <span class="h-3.5 w-3.5 rounded-full inv-accent-btn shadow-sm"></span>
                                 </div>
-                                <div class="mt-4 grid grid-cols-2 gap-2.5">
+                                <div class="mt-4 grid grid-cols-2 gap-2">
                                     <x-ui.button variant="secondary" size="sm" :href="route('public.theme.demo', $theme)" target="_blank" class="w-full">
                                         Lihat Demo
                                     </x-ui.button>
                                     <x-ui.button size="sm" :href="auth()->check() ? route('customer.invitations.create') : route('register')" class="w-full">
-                                        Pakai Tema
+                                        Pakai
                                     </x-ui.button>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        <section id="fitur" class="border-b border-cream-300 bg-white">
-            <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-                <x-ui.section-header title="Semua yang dibutuhkan untuk undangan acara" description="Fitur praktis yang langsung dipakai tamu saat membuka undangan di HP." />
+        <section id="fitur" class="bg-white">
+            <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                <x-ui.section-header title="Lengkap untuk tamu dan tuan rumah" description="Semua bagian disusun ringan, jelas di layar HP, dan bisa diubah kapan saja." />
 
-                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Nama Tamu &amp; Kirim WhatsApp</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tampilkan nama setiap tamu di sampul undangan dan kirim pesan WhatsApp langsung dari daftar tamu.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Edit Langsung di Undangan</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Ketuk bagian yang ingin diubah sambil melihat hasil jadinya langsung di pratinjau layar HP.</p>
                     </div>
 
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">RSVP &amp; Buku Ucapan</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tamu dapat mengonfirmasi kehadiran beserta jumlah orang dan menulis doa langsung di halaman undangan.</p>
-                    </div>
-
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1m8-6a8 8 0 11-16 0 8 8 0 0116 0z"/></svg>
-                        </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Amplop Digital &amp; Kado</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Sediakan nomor rekening bank, e-wallet, atau alamat kirim kado lengkap dengan tombol salin sekali ketuk.</p>
-                    </div>
-
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Peta &amp; Pengingat Kalender</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tautkan Google Maps untuk tiap sesi acara dan tombol simpan jadwal ke Google Calendar tamu.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Peta Interaktif Sesuai Tema</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Peta lokasi menyatu dengan warna tema undangan, bisa diklik langsung ke Google Maps dan simpan ke kalender.</p>
                     </div>
 
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Galeri Foto &amp; Musik Latar</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Unggah foto momen terbaik dengan pratinjau layar penuh dan pilih musik latar yang nyaman didengar.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Ucapan, Doa &amp; Reaksi Emoji</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tamu bisa mengirim doa dan memberi reaksi emoji langsung di buku ucapan tanpa membuat halaman berat.</p>
                     </div>
 
-                    <div class="rounded-xl border border-cream-300 bg-white p-5">
-                        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cream-200 text-cocoa-700">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1m8-6a8 8 0 11-16 0 8 8 0 0116 0z"/></svg>
                         </div>
-                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Check-in Tamu di Lokasi</h3>
-                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Setiap tamu terdaftar mendapat kode unik untuk pencatatan kehadiran cepat di meja penerima tamu.</p>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Amplop Digital &amp; QRIS</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Tampilkan nomor rekening bank, e-wallet, QRIS pribadi, atau alamat kirim kado lengkap dengan tombol salin.</p>
+                    </div>
+
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Rekap RSVP &amp; Unduh Data</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Pantau siapa yang hadir, sesi acara pilihan, jumlah tamu, catatan, lalu unduh rekap CSV kapan saja.</p>
+                    </div>
+
+                    <div x-reveal class="anim-fade-up ui-card ui-hover-lift p-6">
+                        <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+                        </div>
+                        <h3 class="mt-4 text-base font-semibold text-cocoa-900">Musik Latar Pilihan &amp; Custom</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">Pilih lagu dari koleksi yang sudah disiapkan atau unggah audio sendiri sesuai paket yang dipakai.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="acara" class="border-b border-cream-300 bg-cream-200/50">
-            <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-                <x-ui.section-header title="Untuk pernikahan dan acara lainnya" description="Bagian isi undangan otomatis menyesuaikan jenis acara yang Anda pilih." />
+        <section id="acara" class="bg-cream-200/60">
+            <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18">
+                <x-ui.section-header title="Untuk pernikahan dan acara lainnya" description="Susunan undangan menyesuaikan kebutuhan acara yang Anda pilih." />
 
-                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($eventTypes as $eventType)
-                        <div class="rounded-xl border border-cream-300 bg-white p-5">
+                        <div x-reveal class="anim-fade-up ui-card p-6">
                             <h3 class="text-base font-semibold text-cocoa-900">{{ $eventType->name }}</h3>
-                            <p class="mt-1.5 text-sm leading-relaxed text-cocoa-600">{{ $eventType->description }}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-cocoa-600">{{ $eventType->description }}</p>
                         </div>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        <section id="paket" class="border-b border-cream-300 bg-white">
-            <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-                <x-ui.section-header title="Paket harga" description="Bayar sekali per undangan lewat QRIS, tanpa biaya bulanan." />
+        <section id="paket" class="bg-white">
+            <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                    <x-ui.section-header title="Paket harga" description="Bayar sekali per undangan lewat QRIS, tanpa biaya langganan." />
+                    <x-ui.ribbon variant="wax_seal" brand />
+                </div>
 
-                <div class="mt-8 grid gap-6 lg:grid-cols-3">
+                <div class="mt-10 grid gap-7 lg:grid-cols-3">
                     @foreach ($packages as $package)
-                        <div class="flex flex-col justify-between rounded-2xl border p-6 {{ $package->is_featured ? 'border-cocoa-700 bg-cream-200/40 ring-1 ring-cocoa-700' : 'border-cream-300 bg-white' }}">
+                        <div x-reveal class="anim-fade-up relative flex flex-col justify-between rounded-2xl p-7 transition {{ $package->is_featured ? 'bg-crimson-50/70 ui-elevated-lg ring-2 ring-crimson-700' : 'bg-white ui-elevated' }}">
+                            @if ($package->is_featured)
+                                <span class="ribbon-bookmark-flag absolute top-0 right-6 h-10 w-6"></span>
+                            @endif
+
                             <div>
-                                <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-semibold text-cocoa-900">{{ $package->name }}</h3>
                                     @if ($package->is_featured)
-                                        <span class="rounded-full bg-cocoa-700 px-3 py-0.5 text-xs font-medium text-white">Paling Dipilih</span>
+                                        <x-ui.badge tone="brand">Paling Dipilih</x-ui.badge>
                                     @endif
                                 </div>
                                 <p class="mt-2 text-sm text-cocoa-600">{{ $package->tagline }}</p>
 
-                                <div class="mt-5 border-y border-cream-300 py-4">
+                                <div class="mt-6 border-y border-cream-300 py-4">
                                     <div class="text-3xl font-semibold tracking-tight text-cocoa-900 tabular-nums">{{ MoneyFormatter::rupiah($package->price) }}</div>
                                     <div class="mt-1 text-xs text-cocoa-500">
                                         Masa aktif {{ $package->active_days ? $package->active_days.' hari' : 'selamanya' }}
@@ -299,41 +317,41 @@
 
                                 <ul class="mt-5 space-y-2.5 text-sm text-cocoa-700">
                                     <li class="flex items-start gap-2.5">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-cocoa-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         <span>Tamu terdaftar: {{ $package->max_guests ? number_format($package->max_guests, 0, ',', '.').' tamu' : 'Tanpa batas' }}</span>
                                     </li>
                                     <li class="flex items-start gap-2.5">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-cocoa-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         <span>Galeri foto maksimal {{ $package->max_gallery_photos }} foto</span>
                                     </li>
                                     <li class="flex items-start gap-2.5">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-cocoa-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         <span>Akses tema: {{ implode(', ', array_map('ucfirst', $package->allowed_theme_tiers_json ?? [])) }}</span>
                                     </li>
                                     <li class="flex items-start gap-2.5 {{ $package->allow_rsvp ? '' : 'text-cocoa-400' }}">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_rsvp ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
-                                        <span>RSVP &amp; Buku Ucapan</span>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 {{ $package->allow_rsvp ? 'text-crimson-700' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_rsvp ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
+                                        <span>RSVP, Ucapan &amp; Reaksi Emoji</span>
                                     </li>
                                     <li class="flex items-start gap-2.5 {{ $package->allow_digital_gift ? '' : 'text-cocoa-400' }}">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_digital_gift ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
-                                        <span>Amplop Digital &amp; Alamat Kado</span>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 {{ $package->allow_digital_gift ? 'text-crimson-700' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_digital_gift ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
+                                        <span>Amplop Digital, QRIS &amp; Kado</span>
                                     </li>
                                     <li class="flex items-start gap-2.5 {{ $package->allow_custom_music ? '' : 'text-cocoa-400' }}">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_custom_music ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 {{ $package->allow_custom_music ? 'text-crimson-700' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_custom_music ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
                                         <span>Unggah Musik Sendiri</span>
                                     </li>
                                     <li class="flex items-start gap-2.5 {{ $package->allow_qr_checkin ? '' : 'text-cocoa-400' }}">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_qr_checkin ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 {{ $package->allow_qr_checkin ? 'text-crimson-700' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->allow_qr_checkin ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
                                         <span>Check-in Tamu di Lokasi</span>
                                     </li>
                                     <li class="flex items-start gap-2.5 {{ $package->remove_branding ? '' : 'text-cocoa-400' }}">
-                                        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->remove_branding ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
+                                        <svg class="mt-0.5 h-4 w-4 shrink-0 {{ $package->remove_branding ? 'text-crimson-700' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $package->remove_branding ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12' }}"/></svg>
                                         <span>Tanpa Watermark {{ $siteName }}</span>
                                     </li>
                                 </ul>
                             </div>
 
-                            <x-ui.button :href="auth()->check() ? route('customer.invitations.create') : route('register')" :variant="$package->is_featured ? 'primary' : 'secondary'" class="mt-7 w-full">
+                            <x-ui.button :href="auth()->check() ? route('customer.invitations.create') : route('register')" :variant="$package->is_featured ? 'primary' : 'secondary'" class="mt-8 w-full">
                                 Pilih {{ $package->name }}
                             </x-ui.button>
                         </div>
@@ -342,38 +360,38 @@
             </div>
         </section>
 
-        <section id="faq" x-data="{ openIndex: 0 }" class="border-b border-cream-300 bg-cream-200/40">
-            <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <section id="faq" x-data="{ openIndex: 0 }" class="bg-cream-200/60">
+            <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
                 <x-ui.section-header title="Pertanyaan umum" />
 
-                <div class="mt-8 divide-y divide-cream-300 rounded-2xl border border-cream-300 bg-white">
-                    <div class="p-5">
+                <div class="mt-8 divide-y divide-cream-300 rounded-2xl bg-white ui-elevated">
+                    <div class="p-5 sm:p-6">
                         <button type="button" x-on:click="openIndex = openIndex === 0 ? -1 : 0" class="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-cocoa-900">
                             <span>Apakah bisa coba buat dulu sebelum bayar?</span>
-                            <span x-text="openIndex === 0 ? '−' : '+'" class="text-lg text-cocoa-500"></span>
+                            <span x-text="openIndex === 0 ? '−' : '+'" class="text-lg text-crimson-700"></span>
                         </button>
                         <p x-show="openIndex === 0" class="mt-2.5 text-sm leading-relaxed text-cocoa-600">
-                            Bisa. Daftar akun gratis, isi seluruh detail acara, dan lihat pratinjau langsung di HP. Pembayaran baru dilakukan saat undangan siap dibagikan ke tamu.
+                            Bisa. Daftar akun gratis, edit langsung di tampilan undangan, dan lihat hasilnya di HP. Pembayaran baru dilakukan saat undangan siap dibagikan ke tamu.
                         </p>
                     </div>
 
-                    <div class="p-5">
+                    <div class="p-5 sm:p-6">
                         <button type="button" x-on:click="openIndex = openIndex === 1 ? -1 : 1" class="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-cocoa-900">
                             <span>Apakah isi undangan masih bisa diedit setelah aktif?</span>
-                            <span x-text="openIndex === 1 ? '−' : '+'" class="text-lg text-cocoa-500"></span>
+                            <span x-text="openIndex === 1 ? '−' : '+'" class="text-lg text-crimson-700"></span>
                         </button>
                         <p x-show="openIndex === 1" x-cloak class="mt-2.5 text-sm leading-relaxed text-cocoa-600">
-                            Bisa. Anda tetap bebas memperbarui jadwal, foto, rekening, maupun menambah daftar tamu kapan saja selama masa aktif undangan berjalan.
+                            Bisa. Anda tetap bebas memperbarui jadwal, lokasi peta, foto, rekening, maupun daftar tamu kapan saja selama masa aktif berjalan.
                         </p>
                     </div>
 
-                    <div class="p-5">
+                    <div class="p-5 sm:p-6">
                         <button type="button" x-on:click="openIndex = openIndex === 2 ? -1 : 2" class="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-cocoa-900">
                             <span>Bagaimana cara pembayarannya?</span>
-                            <span x-text="openIndex === 2 ? '−' : '+'" class="text-lg text-cocoa-500"></span>
+                            <span x-text="openIndex === 2 ? '−' : '+'" class="text-lg text-crimson-700"></span>
                         </button>
                         <p x-show="openIndex === 2" x-cloak class="mt-2.5 text-sm leading-relaxed text-cocoa-600">
-                            Pembayaran menggunakan QRIS dengan nominal otomatis yang bisa dipindai dari semua m-banking dan e-wallet, lalu unggah bukti transfer agar admin segera mengaktifkan tautan Anda.
+                            Pembayaran memakai QRIS dengan nominal otomatis yang bisa dipindai dari semua m-banking dan e-wallet, lalu unggah bukti bayar agar admin segera mengaktifkan link undangan Anda.
                         </p>
                     </div>
                 </div>
@@ -382,6 +400,7 @@
     </main>
 
     <footer class="bg-cocoa-900 text-cream-200">
+        <div class="h-1 w-full bg-crimson-700"></div>
         <div class="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-12 text-sm sm:px-6 md:flex-row md:items-center">
             <div>
                 <x-ui.brand-logo variant="light" size="md" />
@@ -389,7 +408,7 @@
             </div>
             <div class="flex flex-col gap-2 text-xs text-cream-300 sm:flex-row sm:items-center sm:gap-6">
                 <span>Email: {{ $supportEmail }}</span>
-                <a href="https://wa.me/{{ $waIntl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-cream-50 underline underline-offset-4">
+                <a href="https://wa.me/{{ $waIntl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-white underline underline-offset-4">
                     WhatsApp Admin ({{ $adminWhatsapp }})
                 </a>
             </div>

@@ -21,9 +21,12 @@
     <div class="grid gap-8 lg:grid-cols-12" x-data="copyControl">
         <div class="space-y-6 lg:col-span-8">
             <div class="overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-                <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4 dark:border-stone-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 px-5 py-4 dark:border-cocoa-800">
                     <h2 class="text-sm font-semibold">Daftar Tamu &amp; Tautan Personal</h2>
-                    <a href="{{ route('customer.invitations.edit', $invitation) }}" class="text-xs underline">Kembali ke Editor</a>
+                    <div class="flex items-center gap-3 text-xs">
+                        <a href="{{ route('customer.guests.export', $invitation) }}" class="font-medium text-crimson-700 underline">Unduh CSV RSVP</a>
+                        <a href="{{ route('customer.invitations.edit', $invitation) }}" class="underline">Kembali ke Editor</a>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -49,6 +52,12 @@
                                             <x-ui.badge tone="danger">Berhalangan</x-ui.badge>
                                         @else
                                             <x-ui.badge>Menunggu</x-ui.badge>
+                                        @endif
+                                        @if ($guest->rsvp_session)
+                                            <div class="mt-1 text-[11px] text-cocoa-500">Sesi: {{ $guest->rsvp_session }}</div>
+                                        @endif
+                                        @if ($guest->rsvp_note)
+                                            <div class="mt-0.5 text-[11px] text-cocoa-500">{{ $guest->rsvp_note }}</div>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 font-mono text-xs">

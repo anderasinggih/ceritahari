@@ -56,6 +56,7 @@ Route::middleware(['auth', 'role:customer,admin'])->group(function () {
     Route::delete('/invitations/{invitation}/gifts/{gift}', [InvitationItemController::class, 'destroyGift'])->name('customer.invitations.gifts.destroy');
 
     Route::get('/invitations/{invitation}/guests', [GuestStudioController::class, 'index'])->name('customer.guests.index');
+    Route::get('/invitations/{invitation}/guests/export', [GuestStudioController::class, 'exportCsv'])->name('customer.guests.export');
     Route::post('/invitations/{invitation}/guests', [GuestStudioController::class, 'storeGuest'])->name('customer.guests.store');
     Route::delete('/invitations/{invitation}/guests/{guest}', [GuestStudioController::class, 'destroyGuest'])->name('customer.guests.destroy');
     Route::post('/invitations/{invitation}/guests/checkin', [GuestStudioController::class, 'checkIn'])->name('customer.guests.checkin');
@@ -96,7 +97,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/event-types/{eventType}', [AdminEventTypeController::class, 'destroy'])->name('event-types.destroy');
 
     Route::get('/themes', [AdminThemeController::class, 'index'])->name('themes.index');
+    Route::get('/themes/create', [AdminThemeController::class, 'create'])->name('themes.create');
     Route::post('/themes', [AdminThemeController::class, 'store'])->name('themes.store');
+    Route::get('/themes/{theme}/edit', [AdminThemeController::class, 'edit'])->name('themes.edit');
     Route::put('/themes/{theme}', [AdminThemeController::class, 'update'])->name('themes.update');
     Route::delete('/themes/{theme}', [AdminThemeController::class, 'destroy'])->name('themes.destroy');
 
@@ -119,4 +122,7 @@ Route::post('/{slug}/rsvp', [InvitationPublicController::class, 'submitRsvp'])
 Route::post('/{slug}/wishes', [InvitationPublicController::class, 'submitWish'])
     ->middleware('throttle:20,1')
     ->name('public.invitation.wishes');
+Route::post('/{slug}/wishes/{wish}/react', [InvitationPublicController::class, 'reactWish'])
+    ->middleware('throttle:60,1')
+    ->name('public.invitation.wishes.react');
 Route::get('/{slug}', [InvitationPublicController::class, 'show'])->name('public.invitation');

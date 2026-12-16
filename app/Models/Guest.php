@@ -17,6 +17,8 @@ class Guest extends Model
         'quota',
         'rsvp_status',
         'attending_count',
+        'rsvp_session',
+        'rsvp_note',
         'rsvp_at',
         'checked_in_at',
         'checkin_token',

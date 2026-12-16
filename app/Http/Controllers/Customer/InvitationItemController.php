@@ -8,6 +8,7 @@ use App\Models\InvitationEvent;
 use App\Models\InvitationGallery;
 use App\Models\InvitationGift;
 use App\Services\Invitations\QuotaGuardService;
+use App\Services\Maps\MapCoordinateParser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -32,14 +33,34 @@ class InvitationItemController extends Controller
             'venue_name' => ['required', 'string', 'max:160'],
             'venue_address' => ['required', 'string', 'max:500'],
             'map_url' => ['nullable', 'url', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
+        $lat = $validated['latitude'] ?? null;
+        $lng = $validated['longitude'] ?? null;
+        if (($lat === null || $lng === null) && ! empty($validated['map_url'])) {
+            $parsed = MapCoordinateParser::parseFromUrl($validated['map_url']);
+            if ($parsed !== null) {
+                $lat = $parsed['latitude'];
+                $lng = $parsed['longitude'];
+            }
+        }
+
         $invitation->events()->create([
-            ...$validated,
+            'name' => trim($validated['name']),
+            'event_date' => $validated['event_date'],
+            'start_time' => $validated['start_time'],
+            'end_time' => $validated['end_time'] ?? null,
+            'venue_name' => trim($validated['venue_name']),
+            'venue_address' => trim($validated['venue_address']),
+            'map_url' => $validated['map_url'] ?? null,
+            'latitude' => $lat,
+            'longitude' => $lng,
             'sort_order' => $invitation->events()->count() + 1,
         ]);
 
-        return back()->with('status', 'Jadwal acara berhasil ditambahkan.');
+        return back()->with('status', 'Jadwal & lokasi acara berhasil ditambahkan.');
     }
 
     public function destroyEvent(Request $request, Invitation $invitation, InvitationEvent $event): RedirectResponse
@@ -98,14 +119,24 @@ class InvitationItemController extends Controller
         $this->authorizeOwnership($request, $invitation);
 
         $validated = $request->validate([
-            'type' => ['required', 'in:bank,ewallet,address'],
+            'type' => ['required', 'in:bank,ewallet,qris,address'],
             'provider_name' => ['required', 'string', 'max:100'],
             'account_number' => ['required', 'string', 'max:160'],
             'account_holder' => ['required', 'string', 'max:140'],
+            'qris_image' => ['nullable', 'image', 'max:4096'],
         ]);
 
+        $qrisImagePath = null;
+        if ($request->hasFile('qris_image')) {
+            $qrisImagePath = $request->file('qris_image')->store("invitations/{$invitation->id}/gifts", 'public');
+        }
+
         $invitation->gifts()->create([
-            ...$validated,
+            'type' => $validated['type'],
+            'provider_name' => trim($validated['provider_name']),
+            'account_number' => trim($validated['account_number']),
+            'account_holder' => trim($validated['account_holder']),
+            'qris_image_path' => $qrisImagePath,
             'sort_order' => $invitation->gifts()->count() + 1,
         ]);
 
@@ -119,6 +150,9 @@ class InvitationItemController extends Controller
             abort(404);
         }
 
+        if ($gift->qris_image_path !== null) {
+            Storage::disk('public')->delete($gift->qris_image_path);
+        }
         $gift->delete();
 
         return back()->with('status', 'Informasi tanda kasih berhasil dihapus.');

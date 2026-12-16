@@ -6,18 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\Wish;
+use App\Services\Invitations\GuestExportService;
 use App\Services\Invitations\GuestService;
 use App\Services\Settings\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GuestStudioController extends Controller
 {
     public function __construct(
         private readonly SettingService $settings,
         private readonly GuestService $guestService,
+        private readonly GuestExportService $guestExport,
     ) {
     }
 
@@ -25,7 +28,7 @@ class GuestStudioController extends Controller
     {
         $this->authorizeOwnership($request, $invitation);
 
-        $invitation->load(['package', 'guests', 'wishes']);
+        $invitation->load(['package', 'guests', 'wishes.reactions']);
 
         $shareLinks = [];
         foreach ($invitation->guests as $guest) {
@@ -47,6 +50,13 @@ class GuestStudioController extends Controller
                 'total_pax' => (int) $invitation->guests->where('rsvp_status', 'attending')->sum('attending_count'),
             ],
         ]);
+    }
+
+    public function exportCsv(Request $request, Invitation $invitation): StreamedResponse
+    {
+        $this->authorizeOwnership($request, $invitation);
+
+        return $this->guestExport->downloadCsv($invitation);
     }
 
     public function storeGuest(Request $request, Invitation $invitation): RedirectResponse

@@ -16,6 +16,8 @@ class InvitationEvent extends Model
         'venue_name',
         'venue_address',
         'map_url',
+        'latitude',
+        'longitude',
         'sort_order',
     ];
 
@@ -23,6 +25,8 @@ class InvitationEvent extends Model
     {
         return [
             'event_date' => 'date',
+            'latitude' => 'float',
+            'longitude' => 'float',
             'sort_order' => 'integer',
         ];
     }

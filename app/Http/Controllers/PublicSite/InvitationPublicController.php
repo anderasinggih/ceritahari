@@ -12,17 +12,22 @@ use App\Models\InvitationGift;
 use App\Models\InvitationSection;
 use App\Models\Theme;
 use App\Models\Wish;
+use App\Services\Invitations\WishReactionService;
 use App\Services\Settings\SettingService;
+use App\Services\Themes\ThemeTemplateCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class InvitationPublicController extends Controller
 {
     public function __construct(
         private readonly SettingService $settings,
+        private readonly WishReactionService $wishReactions,
     ) {
     }
 
@@ -38,7 +43,7 @@ class InvitationPublicController extends Controller
                 'events',
                 'galleries',
                 'gifts',
-                'wishes' => fn ($q) => $q->where('is_approved', true)->latest('created_at')->limit(60),
+                'wishes' => fn ($q) => $q->with('reactions')->where('is_approved', true)->latest('created_at')->limit(60),
             ])
             ->where('slug', $slug)
             ->first();
@@ -66,7 +71,7 @@ class InvitationPublicController extends Controller
             'events',
             'galleries',
             'gifts',
-            'wishes' => fn ($q) => $q->where('is_approved', true)->latest('created_at')->limit(60),
+            'wishes' => fn ($q) => $q->with('reactions')->where('is_approved', true)->latest('created_at')->limit(60),
         ]);
 
         return $this->renderInvitation($request, $invitation, isPreview: true, isDemo: false);
@@ -132,7 +137,7 @@ class InvitationPublicController extends Controller
             ]),
             new InvitationSection([
                 'section_key' => 'events',
-                'title' => 'Jadwal Acara',
+                'title' => 'Jadwal & Lokasi',
                 'is_enabled' => true,
                 'sort_order' => 4,
                 'content_json' => ['heading' => 'Rangkaian Acara'],
@@ -178,7 +183,9 @@ class InvitationPublicController extends Controller
                 'end_time' => '10:00:00',
                 'venue_name' => 'Pendopo Ciumbuleuit',
                 'venue_address' => 'Jl. Ciumbuleuit No. 42, Cidadap, Bandung',
-                'map_url' => 'https://maps.google.com/?q=Ciumbuleuit+Bandung',
+                'map_url' => 'https://maps.google.com/?q=-6.8794123,107.6048912',
+                'latitude' => -6.8794123,
+                'longitude' => 107.6048912,
             ]),
             new InvitationEvent([
                 'name' => 'Resepsi',
@@ -187,31 +194,33 @@ class InvitationPublicController extends Controller
                 'end_time' => '14:00:00',
                 'venue_name' => 'Pendopo Ciumbuleuit',
                 'venue_address' => 'Jl. Ciumbuleuit No. 42, Cidadap, Bandung',
-                'map_url' => 'https://maps.google.com/?q=Ciumbuleuit+Bandung',
+                'map_url' => 'https://maps.google.com/?q=-6.8794123,107.6048912',
+                'latitude' => null,
+                'longitude' => null,
             ]),
         ]);
 
         $galleries = new Collection([
-            new InvitationGallery(['image_path' => 'images/demo/wedding-krem.jpg', 'caption' => 'Raka & Naya']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-espresso.jpg', 'caption' => 'Meja Resepsi']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-zaitun.jpg', 'caption' => 'Taman Acara']),
+            new InvitationGallery(['image_path' => $theme->preview_image_path ?? 'images/demo/wedding-crimson.jpg', 'caption' => 'Raka & Naya']),
+            new InvitationGallery(['image_path' => 'images/demo/wedding-krem.jpg', 'caption' => 'Momen Bersama']),
+            new InvitationGallery(['image_path' => 'images/demo/wedding-zaitun.jpg', 'caption' => 'Lokasi Acara']),
         ]);
 
         $gifts = new Collection([
-            new InvitationGift(['id' => 1, 'type' => 'bank', 'provider_name' => 'Bank BCA', 'account_number' => '7310294812', 'account_holder' => 'Raka Pratama']),
-            new InvitationGift(['id' => 2, 'type' => 'ewallet', 'provider_name' => 'GoPay', 'account_number' => '081234567890', 'account_holder' => 'Naya Putri']),
+            new InvitationGift(['type' => 'bank', 'provider_name' => 'Bank BCA', 'account_number' => '7310294812', 'account_holder' => 'Raka Pratama']),
+            new InvitationGift(['type' => 'ewallet', 'provider_name' => 'GoPay', 'account_number' => '081234567890', 'account_holder' => 'Naya Putri']),
         ]);
 
-        $wishes = new Collection([
-            new Wish(['sender_name' => 'Budi Santoso', 'message' => 'Selamat menempuh hidup baru Raka dan Naya, semoga lancar sampai hari acara.', 'created_at' => now()->subHours(3)]),
-            new Wish(['sender_name' => 'Siti Rahma', 'message' => 'Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. InsyaAllah hadir.', 'created_at' => now()->subHours(7)]),
-        ]);
+        $w1 = new Wish(['sender_name' => 'Budi Santoso', 'message' => 'Selamat menempuh hidup baru Raka dan Naya, semoga lancar sampai hari acara.', 'created_at' => now()->subHours(3)]);
+        $w1->setRelation('reactions', new Collection());
+        $w2 = new Wish(['sender_name' => 'Siti Rahma', 'message' => 'Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. InsyaAllah hadir.', 'created_at' => now()->subHours(7)]);
+        $w2->setRelation('reactions', new Collection());
 
         $invitation->setRelation('sections', $sections);
         $invitation->setRelation('events', $events);
         $invitation->setRelation('galleries', $galleries);
         $invitation->setRelation('gifts', $gifts);
-        $invitation->setRelation('wishes', $wishes);
+        $invitation->setRelation('wishes', new Collection([$w1, $w2]));
 
         return $this->renderInvitation($request, $invitation, isPreview: true, isDemo: true);
     }
@@ -236,6 +245,8 @@ class InvitationPublicController extends Controller
             'name' => ['required', 'string', 'max:140'],
             'rsvp_status' => ['required', 'in:attending,declined'],
             'attending_count' => ['required', 'integer', 'min:0', 'max:20'],
+            'rsvp_session' => ['nullable', 'string', 'max:80'],
+            'rsvp_note' => ['nullable', 'string', 'max:300'],
         ]);
 
         $guest = null;
@@ -249,6 +260,8 @@ class InvitationPublicController extends Controller
             $guest->update([
                 'rsvp_status' => $validated['rsvp_status'],
                 'attending_count' => min($count, $guest->quota),
+                'rsvp_session' => $validated['rsvp_session'] ?? null,
+                'rsvp_note' => $validated['rsvp_note'] ?? null,
                 'rsvp_at' => now(),
             ]);
         } else {
@@ -266,6 +279,8 @@ class InvitationPublicController extends Controller
                 'quota' => max(1, $count),
                 'rsvp_status' => $validated['rsvp_status'],
                 'attending_count' => $count,
+                'rsvp_session' => $validated['rsvp_session'] ?? null,
+                'rsvp_note' => $validated['rsvp_note'] ?? null,
                 'rsvp_at' => now(),
                 'checkin_token' => strtoupper(Str::random(12)),
             ]);
@@ -312,6 +327,27 @@ class InvitationPublicController extends Controller
         return back()->with('status', 'Ucapan Anda berhasil dikirim.');
     }
 
+    public function reactWish(Request $request, string $slug, Wish $wish): JsonResponse
+    {
+        $invitation = Invitation::query()->where('slug', $slug)->firstOrFail();
+        if (! $invitation->isCurrentlyActive() || $wish->invitation_id !== $invitation->id || ! $wish->is_approved) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'emoji' => ['required', Rule::in(array_keys(WishReactionService::ALLOWED_EMOJIS))],
+        ]);
+
+        $visitorHash = WishReactionService::visitorHash(
+            (string) $request->ip(),
+            (string) $request->userAgent(),
+        );
+
+        $result = $this->wishReactions->toggle($wish, $validated['emoji'], $visitorHash);
+
+        return response()->json($result);
+    }
+
     private function renderInvitation(Request $request, Invitation $invitation, bool $isPreview, bool $isDemo): View
     {
         $guestToken = trim((string) $request->query('g', ''));
@@ -335,8 +371,37 @@ class InvitationPublicController extends Controller
         if ($invitation->cover_image_path !== null) {
             $coverUrl = asset('storage/'.$invitation->cover_image_path);
         } elseif ($invitation->theme?->preview_image_path !== null) {
-            $coverUrl = asset($invitation->theme->preview_image_path);
+            $path = $invitation->theme->preview_image_path;
+            $coverUrl = str_starts_with($path, 'images/') ? asset($path) : asset('storage/'.$path);
         }
+
+        $visitorHash = WishReactionService::visitorHash(
+            (string) $request->ip(),
+            (string) $request->userAgent(),
+        );
+
+        $reactionCountsByWish = [];
+        $activeEmojisByWish = [];
+        foreach ($invitation->wishes as $idx => $wish) {
+            $wishKey = $wish->id ?? ('demo-'.$idx);
+            $counts = [];
+            foreach (array_keys(WishReactionService::ALLOWED_EMOJIS) as $emojiKey) {
+                $counts[$emojiKey] = 0;
+            }
+            $activeList = [];
+            foreach ($wish->reactions ?? [] as $reaction) {
+                if (isset($counts[$reaction->emoji])) {
+                    $counts[$reaction->emoji]++;
+                }
+                if ($reaction->visitor_hash === $visitorHash) {
+                    $activeList[] = $reaction->emoji;
+                }
+            }
+            $reactionCountsByWish[$wishKey] = $counts;
+            $activeEmojisByWish[$wishKey] = array_values(array_unique($activeList));
+        }
+
+        $theme = $invitation->theme;
 
         return view('public.invitation', [
             'siteName' => $this->settings->requireString('site_name'),
@@ -350,6 +415,14 @@ class InvitationPublicController extends Controller
             'showBranding' => ! ($invitation->package?->remove_branding ?? false),
             'allowRsvp' => $invitation->package?->allow_rsvp ?? true,
             'allowDigitalGift' => $invitation->package?->allow_digital_gift ?? true,
+            'ribbonVariant' => $theme?->ribbon_variant ?? 'none',
+            'coverLayout' => $theme?->cover_layout ?? 'full_bleed',
+            'elevationClass' => ThemeTemplateCatalog::elevationClass($theme?->card_elevation ?? 'soft'),
+            'animationClass' => ThemeTemplateCatalog::animationClass($theme?->animation_variant ?? 'fade_up'),
+            'mapToneClass' => ThemeTemplateCatalog::mapToneClass($theme?->map_style_variant ?? 'warm'),
+            'allowedEmojis' => WishReactionService::ALLOWED_EMOJIS,
+            'reactionCountsByWish' => $reactionCountsByWish,
+            'activeEmojisByWish' => $activeEmojisByWish,
         ]);
     }
 }

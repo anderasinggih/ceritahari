@@ -1,75 +1,78 @@
 <x-layouts.dashboard title="Musik Latar" :siteName="$siteName" area="admin">
     <div class="grid gap-8 lg:grid-cols-12">
         <div class="lg:col-span-7">
-            <div class="overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-                <div class="border-b border-stone-200 px-5 py-4 dark:border-stone-800">
-                    <h2 class="text-sm font-semibold">Library Musik Tersedia</h2>
+            <div class="ui-card overflow-hidden">
+                <div class="border-b border-cream-300 px-5 py-4 dark:border-cocoa-800">
+                    <h2 class="text-sm font-semibold">Koleksi Musik Tersedia ({{ $tracks->count() }})</h2>
                 </div>
-                <div class="divide-y divide-stone-200 dark:divide-stone-800">
+                <div class="divide-y divide-cream-300 dark:divide-cocoa-800">
                     @forelse ($tracks as $track)
-                        <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm">
-                            <div>
-                                <div class="font-medium">{{ $track->title }}</div>
-                                <div class="text-xs text-stone-500">{{ $track->artist }} · {{ $track->category }}</div>
+                        <div class="space-y-3 px-5 py-4 text-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold">{{ $track->title }}</div>
+                                    <div class="text-xs text-cocoa-500">{{ $track->artist }} · {{ $track->category }}</div>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <x-ui.badge :tone="$track->is_active ? 'success' : 'neutral'">
+                                        {{ $track->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    </x-ui.badge>
+                                    <form method="POST" action="{{ route('admin.music-tracks.toggle', $track) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="underline">{{ $track->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.music-tracks.destroy', $track) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:underline dark:text-red-400">Hapus</button>
+                                    </form>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-3 text-xs">
-                                <x-ui.badge :tone="$track->is_active ? 'success' : 'neutral'">
-                                    {{ $track->is_active ? 'Aktif' : 'Nonaktif' }}
-                                </x-ui.badge>
-                                <form method="POST" action="{{ route('admin.music-tracks.toggle', $track) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="underline">{{ $track->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                                </form>
-                                <form method="POST" action="{{ route('admin.music-tracks.destroy', $track) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline dark:text-red-400">Hapus</button>
-                                </form>
-                            </div>
+                            <audio controls preload="none" class="h-9 w-full">
+                                <source src="{{ asset('storage/'.$track->file_path) }}">
+                            </audio>
                         </div>
                     @empty
-                        <div class="px-5 py-10 text-center text-sm text-stone-500">Belum ada musik latar diunggah.</div>
+                        <div class="px-5 py-10 text-center text-sm text-cocoa-500">Belum ada musik latar diunggah.</div>
                     @endforelse
                 </div>
             </div>
         </div>
 
         <div class="lg:col-span-5">
-            <form method="POST" action="{{ route('admin.music-tracks.store') }}" enctype="multipart/form-data" class="space-y-4 rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+            <form method="POST" action="{{ route('admin.music-tracks.store') }}" enctype="multipart/form-data" class="ui-card space-y-4 p-6">
                 @csrf
-                <h2 class="text-sm font-semibold">Unggah Musik Latar</h2>
+                <h2 class="text-sm font-semibold">Unggah Musik Latar Baru</h2>
                 <div>
-                    <label class="block text-xs text-stone-500">Judul Lagu</label>
-                    <input name="title" type="text" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">
+                    <label class="ui-label">Judul Lagu</label>
+                    <input name="title" type="text" required class="ui-input mt-1">
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <label class="block text-xs text-stone-500">Artis / Instrumen</label>
-                        <input name="artist" type="text" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">
+                        <label class="ui-label">Artis / Instrumen</label>
+                        <input name="artist" type="text" required class="ui-input mt-1">
                     </div>
                     <div>
-                        <label class="block text-xs text-stone-500">Kategori</label>
-                        <input name="category" type="text" required placeholder="Akustik / Piano" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950">
+                        <label class="ui-label">Kategori</label>
+                        <input name="category" type="text" required placeholder="Akustik / Piano" class="ui-input mt-1">
                     </div>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <label class="block text-xs text-stone-500">File Audio (MP3/WAV/OGG/M4A, maks 10MB)</label>
-                        <input name="audio_file" type="file" accept="audio/*" required class="mt-1 block w-full text-xs">
+                        <label class="ui-label">File Audio (MP3/WAV/OGG/M4A, maks 10MB)</label>
+                        <input name="audio_file" type="file" accept="audio/*" required class="mt-1.5 block w-full text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs text-stone-500">Urutan</label>
-                        <input name="sort_order" type="number" min="0" value="0" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-xs dark:border-stone-700 dark:bg-stone-950">
+                        <label class="ui-label">Urutan</label>
+                        <input name="sort_order" type="number" min="0" value="0" required class="ui-input mt-1 tabular-nums">
                     </div>
                 </div>
                 <label class="flex items-center gap-2 text-xs">
                     <input type="checkbox" name="is_active" value="1" checked>
-                    <span>Aktif</span>
+                    <span>Langsung aktif untuk dipilih pelanggan</span>
                 </label>
-                <button type="submit" class="w-full rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-stone-100 dark:text-stone-900">
-                    Simpan Musik
-                </button>
+                <x-ui.button type="submit" class="w-full">Simpan Musik</x-ui.button>
             </form>
         </div>
     </div>

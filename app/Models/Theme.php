@@ -15,6 +15,12 @@ class Theme extends Model
         'event_type_id',
         'preview_image_path',
         'style_token',
+        'ribbon_variant',
+        'cover_layout',
+        'card_elevation',
+        'animation_variant',
+        'map_style_variant',
+        'default_sections_json',
         'tier_level',
         'is_active',
         'sort_order',
@@ -23,6 +29,7 @@ class Theme extends Model
     protected function casts(): array
     {
         return [
+            'default_sections_json' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

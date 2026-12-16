@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Wish extends Model
 {
@@ -34,5 +35,10 @@ class Wish extends Model
     public function guest(): BelongsTo
     {
         return $this->belongsTo(Guest::class);
+    }
+
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(WishReaction::class);
     }
 }

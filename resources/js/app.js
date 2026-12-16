@@ -1,8 +1,29 @@
 import Alpine from 'alpinejs';
+import L from 'leaflet';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 
 window.Alpine = Alpine;
+
+Alpine.directive('reveal', (el) => {
+    el.classList.add('anim-reveal');
+    if (typeof window.IntersectionObserver !== 'function') {
+        el.classList.add('anim-reveal-in');
+        return;
+    }
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    el.classList.add('anim-reveal-in');
+                    observer.unobserve(el);
+                }
+            });
+        },
+        { threshold: 0.12 },
+    );
+    observer.observe(el);
+});
 
 Alpine.store('dashboardTheme', {
     dark: false,
@@ -154,6 +175,90 @@ Alpine.data('countdownTimer', (isoDate) => ({
         this.hours = String(h).padStart(2, '0');
         this.minutes = String(m).padStart(2, '0');
         this.seconds = String(s).padStart(2, '0');
+    },
+}));
+
+Alpine.data('themeMap', (lat, lng, venueName, mapUrl = '') => ({
+    lat: Number(lat),
+    lng: Number(lng),
+    venueName,
+    mapUrl,
+    map: null,
+    init() {
+        this.$nextTick(() => this.mountMap());
+    },
+    mountMap() {
+        if (this.map || !this.$refs.canvas || Number.isNaN(this.lat) || Number.isNaN(this.lng)) {
+            return;
+        }
+        this.map = L.map(this.$refs.canvas, {
+            center: [this.lat, this.lng],
+            zoom: 15,
+            scrollWheelZoom: false,
+            attributionControl: false,
+        });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            maxZoom: 19,
+        }).addTo(this.map);
+
+        const icon = L.divIcon({
+            className: '',
+            html: '<div class="theme-map-pin"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg></div>',
+            iconSize: [34, 34],
+            iconAnchor: [17, 34],
+        });
+
+        const marker = L.marker([this.lat, this.lng], { icon }).addTo(this.map);
+        marker.bindPopup(this.venueName);
+        marker.on('click', () => {
+            if (this.mapUrl) {
+                window.open(this.mapUrl, '_blank', 'noopener');
+            }
+        });
+        window.setTimeout(() => {
+            if (this.map) {
+                this.map.invalidateSize();
+            }
+        }, 350);
+    },
+}));
+
+Alpine.data('wishReaction', (endpoint, initialCounts, initialActive = []) => ({
+    endpoint,
+    counts: initialCounts,
+    active: initialActive,
+    busy: false,
+    isActive(key) {
+        return this.active.includes(key);
+    },
+    async toggle(key) {
+        if (this.busy || !this.endpoint) {
+            return;
+        }
+        this.busy = true;
+        try {
+            const res = await fetch(this.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ emoji: key }),
+            });
+            if (!res.ok) {
+                return;
+            }
+            const data = await res.json();
+            this.counts = data.counts;
+            if (data.active && !this.active.includes(key)) {
+                this.active.push(key);
+            } else if (!data.active) {
+                this.active = this.active.filter((item) => item !== key);
+            }
+        } finally {
+            this.busy = false;
+        }
     },
 }));
 

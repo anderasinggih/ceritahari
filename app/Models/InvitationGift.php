@@ -13,6 +13,7 @@ class InvitationGift extends Model
         'provider_name',
         'account_number',
         'account_holder',
+        'qris_image_path',
         'sort_order',
     ];
 
