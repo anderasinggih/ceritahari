@@ -20,7 +20,7 @@
             </div>
         </div>
 
-        <div x-ref="scroller" class="flex-1 space-y-3 overflow-y-auto bg-[#f5f0ea] p-4 sm:p-5 dark:bg-[#111113]">
+        <div x-ref="scroller" class="flex-1 space-y-3 overflow-y-auto bg-[#fdf5f6] p-4 sm:p-5 dark:bg-[#111113]">
             <template x-if="messages.length === 0">
                 <div class="mx-auto max-w-sm rounded-xl bg-white px-4 py-5 text-center text-xs text-cocoa-600 shadow-sm dark:bg-[#1d1d22] dark:text-zinc-300">
                     Belum ada percakapan. Tulis pesan di bawah untuk mulai chat dengan admin.

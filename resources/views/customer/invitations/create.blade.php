@@ -45,7 +45,7 @@
         </div>
 
         <div class="flex items-center gap-3 pt-2">
-            <x-ui.button type="submit">Buat Draft Gratis</x-ui.button>
+            <x-ui.button type="submit">Buat Draft</x-ui.button>
             <a href="{{ route('customer.dashboard') }}" class="text-sm text-cocoa-500 hover:underline">Batal</a>
         </div>
     </form>

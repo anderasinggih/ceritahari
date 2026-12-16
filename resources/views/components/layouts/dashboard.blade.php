@@ -23,7 +23,7 @@
 </head>
 <body class="ui-shell-dashboard min-h-screen font-sans antialiased">
     <div x-data="{ mobileNavOpen: false }" class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-        <aside class="hidden border-r border-cream-300 bg-[#fffdf9] lg:flex lg:flex-col dark:border-zinc-800 dark:bg-[#16161a]">
+        <aside class="hidden border-r border-cream-300 bg-white lg:flex lg:flex-col dark:border-zinc-800 dark:bg-[#16161a]">
             <div class="flex h-16 items-center justify-between border-b border-cream-300 px-5 dark:border-zinc-800">
                 <a href="{{ route('landing') }}" class="flex items-center">
                     <x-ui.brand-logo size="sm" />
@@ -76,15 +76,10 @@
                     <div class="font-medium text-cocoa-900 dark:text-zinc-100">{{ auth()->user()->name }}</div>
                     <div class="truncate text-cocoa-500 dark:text-zinc-400">{{ auth()->user()->email }}</div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <x-ui.button variant="secondary" size="sm" x-on:click="$store.dashboardTheme.toggle()" class="flex-1">
-                        <span x-text="$store.dashboardTheme.dark ? 'Mode Terang' : 'Mode Gelap'"></span>
-                    </x-ui.button>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-ui.button variant="secondary" size="sm" type="submit">Keluar</x-ui.button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-ui.button variant="secondary" size="sm" type="submit" class="w-full">Keluar</x-ui.button>
+                </form>
             </div>
         </aside>
 
@@ -97,16 +92,27 @@
                     <h1 class="truncate text-sm font-semibold tracking-tight text-cocoa-900 sm:text-base dark:text-zinc-100">{{ $title }}</h1>
                 </div>
                 <div class="flex shrink-0 items-center gap-3">
-                    <button type="button" x-on:click="$store.dashboardTheme.toggle()" class="ui-btn ui-btn-secondary ui-btn-sm">
-                        <span x-text="$store.dashboardTheme.dark ? 'Mode Terang' : 'Mode Gelap'"></span>
+                    <button
+                        type="button"
+                        x-on:click="$store.dashboardTheme.toggle()"
+                        :aria-label="$store.dashboardTheme.dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+                        :title="$store.dashboardTheme.dark ? 'Mode Terang' : 'Mode Gelap'"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-crimson-50 text-crimson-700 transition hover:bg-crimson-100 dark:bg-[#242429] dark:text-amber-300 dark:hover:bg-[#2e2e35]"
+                    >
+                        <svg x-show="!$store.dashboardTheme.dark" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <svg x-show="$store.dashboardTheme.dark" x-cloak class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
                     </button>
-                    <a href="{{ route('landing') }}" class="text-xs font-medium text-cocoa-600 hover:text-cocoa-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+                    <a href="{{ route('landing') }}" class="text-xs font-medium text-cocoa-600 hover:text-crimson-700 dark:text-zinc-400 dark:hover:text-zinc-100">
                         Beranda
                     </a>
                 </div>
             </header>
 
-            <div x-show="mobileNavOpen" x-cloak class="border-b border-cream-300 bg-[#fffdf9] p-4 lg:hidden dark:border-zinc-800 dark:bg-[#16161a]">
+            <div x-show="mobileNavOpen" x-cloak class="border-b border-cream-300 bg-white p-4 lg:hidden dark:border-zinc-800 dark:bg-[#16161a]">
                 <div class="flex flex-col gap-1">
                     @if ($area === 'admin')
                         <a href="{{ route('admin.dashboard') }}" class="ui-nav-link">Ringkasan</a>
@@ -127,13 +133,10 @@
                         <a href="{{ route('customer.orders.index') }}" class="ui-nav-link">Riwayat Pesanan</a>
                         <a href="{{ route('customer.chat.index') }}" class="ui-nav-link">Chat Admin</a>
                     @endif
-                    <div class="mt-2 flex items-center gap-2 border-t border-cream-300 pt-3 dark:border-zinc-800">
-                        <x-ui.button variant="secondary" size="sm" x-on:click="$store.dashboardTheme.toggle()" class="flex-1">
-                            <span x-text="$store.dashboardTheme.dark ? 'Mode Terang' : 'Mode Gelap'"></span>
-                        </x-ui.button>
+                    <div class="mt-2 border-t border-cream-300 pt-3 dark:border-zinc-800">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <x-ui.button variant="secondary" size="sm" type="submit">Keluar</x-ui.button>
+                            <x-ui.button variant="secondary" size="sm" type="submit" class="w-full">Keluar</x-ui.button>
                         </form>
                     </div>
                 </div>

@@ -391,6 +391,8 @@ Alpine.data('invitationExperience', (config) => ({
     envStage: 0,
     openingBusy: false,
     playing: false,
+    autoScrolling: false,
+    autoScrollTimer: null,
     lightboxUrl: '',
     audioUrl: config.audioUrl || '',
     youtubeId: config.youtubeId || '',
@@ -440,11 +442,18 @@ Alpine.data('invitationExperience', (config) => ({
         }
     },
     onWheelTrigger(event) {
+        if (this.opened && this.autoScrolling) {
+            this.stopAutoScroll();
+            return;
+        }
         if (this.armed && !this.opened && event.deltaY > 24) {
             this.openInvitation(true);
         }
     },
     onTouchStart(event) {
+        if (this.opened && this.autoScrolling) {
+            this.stopAutoScroll();
+        }
         this.touchStartY = event.touches?.[0]?.clientY || 0;
     },
     onTouchMove(event) {
@@ -494,6 +503,41 @@ Alpine.data('invitationExperience', (config) => ({
             el.play().then(() => { this.playing = true; }).catch(() => {});
         }
     },
+    startAutoScroll() {
+        const container = this.$refs.snapRoot;
+        if (!container) return;
+        this.stopAutoScroll();
+        this.autoScrolling = true;
+        this.autoScrollTimer = window.setInterval(() => {
+            if (!this.autoScrolling) return;
+            const slides = Array.from(container.querySelectorAll('.inv-slide'));
+            if (slides.length === 0) return;
+            const currentTop = container.scrollTop;
+            const nextSlide = slides.find((el) => el.offsetTop > currentTop + 40);
+            if (!nextSlide) {
+                this.stopAutoScroll();
+                return;
+            }
+            nextSlide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 5200);
+    },
+    stopAutoScroll() {
+        this.autoScrolling = false;
+        if (this.autoScrollTimer) {
+            window.clearInterval(this.autoScrollTimer);
+            this.autoScrollTimer = null;
+        }
+    },
+    toggleAutoScroll() {
+        if (this.autoScrolling) {
+            this.stopAutoScroll();
+        } else {
+            this.startAutoScroll();
+        }
+    },
+    destroy() {
+        this.stopAutoScroll();
+    },
     openInvitation(fromScroll = false) {
         if (this.opened || this.openingBusy) return;
         this.openingBusy = true;
@@ -510,6 +554,7 @@ Alpine.data('invitationExperience', (config) => ({
                 if (target) {
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
+                this.startAutoScroll();
             });
         }, this.isEnvelope ? (fromScroll ? 780 : 920) : 460);
     },

@@ -12,15 +12,17 @@
     $hasAnyAudio = $audioUrl !== null || $youtubeVideoId !== null;
     $photoPoolCount = count($slidePhotoPool);
     $slideIndex = 0;
-    $pickSlidePhoto = function (int $idx) use ($slidePhotoPool, $photoPoolCount, $slideBgMode): ?string {
+    $pickSlidePhotos = function (int $idx) use ($slidePhotoPool, $photoPoolCount, $slideBgMode): array {
         if ($photoPoolCount === 0 || $slideBgMode === 'editorial_clean') {
-            return null;
+            return [null, null];
         }
+        $a = $slidePhotoPool[$idx % $photoPoolCount];
+        $b = $photoPoolCount > 1 ? $slidePhotoPool[($idx + 1) % $photoPoolCount] : null;
         if ($slideBgMode === 'photo_alternate' && $idx % 2 === 1) {
-            return null;
+            return [$a, null];
         }
 
-        return $slidePhotoPool[$idx % $photoPoolCount];
+        return [$a, $b];
     };
 @endphp
 <!DOCTYPE html>
@@ -35,7 +37,7 @@
 </head>
 <body class="{{ $invitation->theme->style_token }} inv-stage min-h-screen font-sans antialiased">
     @if ($isPreview)
-        <div class="fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-cream-100 shadow-md">
+        <div class="fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
             <div class="mx-auto flex max-w-[440px] items-center justify-between gap-2">
                 @if ($isDemo)
                     <span class="truncate">Demo Tema <strong>{{ $invitation->theme->name }}</strong></span>
@@ -63,6 +65,22 @@
         x-on:touchmove="onTouchMove($event)"
         class="inv-sheet relative mx-auto max-w-[440px]"
     >
+        <div x-show="opened" x-cloak class="inv-tilt-blur-edges" aria-hidden="true"></div>
+        <div x-show="opened" x-cloak class="inv-light-leak" aria-hidden="true"></div>
+
+        @if ($overlayVariant === 'satin_ribbon' || $layoutStyle === 'editorial' || $layoutStyle === 'tasyakuran')
+            <svg x-show="opened" x-cloak class="inv-corner-tl ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" class="ribbon-fill" opacity="0.22"/>
+                <path d="M4 18 C22 18, 36 32, 36 58" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M18 4 C20 22, 34 36, 60 36" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <svg x-show="opened" x-cloak class="inv-corner-br ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" class="ribbon-fill" opacity="0.22"/>
+                <path d="M4 18 C22 18, 36 32, 36 58" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M18 4 C20 22, 34 36, 60 36" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+        @endif
+
         @if ($overlayVariant === 'falling_petals')
             <div x-show="opened" x-cloak class="petal-field">
                 <span class="petal-piece petal-1"></span>
@@ -88,14 +106,27 @@
             </audio>
         @endif
 
-        @if ($hasAnyAudio)
-            <button type="button" x-show="opened" x-cloak x-on:click="toggleAudio()" aria-label="Putar atau jeda musik" class="fixed right-4 bottom-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full inv-accent-btn shadow-lg">
-                <svg x-show="!playing" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <svg x-show="playing" x-cloak class="anim-vinyl-spin h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <div x-show="opened" x-cloak class="fixed right-4 bottom-5 z-40 flex flex-col gap-2">
+            <button
+                type="button"
+                x-on:click="toggleAutoScroll()"
+                :aria-label="autoScrolling ? 'Hentikan gulir otomatis' : 'Mulai gulir otomatis'"
+                :title="autoScrolling ? 'Jeda Auto-Scroll' : 'Auto-Scroll'"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full inv-surface shadow-lg ring-1 inv-border"
+            >
+                <svg x-show="autoScrolling" class="h-4 w-4 inv-accent-text" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                <svg x-show="!autoScrolling" x-cloak class="h-4 w-4 inv-accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
-        @endif
 
-        <div :class="opened ? 'inv-snap-root no-scrollbar' : 'h-dvh overflow-hidden'" x-data="copyControl">
+            @if ($hasAnyAudio)
+                <button type="button" x-on:click="toggleAudio()" aria-label="Putar atau jeda musik" class="inline-flex h-10 w-10 items-center justify-center rounded-full inv-accent-btn shadow-lg">
+                    <svg x-show="!playing" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg x-show="playing" x-cloak class="anim-vinyl-spin h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+            @endif
+        </div>
+
+        <div x-ref="snapRoot" :class="opened ? 'inv-snap-root no-scrollbar' : 'h-dvh overflow-hidden'" x-data="copyControl">
             <section class="inv-slide relative flex flex-col justify-between overflow-hidden {{ $isPreview ? 'pt-10' : '' }}">
                 @if ($layoutStyle === 'newspaper')
                     <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-8">
@@ -124,7 +155,7 @@
                                 </div>
                             @elseif ($coverUrl)
                                 <div class="overflow-hidden border inv-border bg-white p-1.5 shadow-sm">
-                                    <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="h-52 w-full object-cover grayscale-[35%] contrast-105">
+                                    <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="h-52 w-full object-cover grayscale-[30%] contrast-105">
                                 </div>
                             @endif
 
@@ -144,13 +175,14 @@
                             <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn w-full rounded-md py-3 text-sm font-semibold">
                                 Buka Undangan
                             </button>
-                            <div x-show="opened" x-cloak class="text-xs inv-muted">Geser ke bawah untuk membaca halaman berikutnya</div>
+                            <div x-show="opened" x-cloak class="text-xs inv-muted">Geser ke bawah untuk membaca edisi lengkap</div>
                         </div>
                     </div>
                 @elseif ($layoutStyle === 'boarding_pass')
                     @if ($coverUrl)
                         <img src="{{ $coverUrl }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
                         <div class="inv-slide-photo-scrim-light"></div>
+                        <div class="inv-slide-feather-bottom"></div>
                     @endif
                     <div class="relative z-10 flex min-h-dvh flex-col justify-center px-5 py-10">
                         <div class="ticket-card">
@@ -213,7 +245,7 @@
                                     <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn w-full rounded-xl py-3 text-sm font-semibold">
                                         Sobek &amp; Buka Tiket
                                     </button>
-                                    <div x-show="opened" x-cloak class="text-center text-xs inv-muted">Geser ke bawah untuk jadwal penerbangan</div>
+                                    <div x-show="opened" x-cloak class="text-center text-xs inv-muted">Geser ke bawah untuk jadwal</div>
                                 </div>
                             </div>
                         </div>
@@ -236,6 +268,7 @@
                         @endif
                     @endif
                     <div class="inv-cover-scrim absolute inset-0"></div>
+                    <div class="inv-slide-feather-bottom"></div>
                     <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10 text-white">
                         <div class="flex items-center justify-between pt-2">
                             <span class="text-sm font-bold text-red-500">Nikahflix</span>
@@ -270,7 +303,7 @@
                                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     <span>Putar Undangan</span>
                                 </button>
-                                <div x-show="opened" x-cloak class="pt-2 text-center text-xs text-neutral-300">Geser ke bawah untuk episode berikutnya</div>
+                                <div x-show="opened" x-cloak class="pt-2 text-center text-xs text-neutral-300">Auto-scroll aktif</div>
                             </div>
                         </div>
                     </div>
@@ -326,15 +359,16 @@
                         <div class="pb-2 text-center">
                             <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold">
                                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                <span>Putar &amp; Buka Undangan</span>
+                                <span>Putar &amp; Buka</span>
                             </button>
-                            <div x-show="opened" x-cloak class="text-xs text-neutral-400">Geser ke bawah untuk daftar acara</div>
+                            <div x-show="opened" x-cloak class="text-xs text-neutral-400">Auto-scroll aktif</div>
                         </div>
                     </div>
                 @elseif ($openingVariant === 'envelope' && ! $coverVideoUrl)
                     @if ($coverUrl)
                         <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="anim-cover-zoom absolute inset-0 h-full w-full object-cover">
                         <div class="inv-cover-scrim absolute inset-0"></div>
+                        <div class="inv-slide-feather-bottom"></div>
                     @endif
                     <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10 text-center text-white">
                         <div class="flex flex-col items-center pt-2">
@@ -386,9 +420,9 @@
                             <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold shadow-xl">
                                 <span>Buka Undangan</span>
                             </button>
-                            <div class="text-xs text-cream-200">
-                                <span x-show="!opened">Gulir ke bawah atau ketuk segel untuk membuka amplop</span>
-                                <span x-show="opened" x-cloak>Geser ke bawah untuk membaca isi undangan</span>
+                            <div class="text-xs text-white/85">
+                                <span x-show="!opened">Gulir atau ketuk segel untuk membuka</span>
+                                <span x-show="opened" x-cloak>Auto-scroll aktif</span>
                             </div>
                         </div>
                     </div>
@@ -398,9 +432,11 @@
                             <source src="{{ $coverVideoUrl }}">
                         </video>
                         <div class="inv-cover-scrim absolute inset-0"></div>
+                        <div class="inv-slide-feather-bottom"></div>
                     @elseif ($coverUrl)
                         <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="anim-cover-zoom absolute inset-0 h-full w-full object-cover">
                         <div class="inv-cover-scrim absolute inset-0"></div>
+                        <div class="inv-slide-feather-bottom"></div>
                     @endif
 
                     <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-12 text-center {{ ($coverUrl || $coverVideoUrl) ? 'text-white' : '' }}">
@@ -439,7 +475,7 @@
                                 <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-medium shadow-xl">
                                     <span>Buka Undangan</span>
                                 </button>
-                                <div x-show="opened" x-cloak class="text-xs opacity-85">Geser ke bawah untuk melanjutkan</div>
+                                <div x-show="opened" x-cloak class="text-xs opacity-85">Auto-scroll aktif</div>
                             </div>
                         </div>
                     </div>
@@ -455,17 +491,22 @@
                         if ($section->section_key === 'cover') {
                             continue;
                         }
-                        $bgPhoto = $pickSlidePhoto($slideIndex);
+                        [$bgA, $bgB] = $pickSlidePhotos($slideIndex);
                         $slideIndex++;
                         $attachFirstRef = ! $renderedFirstSlide;
                     @endphp
 
                     @if ($section->section_key === 'quote' && ($countdownIso || ! empty($c['body']) || ! empty($c['heading'])))
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                            @if ($bgPhoto)
-                                <img src="{{ $bgPhoto }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="{{ $bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg' }}">
+                                @if ($bgB)
+                                    <img src="{{ $bgB }}" alt="" aria-hidden="true" class="inv-fade-photo-b">
+                                @endif
                                 <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
                             @endif
                             <div class="relative z-10 space-y-6">
                                 <x-ui.flash />
@@ -515,55 +556,127 @@
                         </section>
                     @elseif ($section->section_key === 'hosts' && (! empty($c['heading']) || ! empty($c['body']) || ! empty($c['primary_name']) || ! empty($c['secondary_name'])))
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                            @if ($bgPhoto)
-                                <img src="{{ $bgPhoto }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="{{ $bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg' }}">
+                                @if ($bgB)
+                                    <img src="{{ $bgB }}" alt="" aria-hidden="true" class="inv-fade-photo-b">
+                                @endif
                                 <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
                             @endif
-                            <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl px-6 py-9 text-center">
-                                @if ($ribbonVariant === 'wax_seal' && $layoutStyle === 'editorial')
-                                    <x-ui.ribbon variant="wax_seal" class="mb-4" />
-                                @endif
-                                <div class="inv-accent-text text-xs font-semibold">
-                                    {{ $layoutStyle === 'netflix' ? 'Pemeran Utama' : ($layoutStyle === 'spotify' ? 'Dinyanyikan Oleh' : ($layoutStyle === 'boarding_pass' ? 'Penumpang Utama' : $section->title)) }}
-                                </div>
-                                @if (! empty($c['heading']) && $c['heading'] !== $section->title)
-                                    <h2 class="mt-1.5 text-xl font-semibold">{{ $c['heading'] }}</h2>
-                                @endif
-                                @if (! empty($c['body']))
-                                    <p class="inv-muted mt-3 text-xs leading-relaxed">{{ $c['body'] }}</p>
-                                @endif
 
-                                @if (! empty($c['primary_name']) || (! empty($c['secondary_name']) && $isCoupleEvent))
-                                    <div class="mt-7 space-y-6">
+                            @if ($layoutStyle === 'newspaper')
+                                <div x-reveal class="{{ $animationClass }} inv-surface relative z-10 border inv-border p-6">
+                                    <div class="news-rule-double py-2 text-center text-sm font-bold">Profil {{ $section->title }}</div>
+                                    @if (! empty($c['body']))
+                                        <p class="inv-muted mt-3 text-center text-xs leading-relaxed">{{ $c['body'] }}</p>
+                                    @endif
+                                    <div class="mt-5 grid gap-4 {{ $isCoupleEvent && ! empty($c['secondary_name']) ? 'grid-cols-2 divide-x inv-border' : '' }}">
                                         @if (! empty($c['primary_name']))
-                                            <div class="{{ $layoutStyle !== 'editorial' ? 'rounded-xl inv-tint p-4' : '' }}">
-                                                <div class="text-2xl font-semibold tracking-tight">{{ $c['primary_name'] }}</div>
+                                            <div class="pr-2 text-left">
+                                                <div class="text-base font-bold">{{ $c['primary_name'] }}</div>
                                                 @if (! empty($c['primary_detail']))
-                                                    <div class="inv-muted mt-1.5 text-xs leading-relaxed">{{ $c['primary_detail'] }}</div>
+                                                    <div class="inv-muted mt-1 text-[11px] leading-relaxed">{{ $c['primary_detail'] }}</div>
                                                 @endif
                                             </div>
                                         @endif
-
-                                        @if ($isCoupleEvent && ! empty($c['primary_name']) && ! empty($c['secondary_name']))
-                                            <div class="flex items-center justify-center gap-3">
-                                                <span class="h-px w-10 bg-current opacity-20"></span>
-                                                <span class="inv-accent-text text-lg font-semibold">&amp;</span>
-                                                <span class="h-px w-10 bg-current opacity-20"></span>
-                                            </div>
-                                        @endif
-
                                         @if ($isCoupleEvent && ! empty($c['secondary_name']))
-                                            <div class="{{ $layoutStyle !== 'editorial' ? 'rounded-xl inv-tint p-4' : '' }}">
-                                                <div class="text-2xl font-semibold tracking-tight">{{ $c['secondary_name'] }}</div>
+                                            <div class="pl-3 text-left">
+                                                <div class="text-base font-bold">{{ $c['secondary_name'] }}</div>
                                                 @if (! empty($c['secondary_detail']))
-                                                    <div class="inv-muted mt-1.5 text-xs leading-relaxed">{{ $c['secondary_detail'] }}</div>
+                                                    <div class="inv-muted mt-1 text-[11px] leading-relaxed">{{ $c['secondary_detail'] }}</div>
                                                 @endif
                                             </div>
                                         @endif
                                     </div>
-                                @endif
-                            </div>
+                                </div>
+                            @elseif ($layoutStyle === 'netflix' || $layoutStyle === 'spotify')
+                                <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl p-6">
+                                    <div class="inv-accent-text text-xs font-semibold">
+                                        {{ $layoutStyle === 'netflix' ? 'Pemeran Utama' : 'Dinyanyikan Oleh' }}
+                                    </div>
+                                    @if (! empty($c['body']))
+                                        <p class="inv-muted mt-2 text-xs leading-relaxed">{{ $c['body'] }}</p>
+                                    @endif
+                                    <div class="mt-5 space-y-3">
+                                        @if (! empty($c['primary_name']))
+                                            <div class="flex items-center gap-3.5 rounded-xl inv-tint p-3.5 text-left">
+                                                @if ($coverUrl)
+                                                    <img src="{{ $coverUrl }}" alt="{{ $c['primary_name'] }}" class="h-14 w-14 shrink-0 rounded-full object-cover">
+                                                @endif
+                                                <div>
+                                                    <div class="text-base font-semibold">{{ $c['primary_name'] }}</div>
+                                                    @if (! empty($c['primary_detail']))
+                                                        <div class="inv-muted mt-0.5 text-[11px] leading-relaxed">{{ $c['primary_detail'] }}</div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                        @if ($isCoupleEvent && ! empty($c['secondary_name']))
+                                            <div class="flex items-center gap-3.5 rounded-xl inv-tint p-3.5 text-left">
+                                                @if ($bgB || $coverUrl)
+                                                    <img src="{{ $bgB ?? $coverUrl }}" alt="{{ $c['secondary_name'] }}" class="h-14 w-14 shrink-0 rounded-full object-cover">
+                                                @endif
+                                                <div>
+                                                    <div class="text-base font-semibold">{{ $c['secondary_name'] }}</div>
+                                                    @if (! empty($c['secondary_detail']))
+                                                        <div class="inv-muted mt-0.5 text-[11px] leading-relaxed">{{ $c['secondary_detail'] }}</div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @else
+                                <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl px-6 py-8 text-center">
+                                    @if ($coverUrl)
+                                        <div class="mx-auto mb-4 h-24 w-20 overflow-hidden rounded-t-full shadow-md ring-2 ring-crimson-700/20">
+                                            <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="h-full w-full object-cover">
+                                        </div>
+                                    @endif
+                                    <div class="inv-accent-text text-xs font-semibold">
+                                        {{ $layoutStyle === 'boarding_pass' ? 'Penumpang Utama' : $section->title }}
+                                    </div>
+                                    @if (! empty($c['heading']) && $c['heading'] !== $section->title)
+                                        <h2 class="mt-1.5 text-xl font-semibold">{{ $c['heading'] }}</h2>
+                                    @endif
+                                    @if (! empty($c['body']))
+                                        <p class="inv-muted mt-2.5 text-xs leading-relaxed">{{ $c['body'] }}</p>
+                                    @endif
+
+                                    @if (! empty($c['primary_name']) || (! empty($c['secondary_name']) && $isCoupleEvent))
+                                        <div class="mt-6 space-y-5">
+                                            @if (! empty($c['primary_name']))
+                                                <div>
+                                                    <div class="text-2xl font-semibold tracking-tight">{{ $c['primary_name'] }}</div>
+                                                    @if (! empty($c['primary_detail']))
+                                                        <div class="inv-muted mt-1 text-xs leading-relaxed">{{ $c['primary_detail'] }}</div>
+                                                    @endif
+                                                </div>
+                                            @endif
+
+                                            @if ($isCoupleEvent && ! empty($c['primary_name']) && ! empty($c['secondary_name']))
+                                                <div class="flex items-center justify-center gap-3">
+                                                    <span class="h-px w-10 bg-current opacity-20"></span>
+                                                    <span class="inv-accent-text text-lg font-semibold">&amp;</span>
+                                                    <span class="h-px w-10 bg-current opacity-20"></span>
+                                                </div>
+                                            @endif
+
+                                            @if ($isCoupleEvent && ! empty($c['secondary_name']))
+                                                <div>
+                                                    <div class="text-2xl font-semibold tracking-tight">{{ $c['secondary_name'] }}</div>
+                                                    @if (! empty($c['secondary_detail']))
+                                                        <div class="inv-muted mt-1 text-xs leading-relaxed">{{ $c['secondary_detail'] }}</div>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         </section>
                     @elseif ($section->section_key === 'events' && $invitation->events->isNotEmpty())
                         @foreach ($invitation->events as $event)
@@ -574,8 +687,14 @@
                                 $calEnd = $event->event_date->format('Ymd').'T'.str_replace(':', '', substr($event->end_time ?: $event->start_time, 0, 5)).'00';
                                 $gcalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='.rawurlencode($invitation->title.' - '.$event->name).'&dates='.$calStart.'/'.$calEnd.'&location='.rawurlencode($event->venue_name.', '.$event->venue_address);
                             @endphp
-                            <section @if ($evAttachFirst) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                                <div x-reveal class="{{ $animationClass }} {{ $layoutStyle === 'boarding_pass' ? 'ticket-card' : $elevationClass.' inv-surface rounded-2xl' }} relative z-10 p-6 text-center">
+                            <section @if ($evAttachFirst) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                @if ($bgA)
+                                    <img src="{{ $bgA }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                                    <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                    <div class="inv-slide-feather-top"></div>
+                                    <div class="inv-slide-feather-bottom"></div>
+                                @endif
+                                <div x-reveal class="{{ $animationClass }} {{ $layoutStyle === 'boarding_pass' ? 'ticket-top-half' : ($layoutStyle === 'newspaper' ? 'inv-surface border inv-border' : $elevationClass.' inv-surface rounded-2xl') }} relative z-10 p-6 text-center">
                                     <div class="inv-accent-text text-xs font-semibold">
                                         @if ($layoutStyle === 'netflix')
                                             Episode {{ $loop->iteration }}
@@ -616,11 +735,11 @@
                                     <div class="mt-4 flex flex-wrap justify-center gap-2">
                                         @if ($event->map_url)
                                             <a href="{{ $event->map_url }}" target="_blank" rel="noopener" class="inv-accent-btn rounded-lg px-4 py-2 text-xs font-medium">
-                                                Buka Google Maps
+                                                Google Maps
                                             </a>
                                         @endif
                                         <a href="{{ $gcalUrl }}" target="_blank" rel="noopener" class="rounded-lg inv-tint px-4 py-2 text-xs font-medium">
-                                            Simpan Kalender
+                                            Kalender
                                         </a>
                                     </div>
                                 </div>
@@ -628,12 +747,17 @@
                         @endforeach
                     @elseif ($section->section_key === 'story' && (! empty($c['heading']) || ! empty($c['body'])))
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                            @if ($bgPhoto)
-                                <img src="{{ $bgPhoto }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="{{ $bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg' }}">
+                                @if ($bgB)
+                                    <img src="{{ $bgB }}" alt="" aria-hidden="true" class="inv-fade-photo-b">
+                                @endif
                                 <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
                             @endif
-                            <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl px-6 py-8 {{ $layoutStyle === 'newspaper' ? 'text-left' : 'text-center' }}">
+                            <div x-reveal class="{{ $animationClass }} {{ $layoutStyle === 'newspaper' ? 'inv-surface border inv-border text-left' : $elevationClass.' inv-surface rounded-2xl text-center' }} relative z-10 px-6 py-8">
                                 <div class="inv-accent-text text-xs font-semibold">
                                     {{ $layoutStyle === 'netflix' ? 'Alur Cerita' : ($layoutStyle === 'spotify' ? 'Catatan Album' : ($layoutStyle === 'newspaper' ? 'Berita Utama' : $section->title)) }}
                                 </div>
@@ -650,38 +774,74 @@
                         </section>
                     @elseif ($section->section_key === 'gallery' && $invitation->galleries->isNotEmpty())
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                                <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
+                            @endif
                             <div x-reveal class="{{ $animationClass }} relative z-10 space-y-5">
                                 <div class="text-center">
                                     <div class="inv-accent-text text-xs font-semibold">
-                                        {{ $layoutStyle === 'netflix' ? 'Cuplikan Adegan' : ($layoutStyle === 'spotify' ? 'Galeri Album' : $section->title) }}
+                                        {{ $layoutStyle === 'netflix' ? 'Cuplikan Adegan' : ($layoutStyle === 'spotify' ? 'Galeri Album' : ($layoutStyle === 'boarding_pass' ? 'Kartu Pos Perjalanan' : $section->title)) }}
                                     </div>
                                     @if (! empty($c['heading']))
                                         <h2 class="mt-1 text-xl font-semibold tracking-tight">{{ $c['heading'] }}</h2>
                                     @endif
                                 </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    @foreach ($invitation->galleries as $photo)
-                                        @php
-                                            $photoUrl = str_starts_with($photo->image_path, 'images/') ? asset($photo->image_path) : asset('storage/'.$photo->image_path);
-                                        @endphp
-                                        <button type="button" x-on:click="lightboxUrl = '{{ $photoUrl }}'" class="overflow-hidden rounded-2xl shadow-md transition hover:scale-[1.02] {{ $loop->first && $invitation->galleries->count() % 2 === 1 ? 'col-span-2' : '' }}">
-                                            <img src="{{ $photoUrl }}" alt="{{ $photo->caption ?? $invitation->title }}" loading="lazy" class="{{ $loop->first && $invitation->galleries->count() % 2 === 1 ? 'h-56' : 'h-40' }} w-full object-cover">
-                                        </button>
-                                    @endforeach
-                                </div>
+
+                                @if ($layoutStyle === 'boarding_pass')
+                                    <div class="grid grid-cols-2 gap-4 pt-2">
+                                        @foreach ($invitation->galleries->take(4) as $photo)
+                                            @php
+                                                $photoUrl = str_starts_with($photo->image_path, 'images/') ? asset($photo->image_path) : asset('storage/'.$photo->image_path);
+                                            @endphp
+                                            <button type="button" x-on:click="lightboxUrl = '{{ $photoUrl }}'" class="polaroid-card {{ $loop->odd ? 'polaroid-tilt-l' : 'polaroid-tilt-r' }} text-left">
+                                                <img src="{{ $photoUrl }}" alt="{{ $photo->caption ?? $invitation->title }}" loading="lazy" class="h-32 w-full rounded-sm object-cover">
+                                                <span class="mt-2 block truncate text-center text-[10px] font-medium text-cocoa-600">{{ $photo->caption ?? $invitation->title }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @elseif ($layoutStyle === 'newspaper')
+                                    <div class="space-y-3 border inv-border bg-white/95 p-3">
+                                        @foreach ($invitation->galleries->take(3) as $photo)
+                                            @php
+                                                $photoUrl = str_starts_with($photo->image_path, 'images/') ? asset($photo->image_path) : asset('storage/'.$photo->image_path);
+                                            @endphp
+                                            <button type="button" x-on:click="lightboxUrl = '{{ $photoUrl }}'" class="block w-full text-left">
+                                                <img src="{{ $photoUrl }}" alt="{{ $photo->caption ?? $invitation->title }}" loading="lazy" class="h-36 w-full object-cover grayscale-[35%]">
+                                                <span class="mt-1 block text-[10px] text-cocoa-600">Foto {{ $loop->iteration }}: {{ $photo->caption ?? $invitation->title }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="grid grid-cols-2 gap-3">
+                                        @foreach ($invitation->galleries as $photo)
+                                            @php
+                                                $photoUrl = str_starts_with($photo->image_path, 'images/') ? asset($photo->image_path) : asset('storage/'.$photo->image_path);
+                                                $isWide = $loop->first && ($invitation->galleries->count() === 3 || $invitation->galleries->count() === 1);
+                                            @endphp
+                                            <button type="button" x-on:click="lightboxUrl = '{{ $photoUrl }}'" class="overflow-hidden rounded-2xl shadow-lg transition hover:scale-[1.02] {{ $isWide ? 'col-span-2' : '' }}">
+                                                <img src="{{ $photoUrl }}" alt="{{ $photo->caption ?? $invitation->title }}" loading="lazy" class="{{ $isWide ? 'h-56' : 'h-40' }} w-full object-cover">
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         </section>
                     @elseif ($section->section_key === 'gifts' && $allowDigitalGift && $invitation->gifts->isNotEmpty())
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                            @if ($bgPhoto)
-                                <img src="{{ $bgPhoto }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
                                 <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
                             @endif
                             <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl p-6">
                                 <div class="text-center">
-                                    <div class="inv-accent-text text-xs font-semibold">{{ $section->title }}</div>
+                                    <div class="inv-accent-text text-xs font-semibold">{{ $layoutStyle === 'boarding_pass' ? 'Tag Bagasi & Tanda Kasih' : $section->title }}</div>
                                     @if (! empty($c['body']))
                                         <p class="inv-muted mt-2 text-xs leading-relaxed">{{ $c['body'] }}</p>
                                     @endif
@@ -705,7 +865,7 @@
                                                 @endphp
                                                 <button type="button" x-on:click="lightboxUrl = '{{ $giftQrisUrl }}'" class="mt-3 block w-full overflow-hidden rounded-xl bg-white p-3 text-center shadow-sm">
                                                     <img src="{{ $giftQrisUrl }}" alt="QRIS {{ $gift->provider_name }}" class="mx-auto max-h-44 object-contain">
-                                                    <span class="mt-1.5 block text-[11px] text-cocoa-500">Ketuk untuk perbesar QRIS</span>
+                                                    <span class="mt-1.5 block text-[11px] text-cocoa-500">Perbesar QRIS</span>
                                                 </button>
                                             @endif
                                         </div>
@@ -715,7 +875,13 @@
                         </section>
                     @elseif ($section->section_key === 'rsvp' && $allowRsvp)
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                                <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
+                            @endif
                             <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 space-y-6 rounded-2xl p-6">
                                 <div class="text-center">
                                     <div class="inv-accent-text text-xs font-semibold">{{ $section->title }}</div>
@@ -738,7 +904,7 @@
                                         </div>
                                         @if ($invitation->events->isNotEmpty())
                                             <select name="rsvp_session" class="ui-select w-full rounded-xl border inv-border bg-transparent px-3 py-2.5 text-sm">
-                                                <option value="">Pilih sesi kehadiran (opsional)</option>
+                                                <option value="">Pilih sesi (opsional)</option>
                                                 @foreach ($invitation->events as $ev)
                                                     <option value="{{ $ev->name }}">{{ $ev->name }}</option>
                                                 @endforeach
@@ -749,7 +915,7 @@
                                         @endif
                                         <input name="rsvp_note" type="text" value="{{ old('rsvp_note') }}" placeholder="Catatan singkat (opsional)" class="w-full rounded-xl border inv-border bg-transparent px-3.5 py-2.5 text-sm">
                                         <button type="submit" class="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
-                                            Kirim Konfirmasi Kehadiran
+                                            Kirim RSVP
                                         </button>
                                     </form>
 
@@ -804,10 +970,14 @@
                         </section>
                     @elseif ($section->section_key === 'closing' && (! empty($c['heading']) || ! empty($c['body'])))
                         @php $renderedFirstSlide = true; @endphp
-                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
-                            @if ($bgPhoto)
-                                <img src="{{ $bgPhoto }}" alt="" aria-hidden="true" class="inv-slide-photo-bg">
+                        <section @if ($attachFirstRef) x-ref="firstSlide" @endif class="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                            @if ($bgA)
+                                <img src="{{ $bgA }}" alt="" aria-hidden="true" class="{{ $bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg' }}">
+                                @if ($bgB)
+                                    <img src="{{ $bgB }}" alt="" aria-hidden="true" class="inv-fade-photo-b">
+                                @endif
                                 <div class="{{ $isDarkTheme ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light' }}"></div>
+                                <div class="inv-slide-feather-top"></div>
                             @endif
                             <div x-reveal class="{{ $animationClass }} {{ $elevationClass }} inv-surface relative z-10 rounded-2xl px-6 py-10 text-center">
                                 <div class="inv-accent-text text-xs font-semibold">{{ $section->title }}</div>

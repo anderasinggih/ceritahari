@@ -44,6 +44,6 @@
             </div>
         @endforeach
 
-        <x-ui.button type="submit">Simpan Semua Pengaturan</x-ui.button>
+        <x-ui.button type="submit">Simpan</x-ui.button>
     </form>
 </x-layouts.dashboard>

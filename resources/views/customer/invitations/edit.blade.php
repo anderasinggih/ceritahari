@@ -142,33 +142,34 @@
         <audio x-ref="trackPreview" class="hidden"></audio>
 
         <div class="ui-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-            <div class="flex flex-wrap items-center gap-2.5">
-                <span class="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Ketuk teks langsung di undangan untuk mengedit</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 dark:bg-crimson-900/30 dark:text-crimson-200">1. Ketuk teks di HP untuk ubah</span>
+                <span class="rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 dark:bg-crimson-900/30 dark:text-crimson-200">2. Klik Simpan</span>
                 <span x-show="dirty" x-cloak class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">Belum disimpan</span>
                 <span x-show="saveNotice !== ''" x-cloak x-text="saveNotice" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900"></span>
                 <span x-show="saveError !== ''" x-cloak x-text="saveError" class="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-medium text-red-900"></span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <select x-model="themeId" x-on:change="dirty = true" aria-label="Pilih tema" class="ui-input w-40 py-1.5 text-xs">
+                <select x-model="themeId" x-on:change="dirty = true" aria-label="Pilih tema" class="ui-input w-36 py-1.5 text-xs">
                     @foreach ($themes as $theme)
                         <option value="{{ $theme->id }}">{{ $theme->name }}</option>
                     @endforeach
                 </select>
                 <x-ui.button size="sm" x-on:click="saveCanvas()" x-bind:disabled="saving">
-                    <span x-text="saving ? 'Menyimpan...' : 'Simpan Kanvas'"></span>
+                    <span x-text="saving ? 'Menyimpan...' : 'Simpan'"></span>
                 </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" x-on:click="drawer = (drawer === 'settings' ? 'none' : 'settings')">
-                    Media &amp; Musik
+                    Media
                 </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" x-on:click="drawer = (drawer === 'sections' ? 'none' : 'sections')">
-                    Blok Halaman
+                    Blok
                 </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" :href="route('customer.invitations.preview', $invitation)" target="_blank">
                     Pratinjau
                 </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" :href="route('customer.guests.index', $invitation)">
-                    Tamu &amp; RSVP
+                    Tamu
                 </x-ui.button>
                 @if ($invitation->status !== 'active')
                     <x-ui.button size="sm" :href="route('customer.orders.create', $invitation)">

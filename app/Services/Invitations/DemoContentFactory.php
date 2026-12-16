@@ -183,9 +183,10 @@ class DemoContentFactory
         ]);
 
         $galleries = new Collection([
-            new InvitationGallery(['image_path' => $theme->preview_image_path ?? 'images/demo/wedding-crimson.jpg', 'caption' => 'Raka & Naya']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-krem.jpg', 'caption' => 'Momen Bersama']),
-            new InvitationGallery(['image_path' => 'images/demo/wedding-zaitun.jpg', 'caption' => 'Lokasi Acara']),
+            new InvitationGallery(['image_path' => $theme->preview_image_path ?? 'images/demo/couple-editorial-1.jpg', 'caption' => 'Raka & Naya']),
+            new InvitationGallery(['image_path' => 'images/demo/landing-story-full.jpg', 'caption' => 'Momen Bersama']),
+            new InvitationGallery(['image_path' => 'images/demo/couple-editorial-1.jpg', 'caption' => 'Potret Pilihan']),
+            new InvitationGallery(['image_path' => 'images/demo/wedding-crimson.jpg', 'caption' => 'Detail Hari Bahagia']),
         ]);
 
         $gifts = new Collection([

@@ -71,7 +71,7 @@
                         </div>
                     </div>
 
-                    <div x-ref="scroller" class="flex-1 space-y-3 overflow-y-auto bg-[#f5f0ea] p-4 sm:p-5 dark:bg-[#111113]">
+                    <div x-ref="scroller" class="flex-1 space-y-3 overflow-y-auto bg-[#fdf5f6] p-4 sm:p-5 dark:bg-[#111113]">
                         <template x-if="messages.length === 0">
                             <div class="mx-auto max-w-sm rounded-xl bg-white px-4 py-5 text-center text-xs text-cocoa-500 shadow-sm dark:bg-[#1d1d22] dark:text-zinc-300">
                                 Belum ada pesan di ruang chat ini.
@@ -110,7 +110,7 @@
                     </form>
                 </div>
             @else
-                <div class="flex flex-1 items-center justify-center bg-[#f5f0ea] p-8 text-center text-sm text-cocoa-500 dark:bg-[#120b08] dark:text-cocoa-400">
+                <div class="flex flex-1 items-center justify-center bg-[#fdf5f6] p-8 text-center text-sm text-cocoa-500 dark:bg-[#111113] dark:text-zinc-400">
                     Pilih percakapan pelanggan di sisi kiri untuk membalas pesan.
                 </div>
             @endif

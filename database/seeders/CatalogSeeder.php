@@ -96,7 +96,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'Pita Merah',
                 'slug' => 'pita-merah',
                 'event_type_id' => $eventTypeMap['wedding']->id,
-                'preview_image_path' => 'images/demo/wedding-crimson.jpg',
+                'preview_image_path' => 'images/demo/couple-editorial-1.jpg',
                 'style_token' => 'theme-crimson-ribbon',
                 'layout_style' => 'editorial',
                 'opening_variant' => 'envelope',
