@@ -678,6 +678,37 @@
                                 </div>
                             @endif
                         </section>
+
+                        @if ($invitation->galleries->count() >= 2)
+                            @php
+                                $interludePhoto = $invitation->galleries[1];
+                                $interludeUrl = str_starts_with($interludePhoto->image_path, 'images/')
+                                    ? asset($interludePhoto->image_path)
+                                    : asset('storage/'.$interludePhoto->image_path);
+                                $interludeSecond = $invitation->galleries[0];
+                                $interludeSecondUrl = str_starts_with($interludeSecond->image_path, 'images/')
+                                    ? asset($interludeSecond->image_path)
+                                    : asset('storage/'.$interludeSecond->image_path);
+                            @endphp
+                            <section class="inv-slide relative flex flex-col justify-end overflow-hidden">
+                                <img src="{{ $interludeUrl }}" alt="{{ $interludePhoto->caption ?? $invitation->title }}" loading="lazy" class="anim-cover-zoom absolute inset-0 h-full w-full object-cover">
+                                <div class="inv-cover-scrim absolute inset-0"></div>
+                                <div class="inv-slide-feather-top"></div>
+                                <div class="inv-slide-feather-bottom"></div>
+
+                                <div x-reveal class="{{ $animationClass }} relative z-10 px-6 pb-16 text-white">
+                                    <div class="flex items-end justify-between gap-4">
+                                        <div>
+                                            <div class="text-xs font-medium text-white/80">{{ $invitation->eventType->name }}</div>
+                                            <div class="mt-1 text-2xl font-semibold tracking-tight">{{ $interludePhoto->caption ?: $coverHeading }}</div>
+                                        </div>
+                                        <button type="button" x-on:click="lightboxUrl = '{{ $interludeSecondUrl }}'" class="polaroid-card polaroid-tilt-r w-24 shrink-0">
+                                            <img src="{{ $interludeSecondUrl }}" alt="{{ $interludeSecond->caption ?? $invitation->title }}" loading="lazy" class="h-24 w-full rounded-sm object-cover">
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+                        @endif
                     @elseif ($section->section_key === 'events' && $invitation->events->isNotEmpty())
                         @foreach ($invitation->events as $event)
                             @php

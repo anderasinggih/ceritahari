@@ -9,6 +9,7 @@ use App\Models\InvitationGallery;
 use App\Models\InvitationGift;
 use App\Services\Invitations\QuotaGuardService;
 use App\Services\Maps\MapCoordinateParser;
+use App\Services\Media\ImageOptimizerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,7 @@ class InvitationItemController extends Controller
 {
     public function __construct(
         private readonly QuotaGuardService $quotaGuard,
+        private readonly ImageOptimizerService $images,
     ) {
     }
 
@@ -90,7 +92,7 @@ class InvitationItemController extends Controller
             'caption' => ['nullable', 'string', 'max:160'],
         ]);
 
-        $path = $request->file('photo')->store("invitations/{$invitation->id}/gallery", 'public');
+        $path = $this->images->storeCompressed($request->file('photo'), "invitations/{$invitation->id}/gallery", 1400, 80);
 
         $invitation->galleries()->create([
             'image_path' => $path,
@@ -128,7 +130,7 @@ class InvitationItemController extends Controller
 
         $qrisImagePath = null;
         if ($request->hasFile('qris_image')) {
-            $qrisImagePath = $request->file('qris_image')->store("invitations/{$invitation->id}/gifts", 'public');
+            $qrisImagePath = $this->images->storeCompressed($request->file('qris_image'), "invitations/{$invitation->id}/gifts", 1200, 84);
         }
 
         $invitation->gifts()->create([

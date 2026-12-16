@@ -696,4 +696,172 @@ Alpine.data('chatRoom', (config) => ({
     },
 }));
 
+Alpine.data('appleStoryStage', () => ({
+    step: 0,
+    scrollHandler: null,
+    init() {
+        this.updateStep();
+        this.scrollHandler = () => this.updateStep();
+        window.addEventListener('scroll', this.scrollHandler, { passive: true });
+    },
+    destroy() {
+        if (this.scrollHandler) {
+            window.removeEventListener('scroll', this.scrollHandler);
+        }
+    },
+    updateStep() {
+        const el = this.$refs.track;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+        if (progress < 0.34) {
+            this.step = 0;
+        } else if (progress < 0.68) {
+            this.step = 1;
+        } else {
+            this.step = 2;
+        }
+    },
+}));
+
+Alpine.data('imageCropper', (config = {}) => ({
+    open: false,
+    aspect: config.defaultAspect || '3:4',
+    presets: [
+        { id: '3:4', label: '3:4 Potret', w: 3, h: 4 },
+        { id: '4:5', label: '4:5 Kartu', w: 4, h: 5 },
+        { id: '1:1', label: '1:1 Kotak', w: 1, h: 1 },
+        { id: '16:9', label: '16:9 Lebar', w: 16, h: 9 },
+    ],
+    img: null,
+    fileName: 'photo.jpg',
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    previewDataUrl: '',
+    sizeInfo: '',
+    openFromEvent(event) {
+        const file = event.target.files?.[0];
+        if (!file || !file.type.startsWith('image/')) {
+            return;
+        }
+        this.fileName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        const reader = new FileReader();
+        reader.onload = () => {
+            const image = new Image();
+            image.onload = () => {
+                this.img = image;
+                this.zoom = 1;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.open = true;
+                this.$nextTick(() => this.draw());
+            };
+            image.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+    },
+    reopen() {
+        if (!this.img) return;
+        this.open = true;
+        this.$nextTick(() => this.draw());
+    },
+    setAspect(id) {
+        this.aspect = id;
+        this.offsetX = 0;
+        this.offsetY = 0;
+        this.$nextTick(() => this.draw());
+    },
+    currentDims() {
+        const preset = this.presets.find((p) => p.id === this.aspect) || this.presets[0];
+        const base = 300;
+        if (preset.w >= preset.h) {
+            return { cw: base, ch: Math.round((base * preset.h) / preset.w) };
+        }
+        return { cw: Math.round((base * preset.w) / preset.h), ch: base };
+    },
+    draw() {
+        const canvas = this.$refs.previewCanvas;
+        if (!canvas || !this.img) return;
+        const { cw, ch } = this.currentDims();
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const baseScale = Math.max(cw / this.img.width, ch / this.img.height);
+        const scale = baseScale * this.zoom;
+        const drawW = this.img.width * scale;
+        const drawH = this.img.height * scale;
+
+        const maxShiftX = Math.max(0, (drawW - cw) / 2);
+        const maxShiftY = Math.max(0, (drawH - ch) / 2);
+        this.offsetX = Math.max(-maxShiftX, Math.min(maxShiftX, this.offsetX));
+        this.offsetY = Math.max(-maxShiftY, Math.min(maxShiftY, this.offsetY));
+
+        const dx = (cw - drawW) / 2 + this.offsetX;
+        const dy = (ch - drawH) / 2 + this.offsetY;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(this.img, dx, dy, drawW, drawH);
+    },
+    startDrag(event) {
+        this.dragging = true;
+        this.lastX = event.clientX;
+        this.lastY = event.clientY;
+    },
+    onDrag(event) {
+        if (!this.dragging) return;
+        this.offsetX += event.clientX - this.lastX;
+        this.offsetY += event.clientY - this.lastY;
+        this.lastX = event.clientX;
+        this.lastY = event.clientY;
+        this.draw();
+    },
+    endDrag() {
+        this.dragging = false;
+    },
+    cancel() {
+        this.open = false;
+    },
+    apply() {
+        if (!this.img) return;
+        const { cw, ch } = this.currentDims();
+        const outMax = 1400;
+        const factor = outMax / Math.max(cw, ch);
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = Math.round(cw * factor);
+        outCanvas.height = Math.round(ch * factor);
+        const ctx = outCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const baseScale = Math.max(outCanvas.width / this.img.width, outCanvas.height / this.img.height);
+        const scale = baseScale * this.zoom;
+        const drawW = this.img.width * scale;
+        const drawH = this.img.height * scale;
+        const dx = (outCanvas.width - drawW) / 2 + this.offsetX * factor;
+        const dy = (outCanvas.height - drawH) / 2 + this.offsetY * factor;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        ctx.drawImage(this.img, dx, dy, drawW, drawH);
+
+        outCanvas.toBlob((blob) => {
+            if (!blob) return;
+            const file = new File([blob], this.fileName, { type: 'image/jpeg' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            this.$refs.input.files = dt.files;
+            this.previewDataUrl = outCanvas.toDataURL('image/jpeg', 0.72);
+            this.sizeInfo = `${outCanvas.width}x${outCanvas.height} px (${Math.max(1, Math.round(blob.size / 1024))} KB terkompresi)`;
+            this.open = false;
+        }, 'image/jpeg', 0.82);
+    },
+}));
+
 Alpine.start();

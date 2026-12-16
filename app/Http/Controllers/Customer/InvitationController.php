@@ -11,6 +11,7 @@ use App\Services\Invitations\DemoContentFactory;
 use App\Services\Invitations\InvitationService;
 use App\Services\Invitations\QuotaGuardService;
 use App\Services\Invitations\SlugGuard;
+use App\Services\Media\ImageOptimizerService;
 use App\Services\Media\YouTubeAudioParser;
 use App\Services\Settings\SettingService;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,7 @@ class InvitationController extends Controller
         private readonly SettingService $settings,
         private readonly InvitationService $invitationService,
         private readonly QuotaGuardService $quotaGuard,
+        private readonly ImageOptimizerService $images,
     ) {
     }
 
@@ -118,7 +120,7 @@ class InvitationController extends Controller
             if ($coverPath !== null) {
                 Storage::disk('public')->delete($coverPath);
             }
-            $coverPath = $request->file('cover_image')->store("invitations/{$invitation->id}/cover", 'public');
+            $coverPath = $this->images->storeCompressed($request->file('cover_image'), "invitations/{$invitation->id}/cover", 1400, 82);
         }
 
         $coverVideoPath = $invitation->cover_video_path;

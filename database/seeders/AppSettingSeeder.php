@@ -14,7 +14,7 @@ class AppSettingSeeder extends Seeder
                 'setting_key' => 'site_name',
                 'setting_group' => 'branding',
                 'label' => 'Nama Brand',
-                'value' => 'Cerita Hari',
+                'value' => 'Cerita Hari Ini',
                 'value_type' => 'string',
             ],
             [

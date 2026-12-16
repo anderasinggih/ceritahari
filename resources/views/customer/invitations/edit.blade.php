@@ -444,8 +444,10 @@
                     </div>
 
                     <div>
-                        <label class="ui-label">Foto Sampul Utama (JPG/PNG/WebP maks 4MB)</label>
-                        <input name="cover_image" type="file" accept="image/*" class="ui-file mt-1.5">
+                        <label class="ui-label">Foto Sampul Utama (Otomatis Crop &amp; Kompres)</label>
+                        <div class="mt-1.5">
+                            <x-ui.image-cropper name="cover_image" aspect="3:4" />
+                        </div>
                     </div>
 
                     <div class="rounded-xl bg-cream-200/70 p-4 dark:bg-cocoa-900/60">
@@ -567,8 +569,10 @@
                 <form x-show="drawer === 'gallery'" method="POST" action="{{ route('customer.invitations.galleries.store', $invitation) }}" enctype="multipart/form-data" class="space-y-3">
                     @csrf
                     <div>
-                        <label class="ui-label">Pilih Foto (JPG/PNG/WebP maks 4MB)</label>
-                        <input name="image" type="file" accept="image/*" required class="ui-file mt-1.5">
+                        <label class="ui-label">Pilih &amp; Crop Foto Galeri (Otomatis Kompres)</label>
+                        <div class="mt-1.5">
+                            <x-ui.image-cropper name="photo" aspect="4:5" :required="true" />
+                        </div>
                     </div>
                     <div>
                         <label class="ui-label">Keterangan Foto (Opsional)</label>
@@ -603,8 +607,10 @@
                         <input name="account_holder" type="text" required class="ui-input mt-1">
                     </div>
                     <div>
-                        <label class="ui-label">Gambar QRIS (Opsional, maks 3MB)</label>
-                        <input name="qris_image" type="file" accept="image/*" class="ui-file mt-1.5">
+                        <label class="ui-label">Gambar QRIS (Opsional, Otomatis Kompres)</label>
+                        <div class="mt-1.5">
+                            <x-ui.image-cropper name="qris_image" aspect="1:1" />
+                        </div>
                     </div>
                     <x-ui.button type="submit" class="w-full">Simpan Rekening / Kado</x-ui.button>
                 </form>

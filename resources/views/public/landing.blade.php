@@ -203,28 +203,80 @@
             </div>
         </section>
 
-        <section id="cerita" class="apple-band relative flex min-h-[86dvh] items-center overflow-hidden bg-cocoa-950 text-white">
-            <img src="{{ $storyPhoto }}" alt="Pasangan Cerita Hari" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center">
-            <div class="apple-story-scrim absolute inset-0"></div>
-            <div class="apple-feather-top"></div>
-            <div class="apple-feather-bottom"></div>
+        <section id="cerita" x-data="appleStoryStage" x-ref="track" class="apple-band relative min-h-[240dvh] bg-cocoa-950 text-white">
+            <div class="sticky top-0 flex h-dvh items-center overflow-hidden">
+                <img
+                    src="{{ $storyPhoto }}"
+                    alt="Suasana acara Cerita Hari Ini"
+                    loading="lazy"
+                    :class="step === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
+                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                >
+                <img
+                    src="{{ $heroPortrait }}"
+                    alt="Potret pasangan Cerita Hari Ini"
+                    loading="lazy"
+                    :class="step === 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
+                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                >
+                <img
+                    src="{{ asset('images/demo/wedding-cinema.jpg') }}"
+                    alt="Tampilan malam Cerita Hari Ini"
+                    loading="lazy"
+                    :class="step === 2 ? 'opacity-100 scale-100' : 'opacity-0 scale-105'"
+                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out"
+                >
 
-            <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
-                <div x-reveal class="anim-fade-up max-w-xl space-y-5">
-                    <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Cerita Hari</span>
-                    <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
-                        Buka langsung dari WhatsApp, rapi di layar setiap tamu.
-                    </h2>
-                    <p class="text-sm leading-relaxed text-white/90 sm:text-base">
-                        Tamu mengetuk segel amplop, menikmati galeri foto bergerak otomatis, melihat peta merah ke lokasi, lalu mengirim doa dan konfirmasi hadir dalam satu halaman.
-                    </p>
-                    <div class="flex flex-wrap gap-3 pt-2">
-                        @if ($featuredTheme)
-                            <x-ui.button :href="route('public.theme.demo', $featuredTheme)" target="_blank">Coba Demo</x-ui.button>
-                        @endif
-                        <a href="#konsep" class="inline-flex items-center rounded-lg bg-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/25">
-                            Lihat Konsep
-                        </a>
+                <div class="apple-story-scrim absolute inset-0"></div>
+                <div class="apple-feather-top"></div>
+                <div class="apple-feather-bottom"></div>
+
+                <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+                    <div class="max-w-xl">
+                        <div class="mb-5 flex items-center gap-2">
+                            <span :class="step === 0 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
+                            <span :class="step === 1 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
+                            <span :class="step === 2 ? 'w-8 bg-white' : 'w-2 bg-white/40'" class="h-1.5 rounded-full transition-all duration-500"></span>
+                        </div>
+
+                        <div x-show="step === 0" x-transition.opacity.duration.500ms class="space-y-4">
+                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Cerita Hari Ini</span>
+                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                Buka dari WhatsApp, tampil rapi di setiap layar.
+                            </h2>
+                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                Tanpa perlu unduh aplikasi. Tamu mengetuk tautan, melihat nama mereka tertulis khusus, lalu menikmati undangan yang ringan.
+                            </p>
+                        </div>
+
+                        <div x-show="step === 1" x-cloak x-transition.opacity.duration.500ms class="space-y-4">
+                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Animasi &amp; Peta Merah</span>
+                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                Amplop terbuka, galeri mengalir, peta siap memandu.
+                            </h2>
+                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                Gulir sekali untuk membuka segel lilin, nikmati kolase foto yang berganti lembut, dan klik peta merah langsung ke Google Maps.
+                            </p>
+                        </div>
+
+                        <div x-show="step === 2" x-cloak x-transition.opacity.duration.500ms class="space-y-4">
+                            <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-medium text-white">Edit Langsung</span>
+                            <h2 class="text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl sm:leading-[1.14]">
+                                Ketik langsung di layar, aktifkan lewat QRIS.
+                            </h2>
+                            <p class="text-sm leading-relaxed text-white/90 sm:text-base">
+                                Ubah nama, jadwal, musik YouTube, dan crop foto langsung sebelum simpan. Bayar sekali lewat QRIS saat siap dibagikan.
+                            </p>
+                        </div>
+
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            @if ($featuredTheme)
+                                <x-ui.button :href="route('public.theme.demo', $featuredTheme)" target="_blank">Coba Demo</x-ui.button>
+                            @endif
+                            <a href="{{ auth()->check() ? route('customer.invitations.create') : route('register') }}" class="inline-flex items-center rounded-lg bg-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/25">
+                                Buat Gratis
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

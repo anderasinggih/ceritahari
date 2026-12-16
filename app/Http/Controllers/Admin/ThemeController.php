@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\EventType;
 use App\Models\Theme;
 use App\Services\Activity\ActivityLogService;
+use App\Services\Media\ImageOptimizerService;
 use App\Services\Settings\SettingService;
 use App\Services\Themes\ThemeTemplateCatalog;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ class ThemeController extends Controller
     public function __construct(
         private readonly SettingService $settings,
         private readonly ActivityLogService $activityLog,
+        private readonly ImageOptimizerService $images,
     ) {
     }
 
@@ -95,7 +97,7 @@ class ThemeController extends Controller
     {
         $data = $this->validateTheme($request);
         if ($request->hasFile('preview_image')) {
-            $data['preview_image_path'] = $request->file('preview_image')->store('themes', 'public');
+            $data['preview_image_path'] = $this->images->storeCompressed($request->file('preview_image'), 'themes', 1400, 82);
         }
 
         $theme = Theme::query()->create($data);
@@ -120,7 +122,7 @@ class ThemeController extends Controller
             if ($theme->preview_image_path !== null && ! str_starts_with($theme->preview_image_path, 'images/')) {
                 Storage::disk('public')->delete($theme->preview_image_path);
             }
-            $data['preview_image_path'] = $request->file('preview_image')->store('themes', 'public');
+            $data['preview_image_path'] = $this->images->storeCompressed($request->file('preview_image'), 'themes', 1400, 82);
         }
 
         $theme->update($data);

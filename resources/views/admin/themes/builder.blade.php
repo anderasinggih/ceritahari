@@ -176,8 +176,10 @@
             </div>
 
             <div>
-                <label class="ui-label">Foto Sampul Bawaan Template (Opsional, JPG/PNG/WebP maks 4MB)</label>
-                <input name="preview_image" type="file" accept="image/*" x-on:change="handleFile($event)" class="ui-file mt-1.5">
+                <label class="ui-label">Foto Sampul Bawaan Template (Opsional, Crop &amp; Kompres Otomatis)</label>
+                <div class="mt-1.5">
+                    <x-ui.image-cropper name="preview_image" aspect="3:4" />
+                </div>
             </div>
 
             <label class="flex items-center gap-2 text-sm">
