@@ -31,11 +31,11 @@ Alpine.data('qrisRenderer', (payload) => ({
         }
         try {
             await QRCode.toCanvas(this.$refs.canvas, this.payload, {
-                width: 280,
+                width: 260,
                 margin: 2,
                 errorCorrectionLevel: 'M',
                 color: {
-                    dark: '#1c1917',
+                    dark: '#25170f',
                     light: '#ffffff',
                 },
             });
@@ -115,6 +115,45 @@ Alpine.data('copyControl', () => ({
         } catch {
             this.copiedKey = '';
         }
+    },
+}));
+
+Alpine.data('countdownTimer', (isoDate) => ({
+    days: '00',
+    hours: '00',
+    minutes: '00',
+    seconds: '00',
+    expired: false,
+    timerId: null,
+    init() {
+        this.tick();
+        this.timerId = window.setInterval(() => this.tick(), 1000);
+    },
+    destroy() {
+        if (this.timerId) {
+            window.clearInterval(this.timerId);
+        }
+    },
+    tick() {
+        const target = new Date(isoDate).getTime();
+        const diff = target - Date.now();
+        if (Number.isNaN(target) || diff <= 0) {
+            this.expired = true;
+            this.days = '00';
+            this.hours = '00';
+            this.minutes = '00';
+            this.seconds = '00';
+            return;
+        }
+        const totalSeconds = Math.floor(diff / 1000);
+        const d = Math.floor(totalSeconds / 86400);
+        const h = Math.floor((totalSeconds % 86400) / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        this.days = String(d).padStart(2, '0');
+        this.hours = String(h).padStart(2, '0');
+        this.minutes = String(m).padStart(2, '0');
+        this.seconds = String(s).padStart(2, '0');
     },
 }));
 

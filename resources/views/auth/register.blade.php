@@ -1,8 +1,10 @@
 <x-layouts.public title="Daftar" :siteName="$siteName">
     <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
         <div class="mb-8">
-            <a href="{{ route('landing') }}" class="text-xl font-semibold tracking-tight text-cocoa-900">{{ $siteName }}</a>
-            <h1 class="mt-4 text-2xl font-semibold tracking-tight text-cocoa-900">Buat akun baru</h1>
+            <a href="{{ route('landing') }}" class="inline-flex items-center">
+                <x-ui.brand-logo variant="dark" size="lg" />
+            </a>
+            <h1 class="mt-5 text-2xl font-semibold tracking-tight text-cocoa-900">Buat akun baru</h1>
             <p class="mt-1 text-sm text-cocoa-600">Daftar dulu, buat draft gratis, bayar hanya saat siap dibagikan.</p>
         </div>
 

@@ -22,6 +22,7 @@ class SlugGuard
         'wishes',
         'checkin',
         'checkout',
+        'demo',
         'settings',
         'packages',
         'promos',

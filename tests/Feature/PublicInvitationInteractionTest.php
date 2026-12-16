@@ -132,4 +132,15 @@ class PublicInvitationInteractionTest extends TestCase
         $this->expectException(RuntimeException::class);
         $evaluator->evaluate('LENGKAP15K', $dasar);
     }
+
+    public function test_theme_demo_page_renders_interactive_invitation_without_login(): void
+    {
+        $theme = Theme::query()->where('code', 'editorial-ivory')->firstOrFail();
+
+        $this->get(route('public.theme.demo', $theme))
+            ->assertOk()
+            ->assertSee('Demo Tema')
+            ->assertSee('Raka &amp; Naya', false)
+            ->assertSee('Buka Undangan');
+    }
 }

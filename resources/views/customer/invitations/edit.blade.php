@@ -1,18 +1,18 @@
 <x-layouts.dashboard :title="'Editor — '.$invitation->title" :siteName="$siteName" area="customer">
     <div x-data="{ tab: 'blok' }" class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
-            <div class="flex flex-wrap gap-2 text-xs">
-                <button type="button" x-on:click="tab = 'blok'" :class="tab === 'blok' ? 'bg-cocoa-700 text-cream-50 dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="rounded-lg px-3.5 py-2 font-medium">Bagian Undangan</button>
-                <button type="button" x-on:click="tab = 'dasar'" :class="tab === 'dasar' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300'" class="rounded-lg px-3.5 py-2 font-medium">Identitas &amp; Tema</button>
-                <button type="button" x-on:click="tab = 'jadwal'" :class="tab === 'jadwal' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300'" class="rounded-lg px-3.5 py-2 font-medium">Jadwal ({{ $invitation->events->count() }})</button>
-                <button type="button" x-on:click="tab = 'galeri'" :class="tab === 'galeri' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300'" class="rounded-lg px-3.5 py-2 font-medium">Galeri ({{ $invitation->galleries->count() }})</button>
-                <button type="button" x-on:click="tab = 'hadiah'" :class="tab === 'hadiah' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300'" class="rounded-lg px-3.5 py-2 font-medium">Tanda Kasih ({{ $invitation->gifts->count() }})</button>
+        <div class="flex flex-col gap-3 rounded-xl border border-cream-300 bg-white p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4 dark:border-cocoa-800 dark:bg-[#21150f]">
+            <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1 text-xs sm:pb-0">
+                <button type="button" x-on:click="tab = 'blok'" :class="tab === 'blok' ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Bagian Undangan</button>
+                <button type="button" x-on:click="tab = 'dasar'" :class="tab === 'dasar' ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Identitas &amp; Tema</button>
+                <button type="button" x-on:click="tab = 'jadwal'" :class="tab === 'jadwal' ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Jadwal ({{ $invitation->events->count() }})</button>
+                <button type="button" x-on:click="tab = 'galeri'" :class="tab === 'galeri' ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Galeri ({{ $invitation->galleries->count() }})</button>
+                <button type="button" x-on:click="tab = 'hadiah'" :class="tab === 'hadiah' ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950' : 'border border-cream-300 text-cocoa-700 dark:border-cocoa-800 dark:text-cream-200'" class="shrink-0 rounded-lg px-3.5 py-2 font-medium">Tanda Kasih ({{ $invitation->gifts->count() }})</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <a href="{{ route('customer.guests.index', $invitation) }}" class="rounded-lg border border-stone-300 px-3 py-2 font-medium dark:border-stone-700">Tamu &amp; RSVP</a>
-                <a href="{{ route('customer.invitations.preview', $invitation) }}" target="_blank" class="rounded-lg border border-stone-300 px-3 py-2 font-medium dark:border-stone-700">Pratinjau</a>
+                <a href="{{ route('customer.guests.index', $invitation) }}" class="rounded-lg border border-cream-300 px-3 py-2 font-medium text-cocoa-800 dark:border-cocoa-700 dark:text-cream-100">Tamu &amp; RSVP</a>
+                <a href="{{ route('customer.invitations.preview', $invitation) }}" target="_blank" class="rounded-lg border border-cream-300 px-3 py-2 font-medium text-cocoa-800 dark:border-cocoa-700 dark:text-cream-100">Pratinjau</a>
                 @if (! $invitation->isCurrentlyActive())
-                    <a href="{{ route('customer.orders.create', $invitation) }}" class="rounded-lg bg-stone-900 px-3.5 py-2 font-medium text-white dark:bg-stone-100 dark:text-stone-900">Aktifkan Undangan</a>
+                    <a href="{{ route('customer.orders.create', $invitation) }}" class="rounded-lg bg-cocoa-700 px-3.5 py-2 font-medium text-white dark:bg-cocoa-400 dark:text-cocoa-950">Aktifkan Undangan</a>
                 @endif
             </div>
         </div>

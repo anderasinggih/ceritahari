@@ -12,8 +12,10 @@
 <body class="ui-shell-dashboard min-h-screen font-sans antialiased">
     <div x-data="{ mobileNavOpen: false }" class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
         <aside class="hidden border-r border-cream-300 bg-[#fffdf9] lg:flex lg:flex-col dark:border-cocoa-800 dark:bg-[#1c120d]">
-            <div class="flex h-16 items-center justify-between border-b border-cream-300 px-6 dark:border-cocoa-800">
-                <a href="{{ route('landing') }}" class="text-lg font-semibold tracking-tight text-cocoa-900 dark:text-cream-100">{{ $siteName }}</a>
+            <div class="flex h-16 items-center justify-between border-b border-cream-300 px-5 dark:border-cocoa-800">
+                <a href="{{ route('landing') }}" class="flex items-center">
+                    <x-ui.brand-logo size="sm" />
+                </a>
                 <x-ui.badge tone="brand">{{ $area === 'admin' ? 'Admin' : 'Akun' }}</x-ui.badge>
             </div>
 
@@ -61,13 +63,13 @@
         </aside>
 
         <div class="flex min-w-0 flex-col">
-            <header class="flex h-16 items-center justify-between border-b border-cream-300 bg-[#fffdf9] px-4 lg:px-8 dark:border-cocoa-800 dark:bg-[#1c120d]">
-                <div class="flex items-center gap-3">
-                    <x-ui.button variant="secondary" size="sm" x-on:click="mobileNavOpen = !mobileNavOpen" class="lg:hidden">Menu</x-ui.button>
-                    <h1 class="text-base font-semibold tracking-tight text-cocoa-900 dark:text-cream-100">{{ $title }}</h1>
+            <header class="flex h-16 items-center justify-between border-b border-cream-300 bg-white px-4 lg:px-8 dark:border-cocoa-800 dark:bg-[#1c120d]">
+                <div class="flex min-w-0 items-center gap-3">
+                    <x-ui.button variant="secondary" size="sm" x-on:click="mobileNavOpen = !mobileNavOpen" class="shrink-0 lg:hidden">Menu</x-ui.button>
+                    <h1 class="truncate text-sm font-semibold tracking-tight text-cocoa-900 sm:text-base dark:text-cream-100">{{ $title }}</h1>
                 </div>
-                <a href="{{ route('landing') }}" class="text-xs font-medium text-cocoa-600 hover:text-cocoa-900 dark:text-cocoa-400 dark:hover:text-cream-100">
-                    Halaman Utama
+                <a href="{{ route('landing') }}" class="shrink-0 text-xs font-medium text-cocoa-600 hover:text-cocoa-900 dark:text-cocoa-400 dark:hover:text-cream-100">
+                    Beranda
                 </a>
             </header>
 

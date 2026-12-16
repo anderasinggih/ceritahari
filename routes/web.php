@@ -21,6 +21,7 @@ use App\Http\Controllers\PublicSite\LandingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/demo/{theme:slug}', [InvitationPublicController::class, 'demo'])->name('public.theme.demo');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
