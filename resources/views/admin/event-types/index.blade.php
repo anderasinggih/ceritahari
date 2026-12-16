@@ -7,20 +7,20 @@
                     @method('PUT')
                     <div class="grid gap-3 sm:grid-cols-3">
                         <div>
-                            <label class="block text-xs text-stone-500">Kode</label>
+                            <label class="ui-label">Kode</label>
                             <input name="code" type="text" value="{{ $eventType->code }}" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-stone-700 dark:bg-stone-950">
                         </div>
                         <div>
-                            <label class="block text-xs text-stone-500">Nama</label>
+                            <label class="ui-label">Nama</label>
                             <input name="name" type="text" value="{{ $eventType->name }}" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-950">
                         </div>
                         <div>
-                            <label class="block text-xs text-stone-500">Urutan</label>
+                            <label class="ui-label">Urutan</label>
                             <input name="sort_order" type="number" min="0" value="{{ $eventType->sort_order }}" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-stone-700 dark:bg-stone-950">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs text-stone-500">Deskripsi</label>
+                        <label class="ui-label">Deskripsi</label>
                         <input name="description" type="text" value="{{ $eventType->description }}" required class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-950">
                     </div>
                     @php

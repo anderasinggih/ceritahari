@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ChatController as AdminChatController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventTypeController as AdminEventTypeController;
 use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\ThemeController as AdminThemeController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Customer\ChatController as CustomerChatController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\GuestStudioController;
 use App\Http\Controllers\Customer\InvitationController;
@@ -72,6 +74,10 @@ Route::middleware(['auth', 'role:customer,admin'])->group(function () {
     Route::post('/orders/create/{invitation}', [OrderController::class, 'store'])->name('customer.orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('customer.orders.show');
     Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('customer.orders.upload-proof');
+
+    Route::get('/chat', [CustomerChatController::class, 'index'])->name('customer.chat.index');
+    Route::get('/chat/messages', [CustomerChatController::class, 'messages'])->name('customer.chat.messages');
+    Route::post('/chat/messages', [CustomerChatController::class, 'store'])->name('customer.chat.store');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -82,6 +88,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/invitations', [AdminInvitationController::class, 'index'])->name('invitations.index');
     Route::patch('/invitations/{invitation}/status', [AdminInvitationController::class, 'updateStatus'])->name('invitations.status');
+
+    Route::get('/chat', [AdminChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/{conversation}/messages', [AdminChatController::class, 'messages'])->name('chat.messages');
+    Route::post('/chat/{conversation}/messages', [AdminChatController::class, 'store'])->name('chat.store');
 
     Route::get('/payments', [AdminPaymentVerificationController::class, 'index'])->name('payments.index');
     Route::get('/payments/proofs/{confirmation}', [AdminPaymentVerificationController::class, 'proof'])->name('payments.proof');

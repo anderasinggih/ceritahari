@@ -56,7 +56,7 @@
             audioUrl: @js($audioUrl),
             youtubeId: @js($youtubeVideoId),
             startSeconds: @js($youtubeStartSeconds),
-            isEnvelope: @js($openingVariant === 'envelope' && $layoutStyle !== 'netflix' && $layoutStyle !== 'spotify' && $layoutStyle !== 'newspaper' && $layoutStyle !== 'boarding_pass')
+            isEnvelope: @js(($openingVariant === 'envelope' && ! in_array($layoutStyle, ['netflix', 'spotify', 'newspaper', 'boarding_pass'], true)) || $layoutStyle === 'boarding_pass')
         })"
         x-on:wheel="onWheelTrigger($event)"
         x-on:touchstart="onTouchStart($event)"
@@ -154,57 +154,64 @@
                     @endif
                     <div class="relative z-10 flex min-h-dvh flex-col justify-center px-5 py-10">
                         <div class="ticket-card">
-                            <div class="bg-crimson-700 px-5 py-3.5 text-white">
-                                <div class="flex items-center justify-between text-xs font-medium">
-                                    <span>Boarding Pass</span>
-                                    <span>{{ $invitation->eventType->name }}</span>
-                                </div>
-                            </div>
-
-                            <div class="space-y-4 p-5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <div class="text-[11px] inv-muted">Dari</div>
-                                        <div class="text-2xl font-bold tracking-tight">CINTA</div>
-                                    </div>
-                                    <div class="inv-accent-text text-lg font-semibold">→</div>
-                                    <div class="text-right">
-                                        <div class="text-[11px] inv-muted">Tujuan</div>
-                                        <div class="text-2xl font-bold tracking-tight">SAH</div>
+                            <div :class="envStage >= 1 ? 'ticket-top-opened' : ''" class="ticket-top-half">
+                                <div class="bg-crimson-700 px-5 py-3.5 text-white">
+                                    <div class="flex items-center justify-between text-xs font-medium">
+                                        <span>Boarding Pass</span>
+                                        <span>{{ $invitation->eventType->name }}</span>
                                     </div>
                                 </div>
 
-                                @if ($coverUrl)
-                                    <div class="overflow-hidden rounded-xl">
-                                        <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="h-44 w-full object-cover">
+                                <div class="space-y-4 p-5">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <div class="text-[11px] inv-muted">Dari</div>
+                                            <div class="text-2xl font-bold tracking-tight">CINTA</div>
+                                        </div>
+                                        <div class="plane-route-track">
+                                            <div class="plane-route-line"></div>
+                                            <span :class="envStage >= 1 ? 'plane-icon-takeoff' : 'plane-icon-fly'" class="plane-icon-fly">
+                                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                            </span>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-[11px] inv-muted">Tujuan</div>
+                                            <div class="text-2xl font-bold tracking-tight">SAH</div>
+                                        </div>
                                     </div>
-                                @endif
 
-                                <div>
-                                    <div class="text-[11px] inv-muted">Acara</div>
-                                    <h1 class="text-2xl font-bold tracking-tight">{{ $coverHeading }}</h1>
-                                    @if ($coverSubheading !== '')
-                                        <p class="mt-0.5 text-xs inv-muted">{{ $coverSubheading }}</p>
+                                    @if ($coverUrl)
+                                        <div class="overflow-hidden rounded-xl">
+                                            <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="h-44 w-full object-cover">
+                                        </div>
                                     @endif
-                                </div>
 
-                                <div class="grid grid-cols-2 gap-3 rounded-xl inv-tint p-3 text-xs">
                                     <div>
-                                        <div class="text-[10px] inv-muted">Nama Tamu</div>
-                                        <div class="mt-0.5 font-semibold">{{ $guestName ?: 'Tamu Undangan' }}</div>
+                                        <div class="text-[11px] inv-muted">Acara</div>
+                                        <h1 class="text-2xl font-bold tracking-tight">{{ $coverHeading }}</h1>
+                                        @if ($coverSubheading !== '')
+                                            <p class="mt-0.5 text-xs inv-muted">{{ $coverSubheading }}</p>
+                                        @endif
                                     </div>
-                                    <div class="text-right">
-                                        <div class="text-[10px] inv-muted">Akses</div>
-                                        <div class="mt-0.5 font-semibold inv-accent-text">Tamu Spesial</div>
+
+                                    <div class="grid grid-cols-2 gap-3 rounded-xl inv-tint p-3 text-xs">
+                                        <div>
+                                            <div class="text-[10px] inv-muted">Nama Tamu</div>
+                                            <div class="mt-0.5 font-semibold">{{ $guestName ?: 'Tamu Undangan' }}</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-[10px] inv-muted">Akses</div>
+                                            <div class="mt-0.5 font-semibold inv-accent-text">Tamu Spesial</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="ticket-tear px-5 py-4">
+                            <div :class="envStage >= 1 ? 'ticket-stub-torn' : ''" class="ticket-stub-half ticket-tear px-5 py-4">
                                 <div class="ticket-barcode"></div>
                                 <div class="mt-4">
                                     <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn w-full rounded-xl py-3 text-sm font-semibold">
-                                        Buka Undangan
+                                        Sobek &amp; Buka Tiket
                                     </button>
                                     <div x-show="opened" x-cloak class="text-center text-xs inv-muted">Geser ke bawah untuk jadwal penerbangan</div>
                                 </div>
@@ -216,14 +223,23 @@
                         <video autoplay muted loop playsinline class="absolute inset-0 h-full w-full object-cover">
                             <source src="{{ $coverVideoUrl }}">
                         </video>
-                    @elseif ($coverUrl)
-                        <img src="{{ $coverUrl }}" alt="{{ $invitation->title }}" class="anim-cover-zoom absolute inset-0 h-full w-full object-cover">
+                    @else
+                        @php
+                            $reel1 = $slidePhotoPool[0] ?? $coverUrl;
+                            $reel2 = $slidePhotoPool[1] ?? $reel1;
+                            $reel3 = $slidePhotoPool[2] ?? $reel1;
+                        @endphp
+                        @if ($reel1)
+                            <img src="{{ $reel1 }}" alt="{{ $invitation->title }}" class="cinema-reel-slide cinema-reel-1">
+                            <img src="{{ $reel2 }}" alt="{{ $invitation->title }}" class="cinema-reel-slide cinema-reel-2">
+                            <img src="{{ $reel3 }}" alt="{{ $invitation->title }}" class="cinema-reel-slide cinema-reel-3">
+                        @endif
                     @endif
                     <div class="inv-cover-scrim absolute inset-0"></div>
                     <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10 text-white">
                         <div class="flex items-center justify-between pt-2">
                             <span class="text-sm font-bold text-red-500">Nikahflix</span>
-                            <span class="rounded bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">Tayang {{ $eventYear }}</span>
+                            <span class="rounded bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">Cuplikan {{ $eventYear }}</span>
                         </div>
 
                         <div class="space-y-4 pb-4">

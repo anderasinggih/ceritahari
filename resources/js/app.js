@@ -40,6 +40,7 @@ Alpine.store('dashboardTheme', {
     },
     apply() {
         document.documentElement.classList.toggle('dark', this.dark);
+        window.dispatchEvent(new CustomEvent('dashboard-theme-changed', { detail: { dark: this.dark } }));
     },
 });
 
@@ -290,61 +291,71 @@ Alpine.data('wishReaction', (endpoint, initialCounts, initialActive = []) => ({
 
 Alpine.data('adminChart', (config) => ({
     chart: null,
+    themeHandler: null,
     init() {
-        this.$nextTick(() => {
-            const canvas = this.$refs.canvas;
-            if (!canvas) {
-                return;
-            }
-            const isDark = document.documentElement.classList.contains('dark');
-            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(37,23,15,0.08)';
-            const tickColor = isDark ? '#d8c5b6' : '#6c4d3c';
-            const type = config.type || 'line';
-            const datasets = (config.datasets || []).map((ds, idx) => ({
-                label: ds.label,
-                data: ds.data,
-                borderColor: ds.color || (idx === 0 ? '#851b2b' : '#25170f'),
-                backgroundColor: ds.fillColor || (type === 'bar' ? (idx === 0 ? 'rgba(133,27,43,0.85)' : 'rgba(37,23,15,0.75)') : 'rgba(133,27,43,0.12)'),
-                borderWidth: 2,
-                borderRadius: type === 'bar' ? 8 : 0,
-                tension: 0.35,
-                fill: type === 'line',
-                pointRadius: type === 'line' ? 3 : 0,
-            }));
-            this.chart = new Chart(canvas, {
-                type,
-                data: {
-                    labels: config.labels || [],
-                    datasets,
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: datasets.length > 1 || type === 'doughnut',
-                            labels: {
-                                color: tickColor,
-                                font: { family: 'Poppins, sans-serif', size: 11 },
-                            },
-                        },
-                    },
-                    scales: type === 'doughnut' ? {} : {
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: gridColor },
-                            ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
+        this.$nextTick(() => this.renderChart());
+        this.themeHandler = () => this.renderChart();
+        window.addEventListener('dashboard-theme-changed', this.themeHandler);
+    },
+    renderChart() {
+        const canvas = this.$refs.canvas;
+        if (!canvas) {
+            return;
+        }
+        if (this.chart) {
+            this.chart.destroy();
+        }
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(37,23,15,0.08)';
+        const tickColor = isDark ? '#a1a1aa' : '#6c4d3c';
+        const type = config.type || 'line';
+        const datasets = (config.datasets || []).map((ds, idx) => ({
+            label: ds.label,
+            data: ds.data,
+            borderColor: ds.color || (idx === 0 ? '#b22d40' : '#71717a'),
+            backgroundColor: ds.fillColor || (type === 'bar' ? (idx === 0 ? 'rgba(178,45,64,0.88)' : 'rgba(113,113,122,0.75)') : 'rgba(178,45,64,0.16)'),
+            borderWidth: 2,
+            borderRadius: type === 'bar' ? 8 : 0,
+            tension: 0.35,
+            fill: type === 'line',
+            pointRadius: type === 'line' ? 3 : 0,
+        }));
+        this.chart = new Chart(canvas, {
+            type,
+            data: {
+                labels: config.labels || [],
+                datasets,
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: datasets.length > 1 || type === 'doughnut',
+                        labels: {
+                            color: tickColor,
+                            font: { family: 'Poppins, sans-serif', size: 11 },
                         },
                     },
                 },
-            });
+                scales: type === 'doughnut' ? {} : {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        ticks: { color: tickColor, font: { family: 'Poppins, sans-serif', size: 11 } },
+                    },
+                },
+            },
         });
     },
     destroy() {
+        if (this.themeHandler) {
+            window.removeEventListener('dashboard-theme-changed', this.themeHandler);
+        }
         if (this.chart) {
             this.chart.destroy();
         }
@@ -572,6 +583,70 @@ Alpine.data('landingMusicPlayer', (config) => ({
             this.playing = false;
         } else {
             el.play().then(() => { this.playing = true; }).catch(() => {});
+        }
+    },
+}));
+
+Alpine.data('chatRoom', (config) => ({
+    viewerRole: config.viewerRole,
+    pollUrl: config.pollUrl,
+    sendUrl: config.sendUrl,
+    messages: config.initialMessages || [],
+    draft: '',
+    sending: false,
+    pollTimer: null,
+    init() {
+        this.$nextTick(() => this.scrollToBottom());
+        this.pollTimer = window.setInterval(() => this.refresh(), 3000);
+    },
+    destroy() {
+        if (this.pollTimer) {
+            window.clearInterval(this.pollTimer);
+        }
+    },
+    scrollToBottom() {
+        const el = this.$refs.scroller;
+        if (el) {
+            el.scrollTop = el.scrollHeight;
+        }
+    },
+    async refresh() {
+        try {
+            const res = await fetch(this.pollUrl, { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            const prevLen = this.messages.length;
+            this.messages = data.messages || [];
+            if (this.messages.length !== prevLen) {
+                this.$nextTick(() => this.scrollToBottom());
+            }
+        } catch {
+            return;
+        }
+    },
+    async send() {
+        const body = this.draft.trim();
+        if (!body || this.sending) return;
+        this.sending = true;
+        try {
+            const res = await fetch(this.sendUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                },
+                body: JSON.stringify({ body }),
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.message) {
+                this.messages.push(data.message);
+                this.draft = '';
+                this.$nextTick(() => this.scrollToBottom());
+            }
+        } finally {
+            this.sending = false;
         }
     },
 }));

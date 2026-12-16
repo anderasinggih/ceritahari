@@ -71,7 +71,7 @@
 
     <main>
         <section class="relative overflow-hidden bg-white">
-            <img src="{{ $heroBgPhoto }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-25">
+            <img src="{{ $heroBgPhoto }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-right">
             <div class="landing-hero-backdrop pointer-events-none absolute inset-0"></div>
 
             <div class="relative mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
@@ -122,11 +122,15 @@
                     class="phone-ip18-stage relative mx-auto w-full max-w-[272px] sm:max-w-[294px] lg:col-span-5"
                 >
                     <div class="phone-ip18-3d">
+                        <span class="phone-3d-back"></span>
+                        <span class="phone-3d-edge-right"></span>
+                        <span class="phone-3d-edge-bottom"></span>
                         <span class="phone-ip18-btn-left-1"></span>
                         <span class="phone-ip18-btn-left-2"></span>
                         <span class="phone-ip18-btn-right"></span>
 
                         <div class="phone-ip18-screen">
+                            <span class="phone-glass-sheen"></span>
                             <span class="phone-ip18-island"></span>
 
                             <template x-for="(slide, idx) in slides" :key="slide.label">
@@ -184,7 +188,9 @@
                         </div>
                     </div>
 
-                    <div class="mt-5 flex justify-center gap-2">
+                    <span class="phone-3d-shadow"></span>
+
+                    <div class="mt-7 flex justify-center gap-2">
                         <template x-for="(slide, idx) in slides" :key="slide.label">
                             <button type="button" x-on:click="activeSlide = idx" :class="activeSlide === idx ? 'bg-crimson-700 text-white shadow-sm' : 'bg-white text-cocoa-700 shadow-sm'" class="rounded-full px-3 py-1 text-[11px] font-medium transition">
                                 <span x-text="slide.label"></span>
@@ -567,8 +573,11 @@
             </div>
             <div class="flex flex-col gap-2 text-xs text-cream-300 sm:flex-row sm:items-center sm:gap-6">
                 <span>Email: {{ $supportEmail }}</span>
+                <a href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.chat.index') : route('customer.chat.index')) : route('login') }}" class="inline-flex items-center gap-1.5 font-medium text-white underline underline-offset-4">
+                    Chat Admin Langsung
+                </a>
                 <a href="https://wa.me/{{ $waIntl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-white underline underline-offset-4">
-                    WhatsApp Admin ({{ $adminWhatsapp }})
+                    WhatsApp ({{ $adminWhatsapp }})
                 </a>
             </div>
         </div>

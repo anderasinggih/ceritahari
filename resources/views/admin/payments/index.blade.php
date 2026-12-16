@@ -34,7 +34,7 @@
                     </div>
                     <div class="text-right font-mono tabular-nums">
                         <div class="text-lg font-semibold">{{ MoneyFormatter::rupiah($order->total_amount) }}</div>
-                        <div class="text-xs text-stone-500">
+                        <div class="text-xs text-stone-500 dark:text-zinc-400">
                             Dasar {{ MoneyFormatter::rupiah($order->base_amount) }}
                             @if ($order->discount_amount > 0)
                                 | Diskon -{{ MoneyFormatter::rupiah($order->discount_amount) }}
@@ -54,10 +54,10 @@
                             </a>
                         </div>
                         <div class="space-y-2 text-xs md:col-span-8">
-                            <div><span class="text-stone-500">Pengirim:</span> <span class="font-medium">{{ $latestProof->sender_name }}</span></div>
-                            <div><span class="text-stone-500">Nominal diklaim:</span> <span class="font-mono font-medium">{{ MoneyFormatter::rupiah($latestProof->paid_amount_claimed) }}</span></div>
+                            <div><span class="text-stone-500 dark:text-zinc-400">Pengirim:</span> <span class="font-medium">{{ $latestProof->sender_name }}</span></div>
+                            <div><span class="text-stone-500 dark:text-zinc-400">Nominal diklaim:</span> <span class="font-mono font-medium">{{ MoneyFormatter::rupiah($latestProof->paid_amount_claimed) }}</span></div>
                             @if ($latestProof->notes)
-                                <div><span class="text-stone-500">Catatan:</span> {{ $latestProof->notes }}</div>
+                                <div><span class="text-stone-500 dark:text-zinc-400">Catatan:</span> {{ $latestProof->notes }}</div>
                             @endif
                             @if ($latestProof->rejection_reason)
                                 <div class="text-red-600 dark:text-red-400">Alasan penolakan: {{ $latestProof->rejection_reason }}</div>
@@ -84,7 +84,7 @@
                         </div>
                     </div>
                 @else
-                    <div class="mt-3 text-xs text-stone-500">Pelanggan belum mengunggah bukti pembayaran.</div>
+                    <div class="mt-3 text-xs text-stone-500 dark:text-zinc-400">Pelanggan belum mengunggah bukti pembayaran.</div>
                 @endif
             </div>
         @empty
