@@ -184,14 +184,38 @@ Alpine.data('themeMap', (lat, lng, venueName, mapUrl = '') => ({
     venueName,
     mapUrl,
     map: null,
+    resizeObserver: null,
     init() {
-        this.$nextTick(() => this.mountMap());
+        this.$nextTick(() => {
+            this.tryMount();
+            if (typeof window.ResizeObserver === 'function' && this.$refs.canvas) {
+                this.resizeObserver = new ResizeObserver(() => {
+                    this.tryMount();
+                });
+                this.resizeObserver.observe(this.$refs.canvas);
+            }
+        });
     },
-    mountMap() {
-        if (this.map || !this.$refs.canvas || Number.isNaN(this.lat) || Number.isNaN(this.lng)) {
+    destroy() {
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+        }
+    },
+    tryMount() {
+        const el = this.$refs.canvas;
+        if (!el || Number.isNaN(this.lat) || Number.isNaN(this.lng)) {
             return;
         }
-        this.map = L.map(this.$refs.canvas, {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 40) {
+            return;
+        }
+        if (this.map) {
+            this.map.invalidateSize();
+            this.map.setView([this.lat, this.lng], 15);
+            return;
+        }
+        this.map = L.map(el, {
             center: [this.lat, this.lng],
             zoom: 15,
             scrollWheelZoom: false,
@@ -218,8 +242,9 @@ Alpine.data('themeMap', (lat, lng, venueName, mapUrl = '') => ({
         window.setTimeout(() => {
             if (this.map) {
                 this.map.invalidateSize();
+                this.map.setView([this.lat, this.lng], 15);
             }
-        }, 350);
+        }, 250);
     },
 }));
 

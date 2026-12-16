@@ -65,7 +65,9 @@
         <div class="flex min-w-0 flex-col">
             <header class="flex h-16 items-center justify-between border-b border-cream-300 bg-white px-4 lg:px-8 dark:border-cocoa-800 dark:bg-[#1c120d]">
                 <div class="flex min-w-0 items-center gap-3">
-                    <x-ui.button variant="secondary" size="sm" x-on:click="mobileNavOpen = !mobileNavOpen" class="shrink-0 lg:hidden">Menu</x-ui.button>
+                    <div class="shrink-0 lg:hidden">
+                        <x-ui.button variant="secondary" size="sm" x-on:click="mobileNavOpen = !mobileNavOpen">Menu</x-ui.button>
+                    </div>
                     <h1 class="truncate text-sm font-semibold tracking-tight text-cocoa-900 sm:text-base dark:text-cream-100">{{ $title }}</h1>
                 </div>
                 <a href="{{ route('landing') }}" class="shrink-0 text-xs font-medium text-cocoa-600 hover:text-cocoa-900 dark:text-cocoa-400 dark:hover:text-cream-100">

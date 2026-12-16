@@ -8,6 +8,7 @@
     $countdownIso = $invitation->event_date
         ? $invitation->event_date->copy()->setTime(9, 0)->toIso8601String()
         : null;
+    $isDarkTheme = in_array($invitation->theme->style_token, ['theme-emerald-silk', 'theme-monochrome-ink'], true);
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -485,20 +486,20 @@
             @if ($showBranding)
                 <footer class="flex flex-col items-center gap-2 pt-2 text-center text-xs inv-muted">
                     <span>Dibuat dengan</span>
-                    <a href="{{ route('landing') }}" class="opacity-85 hover:opacity-100">
-                        <x-ui.brand-logo variant="dark" size="sm" />
+                    <a href="{{ route('landing') }}" class="opacity-90 hover:opacity-100">
+                        <x-ui.brand-logo :variant="$isDarkTheme ? 'light' : 'dark'" size="sm" />
                     </a>
                 </footer>
             @endif
         </div>
 
-        <nav x-show="opened" x-cloak class="fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[440px] bg-white/95 px-2 py-2 shadow-[0_-6px_24px_-10px_rgba(24,15,10,0.18)]">
-            <div class="grid grid-cols-5 text-center text-[11px] font-medium text-cocoa-800">
-                <a href="#sampul" class="rounded-lg py-1.5 hover:bg-crimson-50 hover:text-crimson-800">Sampul</a>
-                <a href="#mempelai" class="rounded-lg py-1.5 hover:bg-crimson-50 hover:text-crimson-800">Mempelai</a>
-                <a href="#acara" class="rounded-lg py-1.5 hover:bg-crimson-50 hover:text-crimson-800">Acara</a>
-                <a href="#galeri" class="rounded-lg py-1.5 hover:bg-crimson-50 hover:text-crimson-800">Galeri</a>
-                <a href="#ucapan" class="rounded-lg py-1.5 hover:bg-crimson-50 hover:text-crimson-800">Ucapan</a>
+        <nav x-show="opened" x-cloak class="inv-surface fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[440px] px-2 py-2 shadow-[0_-6px_24px_-10px_rgba(0,0,0,0.22)]">
+            <div class="grid grid-cols-5 text-center text-[11px] font-medium">
+                <a href="#sampul" class="rounded-lg py-1.5 inv-muted hover:inv-accent-text">Sampul</a>
+                <a href="#mempelai" class="rounded-lg py-1.5 inv-muted hover:inv-accent-text">Mempelai</a>
+                <a href="#acara" class="rounded-lg py-1.5 inv-muted hover:inv-accent-text">Acara</a>
+                <a href="#galeri" class="rounded-lg py-1.5 inv-muted hover:inv-accent-text">Galeri</a>
+                <a href="#ucapan" class="rounded-lg py-1.5 inv-muted hover:inv-accent-text">Ucapan</a>
             </div>
         </nav>
 

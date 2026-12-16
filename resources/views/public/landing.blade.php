@@ -144,9 +144,9 @@
 
         <section id="tema" x-data="{ activeFilter: 'all' }" class="bg-cream-200/70">
             <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                <div class="space-y-5">
                     <x-ui.section-header title="Pilihan tema warna & gaya pita" description="Klik Lihat Demo untuk merasakan animasi, peta interaktif, dan tampilan HP setiap tema." />
-                    <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                    <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
                         <button type="button" x-on:click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-crimson-700 text-white shadow-md' : 'bg-white text-cocoa-700 shadow-sm'" class="shrink-0 rounded-full px-4 py-2 text-xs font-medium transition">
                             Semua ({{ $themes->count() }})
                         </button>
@@ -196,7 +196,10 @@
 
                             <div class="flex flex-1 flex-col justify-between p-4">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-sm font-semibold text-cocoa-900">{{ $theme->name }}</h3>
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-cocoa-900">{{ $theme->name }}</h3>
+                                        <div class="text-[11px] text-cocoa-500">Tier {{ ucfirst($theme->tier_level) }}</div>
+                                    </div>
                                     <span class="h-3.5 w-3.5 rounded-full inv-accent-btn shadow-sm"></span>
                                 </div>
                                 <div class="mt-4 grid grid-cols-2 gap-2">
