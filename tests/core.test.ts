@@ -14,6 +14,7 @@ import {
 import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
 import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { deleteUploadedFile, renderOgCoverJpeg, saveOptimizedImage } from '@/lib/media';
 
 function buildSampleStaticQris(): string {
@@ -135,7 +136,7 @@ describe('Password hashing', () => {
 });
 
 describe('Media Sharp pipeline & WhatsApp OG cover', () => {
-    it('generates a 1200x630 dynamic JPEG OG cover with guest recipient card', async () => {
+    it('generates a tall dynamic JPEG OG cover with guest recipient card', async () => {
         const buffer = await renderOgCoverJpeg({
             title: 'Dinda & Raka',
             subtitle: 'Sabtu, 22 November 2026',
@@ -147,8 +148,8 @@ describe('Media Sharp pipeline & WhatsApp OG cover', () => {
 
         const meta = await sharp(buffer).metadata();
         expect(meta.format).toBe('jpeg');
-        expect(meta.width).toBe(1200);
-        expect(meta.height).toBe(630);
+        expect(meta.width).toBe(OG_IMAGE_WIDTH);
+        expect(meta.height).toBe(OG_IMAGE_HEIGHT);
     });
 
     it('compresses and resizes uploaded images cleanly', async () => {

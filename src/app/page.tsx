@@ -6,6 +6,7 @@ import { eventTypes, musicTracks, promos, testimonials, themes } from '@/db/sche
 import { getCurrentUser } from '@/lib/auth';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl, parseYouTubeId } from '@/lib/format';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildFooterFromMap, getAllSettingsMap, pickOptionalSetting, pickRequiredSetting } from '@/lib/settings';
 import { Ribbon } from '@/components/ui/Ribbon';
 import { SiteFooter } from '@/components/ui/SiteFooter';
@@ -33,13 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
             url: appUrl,
             siteName,
             type: 'website',
-            images: [{ url: `${appUrl}/api/og`, width: 1200, height: 630, alt: siteName }],
+            images: [{ url: `${appUrl}/api/og?v=${OG_IMAGE_VERSION}`, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: siteName }],
         },
         twitter: {
             card: 'summary_large_image',
             title: `${siteName} | ${siteTagline}`,
             description: pickRequiredSetting(map, 'hero_subheadline'),
-            images: [`${appUrl}/api/og`],
+            images: [`${appUrl}/api/og?v=${OG_IMAGE_VERSION}`],
         },
     };
 }

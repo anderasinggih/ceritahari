@@ -5,6 +5,7 @@ import path from 'node:path';
 import React from 'react';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, OG_SAFE_HEIGHT, OG_SAFE_TOP } from '@/lib/og-image';
 
 sharp.concurrency(1);
 sharp.cache(false);
@@ -101,14 +102,32 @@ export async function renderOgCoverJpeg(input: {
     siteName: string;
     imagePath: string | null;
 }): Promise<Buffer> {
-    const width = 1200;
-    const height = 630;
+    const width = OG_IMAGE_WIDTH;
+    const height = OG_IMAGE_HEIGHT;
+    const safeHeight = OG_SAFE_HEIGHT;
+    const safeTop = OG_SAFE_TOP;
     const imgPath = resolvePublicImagePath(input.imagePath);
 
     let baseBuffer: Buffer;
     try {
-        baseBuffer = await sharp(imgPath)
+        const backdrop = await sharp(imgPath)
             .resize(width, height, { fit: 'cover', position: 'centre' })
+            .blur(26)
+            .modulate({ brightness: 0.66 })
+            .jpeg()
+            .toBuffer();
+        const photo = await sharp(imgPath)
+            .resize(width, safeHeight, { fit: 'inside', withoutEnlargement: false })
+            .png()
+            .toBuffer({ resolveWithObject: true });
+        baseBuffer = await sharp({
+            create: { width, height, channels: 3, background: { r: 20, g: 7, b: 10 } },
+        })
+            .composite([
+                { input: backdrop, top: 0, left: 0 },
+                { input: photo.data, top: safeTop, left: Math.round((width - photo.info.width) / 2) },
+            ])
+            .jpeg()
             .toBuffer();
     } catch {
         baseBuffer = await sharp({
@@ -132,8 +151,16 @@ export async function renderOgCoverJpeg(input: {
                     <stop offset="56%" stop-color="#14070A" stop-opacity="0.62"/>
                     <stop offset="100%" stop-color="#14070A" stop-opacity="0.18"/>
                 </linearGradient>
+                <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#14070A" stop-opacity="0.86"/>
+                    <stop offset="18%" stop-color="#14070A" stop-opacity="0.12"/>
+                    <stop offset="50%" stop-color="#14070A" stop-opacity="0"/>
+                    <stop offset="82%" stop-color="#14070A" stop-opacity="0.12"/>
+                    <stop offset="100%" stop-color="#14070A" stop-opacity="0.86"/>
+                </linearGradient>
             </defs>
             <rect width="${width}" height="${height}" fill="url(#scrim)"/>
+            <rect width="${width}" height="${height}" fill="url(#edge)"/>
             <rect x="0" y="0" width="${width}" height="10" fill="#851B2B"/>
         </svg>`,
     );
@@ -195,7 +222,7 @@ export async function renderOgCoverJpeg(input: {
 
     const textLayerResponse = new ImageResponse(overlayElement, {
         width,
-        height,
+        height: safeHeight,
         fonts: getOgFonts(),
     });
     const textLayerBuffer = Buffer.from(await textLayerResponse.arrayBuffer());
@@ -203,7 +230,7 @@ export async function renderOgCoverJpeg(input: {
     return sharp(baseBuffer)
         .composite([
             { input: scrimSvg, top: 0, left: 0 },
-            { input: textLayerBuffer, top: 0, left: 0 },
+            { input: textLayerBuffer, top: safeTop, left: 0 },
         ])
         .jpeg({ quality: 88, progressive: true })
         .toBuffer();

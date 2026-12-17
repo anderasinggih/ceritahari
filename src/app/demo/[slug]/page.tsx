@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { eventTypes, themes } from '@/db/schema';
 import { buildDemoInvitation, cardPreviewForEventCode } from '@/lib/demo-content';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { requireSetting } from '@/lib/settings';
 import { InvitationExperience } from '@/components/invitation/InvitationExperience';
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
     const siteName = await requireSetting('site_name');
     const guestName = sp.to?.trim() || 'Budi Santoso';
     const appUrl = (process.env.APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
-    const ogUrl = `${appUrl}/api/og?slug=${encodeURIComponent(slug)}&demo=1&to=${encodeURIComponent(guestName)}`;
+    const ogUrl = `${appUrl}/api/og?v=${OG_IMAGE_VERSION}&slug=${encodeURIComponent(slug)}&demo=1&to=${encodeURIComponent(guestName)}`;
     const title = `Demo ${theme.name} | ${preview.title}`;
 
     return {
@@ -42,7 +43,7 @@ export async function generateMetadata({
             description: `Kepada Yth. ${guestName}, buka contoh undangan tema ${theme.name}.`,
             siteName,
             type: 'website',
-            images: [{ url: ogUrl, width: 1200, height: 630, alt: title }],
+            images: [{ url: ogUrl, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: title }],
         },
         twitter: {
             card: 'summary_large_image',

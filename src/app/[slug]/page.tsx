@@ -7,6 +7,7 @@ import { db } from '@/db';
 import { guests, invitations } from '@/db/schema';
 import { formatDateId, resolvePublicAppUrl } from '@/lib/format';
 import { hashVisitor, isInvitationActive, loadPublicInvitationView } from '@/lib/invitations';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { requireSetting } from '@/lib/settings';
 import { InvitationExperience } from '@/components/invitation/InvitationExperience';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -40,7 +41,7 @@ export async function generateMetadata({
     }
 
     const appUrl = resolvePublicAppUrl(await headers());
-    const ogQuery = new URLSearchParams({ slug });
+    const ogQuery = new URLSearchParams({ slug, v: String(OG_IMAGE_VERSION) });
     if (sp.g) ogQuery.set('g', sp.g);
     if (guestName) ogQuery.set('to', guestName);
     const ogImageUrl = `${appUrl}/api/og?${ogQuery.toString()}`;
@@ -60,7 +61,7 @@ export async function generateMetadata({
             siteName,
             type: 'website',
             url: `${appUrl}/${slug}`,
-            images: [{ url: ogImageUrl, width: 1200, height: 630, alt: fullTitle }],
+            images: [{ url: ogImageUrl, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: fullTitle }],
         },
         twitter: {
             card: 'summary_large_image',
