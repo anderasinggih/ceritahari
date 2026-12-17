@@ -9,6 +9,7 @@ import {
     invitations,
     invitationSections,
     musicTracks,
+    packages,
     themes,
 } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
@@ -36,7 +37,7 @@ export default async function EditInvitationPage({
         redirect('/dashboard');
     }
 
-    const [secRows, evRows, galRows, giftRows, themeRows, trackRows, convRows] = await Promise.all([
+    const [secRows, evRows, galRows, giftRows, themeRows, trackRows, convRows, pkgRows] = await Promise.all([
         db.select().from(invitationSections).where(eq(invitationSections.invitationId, inv.id)).orderBy(asc(invitationSections.sortOrder)),
         db.select().from(invitationEvents).where(eq(invitationEvents.invitationId, inv.id)).orderBy(asc(invitationEvents.sortOrder)),
         db.select().from(invitationGalleries).where(eq(invitationGalleries.invitationId, inv.id)).orderBy(asc(invitationGalleries.sortOrder)),
@@ -44,6 +45,7 @@ export default async function EditInvitationPage({
         db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
         db.select().from(musicTracks).where(eq(musicTracks.isActive, true)).orderBy(asc(musicTracks.sortOrder)),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
+        inv.packageId ? db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1) : Promise.resolve([]),
     ]);
 
     return (
@@ -60,6 +62,7 @@ export default async function EditInvitationPage({
                     youtubeMusicUrl: inv.youtubeMusicUrl,
                     youtubeMusicStartSeconds: inv.youtubeMusicStartSeconds,
                     status: inv.status,
+                    maxGalleryPhotos: pkgRows[0]?.maxGalleryPhotos ?? null,
                 }}
                 sections={secRows.map((s) => ({
                     sectionKey: s.sectionKey,

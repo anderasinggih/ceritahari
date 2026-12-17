@@ -164,16 +164,24 @@ async function seed(): Promise<void> {
     }
 
     const packageSeed = [
-        { code: 'dasar', name: 'Dasar', slug: 'dasar', tagline: 'Cocok untuk acara kecil sampai 100 tamu.', price: 49000, activeDays: 90, maxGuests: 100, maxGalleryPhotos: 6, allowCustomMusic: false, allowYoutubeMusic: true, allowCoverVideo: false, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: false, removeBranding: false, allowedThemeTiersJson: ['basic'], isFeatured: false, isActive: true, sortOrder: 1 },
-        { code: 'lengkap', name: 'Lengkap', slug: 'lengkap', tagline: 'Pas untuk resepsi dengan galeri foto, musik YouTube, dan musik sendiri.', price: 99000, activeDays: 180, maxGuests: 500, maxGalleryPhotos: 15, allowCustomMusic: true, allowYoutubeMusic: true, allowCoverVideo: false, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: false, removeBranding: true, allowedThemeTiersJson: ['basic', 'plus'], isFeatured: true, isActive: true, sortOrder: 2 },
-        { code: 'prioritas', name: 'Prioritas', slug: 'prioritas', tagline: 'Semua tema terbuka, video sampul looping, tamu tanpa batas, dan check-in QR.', price: 169000, activeDays: null, maxGuests: null, maxGalleryPhotos: 30, allowCustomMusic: true, allowYoutubeMusic: true, allowCoverVideo: true, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: true, removeBranding: true, allowedThemeTiersJson: ['basic', 'plus', 'exclusive'], isFeatured: false, isActive: true, sortOrder: 3 },
+        { code: 'dasar', name: 'Dasar', slug: 'dasar', tagline: 'Cocok untuk acara kecil sampai 100 tamu dan 15 foto galeri.', price: 49000, activeDays: 90, maxGuests: 100, maxGalleryPhotos: 15, allowCustomMusic: false, allowYoutubeMusic: true, allowCoverVideo: false, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: false, removeBranding: false, allowedThemeTiersJson: ['basic'], isFeatured: false, isActive: true, sortOrder: 1 },
+        { code: 'lengkap', name: 'Lengkap', slug: 'lengkap', tagline: 'Pas untuk resepsi dengan 30 foto galeri, musik YouTube, dan musik sendiri.', price: 99000, activeDays: 180, maxGuests: 500, maxGalleryPhotos: 30, allowCustomMusic: true, allowYoutubeMusic: true, allowCoverVideo: false, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: false, removeBranding: true, allowedThemeTiersJson: ['basic', 'plus'], isFeatured: true, isActive: true, sortOrder: 2 },
+        { code: 'prioritas', name: 'Prioritas', slug: 'prioritas', tagline: 'Semua tema terbuka, 60 foto galeri, video sampul looping, tamu tanpa batas, dan check-in QR.', price: 169000, activeDays: null, maxGuests: null, maxGalleryPhotos: 60, allowCustomMusic: true, allowYoutubeMusic: true, allowCoverVideo: true, allowRsvp: true, allowDigitalGift: true, allowQrCheckin: true, removeBranding: true, allowedThemeTiersJson: ['basic', 'plus', 'exclusive'], isFeatured: false, isActive: true, sortOrder: 3 },
     ];
 
     for (const pkg of packageSeed) {
         await db
             .insert(packages)
             .values(pkg)
-            .onDuplicateKeyUpdate({ set: { name: pkg.name, tagline: pkg.tagline, price: pkg.price, sortOrder: pkg.sortOrder } });
+            .onDuplicateKeyUpdate({
+                set: {
+                    name: pkg.name,
+                    tagline: pkg.tagline,
+                    price: pkg.price,
+                    maxGalleryPhotos: pkg.maxGalleryPhotos,
+                    sortOrder: pkg.sortOrder,
+                },
+            });
     }
 
     await db

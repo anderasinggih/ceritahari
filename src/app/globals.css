@@ -1194,6 +1194,96 @@ select.ui-input,
     pointer-events: none;
 }
 
+.inv-slide-photo-layer {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: opacity 1400ms cubic-bezier(0.22, 1, 0.36, 1), transform 5200ms ease-out;
+    will-change: opacity, transform;
+}
+
+.inv-slide-photo-active {
+    opacity: 0.62;
+    z-index: 2;
+}
+
+.inv-slide-photo-idle {
+    opacity: 0;
+    z-index: 1;
+}
+
+.slide-bg-fade.inv-slide-photo-idle {
+    transform: scale(1.02);
+}
+
+.slide-bg-fade.inv-slide-photo-active {
+    transform: scale(1.04);
+}
+
+.slide-bg-zoom.inv-slide-photo-idle {
+    transform: scale(1.02);
+}
+
+.slide-bg-zoom.inv-slide-photo-active {
+    transform: scale(1.12);
+}
+
+.slide-bg-pan-left.inv-slide-photo-idle {
+    transform: scale(1.12) translateX(2.5%);
+}
+
+.slide-bg-pan-left.inv-slide-photo-active {
+    transform: scale(1.12) translateX(-2.5%);
+}
+
+.slide-bg-pan-right.inv-slide-photo-idle {
+    transform: scale(1.12) translateX(-2.5%);
+}
+
+.slide-bg-pan-right.inv-slide-photo-active {
+    transform: scale(1.12) translateX(2.5%);
+}
+
+.gallery-stage-item {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 4400ms ease-out;
+    cursor: pointer;
+}
+
+.gallery-stage-active {
+    opacity: 1;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.gallery-stage-idle {
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.slide-bg-zoom.gallery-stage-idle {
+    transform: scale(1.03);
+}
+
+.slide-bg-zoom.gallery-stage-active {
+    transform: scale(1.1);
+}
+
+.slide-bg-pan-left.gallery-stage-idle {
+    transform: scale(1.1) translateX(2.5%);
+}
+
+.slide-bg-pan-left.gallery-stage-active {
+    transform: scale(1.1) translateX(-2.5%);
+}
+
 .inv-slide-photo-scrim-light {
     position: absolute;
     inset: 0;

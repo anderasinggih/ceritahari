@@ -46,6 +46,15 @@ export async function POST(
         const kind = String(form.get('kind') || '');
 
         if (kind === 'gallery') {
+            const rawPhotos = [
+                ...form.getAll('photos'),
+                ...(form.get('photo') ? [form.get('photo')] : []),
+            ].filter((item): item is File => item instanceof File && item.size > 0);
+
+            if (rawPhotos.length === 0) {
+                return jsonError('Pilih minimal satu file foto terlebih dahulu.', 422);
+            }
+
             if (inv.packageId) {
                 const pkgRows = await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1);
                 const pkg = pkgRows[0];
@@ -54,25 +63,28 @@ export async function POST(
                         .select({ total: sql<number>`count(*)` })
                         .from(invitationGalleries)
                         .where(eq(invitationGalleries.invitationId, inv.id));
-                    if (Number(cnt?.total ?? 0) >= pkg.maxGalleryPhotos) {
-                        return jsonError(`Kuota galeri paket ini maksimal ${pkg.maxGalleryPhotos} foto.`, 422);
+                    const existing = Number(cnt?.total ?? 0);
+                    if (existing + rawPhotos.length > pkg.maxGalleryPhotos) {
+                        const remain = Math.max(0, pkg.maxGalleryPhotos - existing);
+                        return jsonError(`Kuota galeri paket ini maksimal ${pkg.maxGalleryPhotos} foto (sisa ${remain} foto).`, 422);
                     }
                 }
             }
 
-            const photo = form.get('photo');
-            if (!(photo instanceof File) || photo.size === 0) {
-                return jsonError('Pilih file foto terlebih dahulu.', 422);
-            }
-            const buf = Buffer.from(await photo.arrayBuffer());
-            const savedPath = await saveOptimizedImage(buf, `invitations/${inv.id}/gallery`, 1400, 82);
             const caption = String(form.get('caption') || '').trim().slice(0, 180) || null;
-            const [res] = await db.insert(invitationGalleries).values({
-                invitationId: inv.id,
-                imagePath: savedPath,
-                caption,
-            });
-            return jsonOk({ id: res.insertId, imagePath: '/uploads/' + savedPath, caption }, 201);
+            const uploaded: Array<{ id: number; imagePath: string; caption: string | null }> = [];
+            for (const photo of rawPhotos) {
+                const buf = Buffer.from(await photo.arrayBuffer());
+                const savedPath = await saveOptimizedImage(buf, `invitations/${inv.id}/gallery`, 1400, 82);
+                const [res] = await db.insert(invitationGalleries).values({
+                    invitationId: inv.id,
+                    imagePath: savedPath,
+                    caption,
+                });
+                uploaded.push({ id: res.insertId, imagePath: '/uploads/' + savedPath, caption });
+            }
+            const first = uploaded[0];
+            return jsonOk({ id: first.id, imagePath: first.imagePath, caption: first.caption, items: uploaded }, 201);
         }
 
         if (kind === 'gift') {

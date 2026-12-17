@@ -16,6 +16,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { GuestQrCard } from '@/components/ui/GuestQrCard';
 import { ThemeMap } from '@/components/ui/ThemeMap';
 import { CoverStage } from './CoverStage';
+import { GallerySlideshow, SlidePhotoBackdrop, type SlideTransitionMode } from './SlidePhotoBackdrop';
 import { ThemeDecor } from './ThemeDecor';
 import { VelocityCameraRig } from './VelocityCameraRig';
 
@@ -279,17 +280,50 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
         );
     };
 
-    const pickPhotos = (idx: number): [string | null, string | null] => {
+    const resolveSlideMedia = (
+        content: Record<string, string>,
+        idx: number,
+    ): { photos: string[]; transition: SlideTransitionMode } => {
+        const mode = content.bg_mode || 'auto';
+        const transitions: SlideTransitionMode[] = ['zoom', 'pan_left', 'fade', 'pan_right'];
+        const chosenTransition = content.bg_transition;
+        const transition: SlideTransitionMode =
+            chosenTransition === 'fade' ||
+            chosenTransition === 'zoom' ||
+            chosenTransition === 'pan_left' ||
+            chosenTransition === 'pan_right'
+                ? chosenTransition
+                : transitions[idx % transitions.length];
+
+        if (mode === 'none') {
+            return { photos: [], transition };
+        }
+
+        if (mode === 'custom' && content.bg_photos) {
+            const custom = content.bg_photos
+                .split(',')
+                .map((u) => u.trim())
+                .filter(Boolean);
+            if (custom.length > 0) {
+                return { photos: custom, transition };
+            }
+        }
+
         const pool = data.slidePhotoPool;
         if (pool.length === 0 || data.theme.slideBgMode === 'editorial_clean') {
-            return [null, null];
+            return { photos: [], transition };
         }
-        const a = pool[idx % pool.length];
-        const b = pool.length > 1 ? pool[(idx + 1) % pool.length] : null;
-        if (data.theme.slideBgMode === 'photo_alternate' && idx % 2 === 1) {
-            return [a, null];
+
+        const nonCoverPool = pool.length > 1 ? pool.slice(1) : pool;
+        const startOffset = (idx * 2) % nonCoverPool.length;
+        const ordered: string[] = [];
+        for (let i = 0; i < Math.min(4, nonCoverPool.length); i++) {
+            ordered.push(nonCoverPool[(startOffset + i) % nonCoverPool.length]);
         }
-        return [a, b];
+        if (ordered.length === 1 && pool.length > 1) {
+            ordered.push(pool[0]);
+        }
+        return { photos: ordered, transition };
     };
 
     const contentSections = data.sections.filter((s) => s.sectionKey !== 'cover');
@@ -440,9 +474,10 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                         <div>
                             {contentSections.map((section, idx) => {
                                 const c = section.contentJson || {};
-                                const [bgA, bgB] = pickPhotos(idx);
+                                const slideMedia = resolveSlideMedia(c, idx);
                                 const attachFirst = !firstAttached;
                                 const scrimClass = isDark ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light';
+                                const depthClass = is3dWorld ? 'vel3d-depth-bg' : '';
 
                                 if (section.sectionKey === 'quote') {
                                     firstAttached = true;
@@ -496,15 +531,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className={bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg'} />
-                                                    {bgB && <img src={bgB} alt="" aria-hidden="true" className="inv-fade-photo-b" />}
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div data-cam={idx} className={`relative z-10 space-y-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 {(c.body || c.heading) && (
                                                     <div className={`${elevClass} inv-surface rounded-2xl px-6 py-7 text-center`}>
@@ -541,9 +573,11 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                 if (section.sectionKey === 'hosts') {
                                     firstAttached = true;
+                                    const hostPhoto1 = c.primary_photo || data.galleries[0]?.imagePath || data.coverUrl;
+                                    const hostPhoto2 = c.secondary_photo || data.galleries[1]?.imagePath || slideMedia.photos[0] || data.coverUrl;
                                     const people = [
-                                        c.primary_name ? { name: c.primary_name, detail: c.primary_detail || '', photo: data.coverUrl } : null,
-                                        data.isCoupleEvent && c.secondary_name ? { name: c.secondary_name, detail: c.secondary_detail || '', photo: bgB || bgA || data.coverUrl } : null,
+                                        c.primary_name ? { name: c.primary_name, detail: c.primary_detail || '', photo: hostPhoto1 } : null,
+                                        data.isCoupleEvent && c.secondary_name ? { name: c.secondary_name, detail: c.secondary_detail || '', photo: hostPhoto2 } : null,
                                     ].filter((p): p is { name: string; detail: string; photo: string | null } => p !== null);
 
                                     const interludeA = data.galleries[1];
@@ -617,15 +651,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     return (
                                         <div key={section.sectionKey}>
                                             <section ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                                {bgA && (
-                                                    <>
-                                                        <img src={bgA} alt="" aria-hidden="true" className={bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg'} />
-                                                        {bgB && <img src={bgB} alt="" aria-hidden="true" className="inv-fade-photo-b" />}
-                                                        <div className={scrimClass} />
-                                                        <div className="inv-slide-feather-top" />
-                                                        <div className="inv-slide-feather-bottom" />
-                                                    </>
-                                                )}
+                                                <SlidePhotoBackdrop
+                                                    photos={slideMedia.photos}
+                                                    scrimClass={scrimClass}
+                                                    transitionStyle={slideMedia.transition}
+                                                    depthClass={depthClass}
+                                                />
                                                 {isFresh ? (
                                                     <div data-cam={idx} className={`host-${layoutStyle} relative z-10 space-y-5 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                         <div className={`inv-surface ${elevClass} px-5 py-5`}>
@@ -650,9 +681,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     </div>
                                                 ) : (
                                                     <div className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-8 text-center`}>
-                                                        {data.coverUrl && (
+                                                        {hostPhoto1 && (
                                                             <div className="mx-auto mb-4 h-24 w-20 overflow-hidden rounded-t-full shadow-md ring-2 ring-crimson-700/20">
-                                                                <img src={data.coverUrl} alt={data.title} className="h-full w-full object-cover" />
+                                                                <img src={hostPhoto1} alt={data.title} className="h-full w-full object-cover" />
                                                             </div>
                                                         )}
                                                         <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
@@ -754,14 +785,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div data-cam={idx} className={`relative z-10 space-y-4 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-surface rounded-2xl px-5 py-4 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
@@ -844,15 +873,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className={bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg'} />
-                                                    {bgB && <img src={bgB} alt="" aria-hidden="true" className="inv-fade-photo-b" />}
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-1.5 text-xl font-semibold tracking-tight">{c.heading}</h2>}
@@ -963,14 +989,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                         const next = (active + 1) % count;
                                         return (
                                             <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-14">
-                                                {bgA && (
-                                                    <>
-                                                        <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg vel3d-depth-bg" />
-                                                        <div className={scrimClass} />
-                                                        <div className="inv-slide-feather-top" />
-                                                        <div className="inv-slide-feather-bottom" />
-                                                    </>
-                                                )}
+                                                <SlidePhotoBackdrop
+                                                    photos={slideMedia.photos}
+                                                    scrimClass={scrimClass}
+                                                    transitionStyle={slideMedia.transition}
+                                                    depthClass="vel3d-depth-bg"
+                                                />
                                                 <div data-cam={idx} className="vel3d-scene relative z-10 space-y-6">
                                                     <div className="inv-surface rounded-2xl px-5 py-3.5 text-center shadow-lg">
                                                         <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
@@ -1033,38 +1057,22 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div className="relative z-10 space-y-5">
                                                 <div className="inv-surface rounded-2xl px-5 py-3.5 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                     {c.heading && <h2 className="mt-0.5 text-lg font-semibold">{c.heading}</h2>}
                                                 </div>
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    {data.galleries.map((photo, pIdx) => (
-                                                        <button
-                                                            key={photo.id}
-                                                            type="button"
-                                                            onClick={() => setLightboxUrl(photo.imagePath)}
-                                                            className={`overflow-hidden text-left ${
-                                                                layoutStyle === 'boarding_pass'
-                                                                    ? `polaroid-card ${pIdx % 2 === 0 ? 'polaroid-tilt-l' : 'polaroid-tilt-r'}`
-                                                                    : 'rounded-2xl shadow-md'
-                                                            }`}
-                                                        >
-                                                            <img src={photo.imagePath} alt={photo.caption || 'Foto galeri'} loading="lazy" className="aspect-[4/5] w-full object-cover" />
-                                                            {photo.caption && layoutStyle === 'boarding_pass' && (
-                                                                <div className="mt-1.5 truncate text-center text-[10px] font-medium">{photo.caption}</div>
-                                                            )}
-                                                        </button>
-                                                    ))}
-                                                </div>
+                                                <GallerySlideshow
+                                                    photos={data.galleries}
+                                                    layoutStyle={layoutStyle}
+                                                    onOpenLightbox={setLightboxUrl}
+                                                />
                                             </div>
                                         </section>
                                     );
@@ -1074,14 +1082,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     firstAttached = true;
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 space-y-4 rounded-2xl p-6 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.body && <p className="inv-muted text-xs leading-relaxed">{c.body}</p>}
@@ -1117,14 +1123,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     firstAttached = true;
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
                                             <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-6 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="text-center">
                                                     <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
@@ -1254,14 +1258,13 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                     firstAttached = true;
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
-                                            {bgA && (
-                                                <>
-                                                    <img src={bgA} alt="" aria-hidden="true" className={bgB ? 'inv-fade-photo-a' : 'inv-slide-photo-bg'} />
-                                                    {bgB && <img src={bgB} alt="" aria-hidden="true" className="inv-fade-photo-b" />}
-                                                    <div className={scrimClass} />
-                                                    <div className="inv-slide-feather-top" />
-                                                </>
-                                            )}
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                                featherBottom={false}
+                                            />
                                             <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-10 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-2 text-2xl font-semibold tracking-tight">{c.heading}</h2>}
