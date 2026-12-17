@@ -556,23 +556,29 @@ export function CoverStage({
         );
     }
 
+    const coverLayerClass = !opened
+        ? 'pointer-events-none fixed inset-y-0 right-0 left-0 z-0 mx-auto max-w-[440px] overflow-hidden'
+        : 'pointer-events-none absolute inset-0 z-0 overflow-hidden';
+
     if (layoutStyle === 'netflix') {
         const reel = data.slidePhotoPool;
         return (
             <>
-                {coverVideoUrl ? (
-                    <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover">
-                        <source src={coverVideoUrl} />
-                    </video>
-                ) : (
-                    <>
-                        {reel[0] && <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-1" />}
-                        {reel[1] && <img src={reel[1]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-2" />}
-                        {reel[2] && <img src={reel[2]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-3" />}
-                    </>
-                )}
-                <div className="inv-cover-scrim absolute inset-0" />
-                <div className="relative z-10 flex flex-1 flex-col justify-between px-6 py-10 text-white">
+                <div className={coverLayerClass}>
+                    {coverVideoUrl ? (
+                        <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover">
+                            <source src={coverVideoUrl} />
+                        </video>
+                    ) : (
+                        <>
+                            {reel[0] && <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-1" />}
+                            {reel[1] && <img src={reel[1]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-2" />}
+                            {reel[2] && <img src={reel[2]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-3" />}
+                        </>
+                    )}
+                    <div className="inv-cover-scrim absolute inset-0" />
+                </div>
+                <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-6 text-white">
                     <div className="flex items-center justify-between">
                         <span className="text-lg font-bold tracking-tight text-[#e50914]">NIKAHFLIX</span>
                         <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-medium">HD</span>
@@ -794,10 +800,12 @@ export function CoverStage({
     if (layoutStyle === 'forest') {
         return (
             <>
-                <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80" />
-                <div className="forest-beam" />
-                <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 pb-32 text-center text-white">
+                <div className={coverLayerClass}>
+                    <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="absolute inset-0 h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80" />
+                    <div className="forest-beam" />
+                </div>
+                <div className="safe-py-stage relative z-10 flex flex-1 flex-col items-center justify-center px-7 pb-32 text-center text-white">
                     <div className="rounded-full bg-black/45 px-4 py-1 text-xs font-medium">{eventTypeName}</div>
                     <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
                     {coverSubheading && <p className="mt-2 text-sm text-white/90">{coverSubheading}</p>}
@@ -829,10 +837,12 @@ export function CoverStage({
     if (layoutStyle === 'ocean') {
         return (
             <>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#d8f0fa] via-[#9fd5ea] to-[#0a7ea4]" />
-                <span className="ocean-bubble" />
-                <span className="ocean-bubble" />
-                <span className="ocean-bubble" />
+                <div className={coverLayerClass}>
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#d8f0fa] via-[#9fd5ea] to-[#0a7ea4]" />
+                    <span className="ocean-bubble" />
+                    <span className="ocean-bubble" />
+                    <span className="ocean-bubble" />
+                </div>
                 <div className="relative z-10 flex flex-1 flex-col items-center px-6 pt-14 pb-28 text-center">
                     <div className="h-56 w-56 overflow-hidden rounded-full shadow-2xl ring-8 ring-white">
                         <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
@@ -867,10 +877,6 @@ export function CoverStage({
             </>
         );
     }
-
-    const coverLayerClass = !opened
-        ? 'pointer-events-none fixed inset-y-0 right-0 left-0 z-0 mx-auto max-w-[440px] overflow-hidden'
-        : 'pointer-events-none absolute inset-0 z-0 overflow-hidden';
 
     if (openingVariant === 'envelope' && !coverVideoUrl) {
         return (
