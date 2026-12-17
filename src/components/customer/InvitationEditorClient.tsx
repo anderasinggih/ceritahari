@@ -198,28 +198,42 @@ export function InvitationEditorClient({
     const storySec = sections.find((s) => s.sectionKey === 'story');
     const closingSec = sections.find((s) => s.sectionKey === 'closing');
 
+    const tabOrder: Array<{ id: 'canvas' | 'media' | 'events' | 'gifts' | 'settings'; label: string }> = [
+        { id: 'canvas', label: 'Kanvas' },
+        { id: 'media', label: 'Foto & Musik' },
+        { id: 'events', label: 'Jadwal' },
+        { id: 'gifts', label: 'Hadiah' },
+        { id: 'settings', label: 'Tema & Blok' },
+    ];
+    const currentTabIdx = tabOrder.findIndex((t) => t.id === tab);
+    const nextTab = currentTabIdx >= 0 && currentTabIdx < tabOrder.length - 1 ? tabOrder[currentTabIdx + 1] : null;
+
+    const handleNextStep = async () => {
+        if (tab === 'canvas' || tab === 'media' || tab === 'settings') {
+            await saveAll();
+        }
+        if (nextTab) {
+            setTab(nextTab.id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     return (
-        <div className="space-y-5">
+        <div className="space-y-5 pb-28">
             <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4">
-                <div className="flex flex-wrap gap-1.5">
-                    {[
-                        { id: 'canvas' as const, label: 'Kanvas' },
-                        { id: 'media' as const, label: 'Foto & Musik' },
-                        { id: 'events' as const, label: 'Jadwal' },
-                        { id: 'gifts' as const, label: 'Hadiah' },
-                        { id: 'settings' as const, label: 'Tema & Blok' },
-                    ].map((t) => (
+                <div className="no-scrollbar flex w-full gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:overflow-visible">
+                    {tabOrder.map((t, idx) => (
                         <button
                             key={t.id}
                             type="button"
                             onClick={() => setTab(t.id)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                                 tab === t.id
                                     ? 'bg-crimson-700 text-white'
                                     : 'bg-crimson-50 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300'
                             }`}
                         >
-                            {t.label}
+                            {idx + 1}. {t.label}
                         </button>
                     ))}
                 </div>
@@ -536,6 +550,32 @@ export function InvitationEditorClient({
                     </button>
                 </div>
             )}
+
+            <div className="safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-cream-300 bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md lg:left-[232px] lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
+                <div className="flex items-center justify-between gap-2.5">
+                    <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-secondary ui-btn-sm">
+                        {saving ? 'Menyimpan...' : 'Simpan'}
+                    </button>
+                    <div className="flex items-center gap-2">
+                        <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
+                            Pratinjau
+                        </a>
+                        {nextTab ? (
+                            <button type="button" onClick={handleNextStep} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm">
+                                Lanjut: {nextTab.label} →
+                            </button>
+                        ) : invitation.status !== 'active' ? (
+                            <Link href={`/orders/create/${invitation.id}`} className="ui-btn ui-btn-primary ui-btn-sm">
+                                Aktifkan Undangan →
+                            </Link>
+                        ) : (
+                            <Link href={`/invitations/${invitation.id}/guests`} className="ui-btn ui-btn-primary ui-btn-sm">
+                                Kelola Tamu →
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

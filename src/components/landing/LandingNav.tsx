@@ -16,7 +16,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
     useEffect(() => {
         let rafId: number | null = null;
         const update = () => {
-            const next = window.scrollY > 320;
+            const next = window.scrollY > 64;
             setFloating(next);
             if (!next) {
                 setPanelOpen(false);
@@ -118,58 +118,89 @@ export function LandingNav({ authHref }: LandingNavProps) {
             </header>
 
             {floating && (
-                <div className="safe-top-pill fixed right-4 z-50 flex flex-col items-end">
-                    <button
-                        type="button"
-                        onClick={() => setPanelOpen((prev) => !prev)}
-                        aria-expanded={panelOpen}
-                        className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-md transition hover:bg-crimson-50 hover:text-crimson-800"
-                    >
-                        {panelOpen ? (
-                            <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        ) : (
-                            <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-                            </svg>
-                        )}
-                        <span>{panelOpen ? 'Tutup' : 'Menu'}</span>
-                    </button>
-
-                    {panelOpen && (
-                        <div className="mt-2.5 w-60 overflow-hidden rounded-2xl bg-white/98 p-3 text-sm text-cocoa-900 shadow-2xl ring-1 ring-black/10 backdrop-blur-md">
-                            <div className="border-b border-cream-300 px-2 pb-2.5">
-                                <Link href="/" onClick={() => setPanelOpen(false)}>
-                                    <BrandLogo variant="crimson" size="sm" />
+                <>
+                    <div className="safe-top-pill fixed left-1/2 z-50 hidden -translate-x-1/2 items-center gap-5 rounded-full bg-white/94 px-5 py-2 shadow-xl ring-1 ring-black/10 backdrop-blur-md md:flex">
+                        <Link href="/" className="flex shrink-0 items-center">
+                            <BrandLogo variant="crimson" size="sm" />
+                        </Link>
+                        <nav className="flex items-center gap-5 text-xs font-medium text-cocoa-700">
+                            <a href="#cerita" className="transition hover:text-crimson-700">Preview</a>
+                            <a href="#tema" className="transition hover:text-crimson-700">Tema</a>
+                            <a href="#fitur" className="transition hover:text-crimson-700">Fitur</a>
+                            <a href="#paket" className="transition hover:text-crimson-700">Harga</a>
+                            <a href="#faq" className="transition hover:text-crimson-700">FAQ</a>
+                        </nav>
+                        <div className="flex shrink-0 items-center gap-2">
+                            {authHref ? (
+                                <Link href={authHref} className="ui-btn ui-btn-primary ui-btn-sm">
+                                    Dashboard
                                 </Link>
-                            </div>
-                            <nav className="mt-2 flex flex-col gap-0.5 font-medium">
-                                <a href="#cerita" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Preview</a>
-                                <a href="#tema" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Tema</a>
-                                <a href="#fitur" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Fitur</a>
-                                <a href="#paket" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Harga</a>
-                                <a href="#faq" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">FAQ</a>
-                            </nav>
-                            <div className="mt-2.5 flex flex-col gap-2 border-t border-cream-300 pt-2.5">
-                                {authHref ? (
-                                    <Link href={authHref} className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                                        Dashboard
+                            ) : (
+                                <>
+                                    <Link href="/login" className="px-2 py-1 text-xs font-medium text-cocoa-700 transition hover:text-crimson-700">
+                                        Masuk
                                     </Link>
-                                ) : (
-                                    <>
-                                        <Link href="/register" className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                                            Buat Gratis
-                                        </Link>
-                                        <Link href="/login" className="rounded-xl bg-crimson-50 py-2 text-center text-xs font-medium text-crimson-800 transition hover:bg-crimson-100">
-                                            Masuk
-                                        </Link>
-                                    </>
-                                )}
-                            </div>
+                                    <Link href="/register" className="ui-btn ui-btn-primary ui-btn-sm">
+                                        Buat Gratis
+                                    </Link>
+                                </>
+                            )}
                         </div>
-                    )}
-                </div>
+                    </div>
+
+                    <div className="safe-top-pill fixed right-4 z-50 flex flex-col items-end md:hidden">
+                        <button
+                            type="button"
+                            onClick={() => setPanelOpen((prev) => !prev)}
+                            aria-expanded={panelOpen}
+                            className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-md transition hover:bg-crimson-50 hover:text-crimson-800"
+                        >
+                            {panelOpen ? (
+                                <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            ) : (
+                                <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                                </svg>
+                            )}
+                            <span>{panelOpen ? 'Tutup' : 'Menu'}</span>
+                        </button>
+
+                        {panelOpen && (
+                            <div className="mt-2.5 w-60 overflow-hidden rounded-2xl bg-white/98 p-3 text-sm text-cocoa-900 shadow-2xl ring-1 ring-black/10 backdrop-blur-md">
+                                <div className="border-b border-cream-300 px-2 pb-2.5">
+                                    <Link href="/" onClick={() => setPanelOpen(false)}>
+                                        <BrandLogo variant="crimson" size="sm" />
+                                    </Link>
+                                </div>
+                                <nav className="mt-2 flex flex-col gap-0.5 font-medium">
+                                    <a href="#cerita" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Preview</a>
+                                    <a href="#tema" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Tema</a>
+                                    <a href="#fitur" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Fitur</a>
+                                    <a href="#paket" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Harga</a>
+                                    <a href="#faq" onClick={() => setPanelOpen(false)} className="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">FAQ</a>
+                                </nav>
+                                <div className="mt-2.5 flex flex-col gap-2 border-t border-cream-300 pt-2.5">
+                                    {authHref ? (
+                                        <Link href={authHref} className="ui-btn ui-btn-primary ui-btn-sm w-full">
+                                            Dashboard
+                                        </Link>
+                                    ) : (
+                                        <>
+                                            <Link href="/register" className="ui-btn ui-btn-primary ui-btn-sm w-full">
+                                                Buat Gratis
+                                            </Link>
+                                            <Link href="/login" className="rounded-xl bg-crimson-50 py-2 text-center text-xs font-medium text-crimson-800 transition hover:bg-crimson-100">
+                                                Masuk
+                                            </Link>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </>
             )}
         </div>
     );
