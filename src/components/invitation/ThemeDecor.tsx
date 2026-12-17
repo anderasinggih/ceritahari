@@ -56,6 +56,18 @@ export function ThemeDecor({
                 </>
             )}
 
+            {opened && layoutStyle === 'stage_3d' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="stage3d-ambient-grid" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'velocity_3d' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="vel3d-speed-frame" />
+                </div>
+            )}
+
             {opened && layoutStyle === 'photobooth' && (
                 <div className="decor-layer" aria-hidden="true">
                     <span className="pb-sprocket pb-sprocket-left" />

@@ -287,6 +287,113 @@ export function CoverStage({
         );
     }
 
+    if (layoutStyle === 'stage_3d') {
+        const satLeft = data.slidePhotoPool[1] || coverUrl;
+        const satRight = data.slidePhotoPool[2] || coverUrl;
+        return (
+            <div className="stage3d-cover-stage relative z-10 flex min-h-dvh flex-col justify-between overflow-hidden px-5 py-9 text-white">
+                <div className="stage3d-floor-grid" aria-hidden="true" />
+                <div className="relative z-10 flex items-center justify-between text-[11px] font-medium text-white/75">
+                    <span>{eventTypeName}</span>
+                    <span className="tabular-nums">{eventYear}</span>
+                </div>
+
+                <div className={`stage3d-world my-auto py-4 ${envStage >= 1 ? 'stage3d-world-open' : ''}`}>
+                    <div className="stage3d-monolith-rig">
+                        {satLeft && (
+                            <div className="stage3d-sat stage3d-sat-left" aria-hidden="true">
+                                <img src={satLeft} alt="" className="h-full w-full object-cover" />
+                            </div>
+                        )}
+                        {satRight && (
+                            <div className="stage3d-sat stage3d-sat-right" aria-hidden="true">
+                                <img src={satRight} alt="" className="h-full w-full object-cover" />
+                            </div>
+                        )}
+
+                        <div className="stage3d-slab">
+                            <span className="stage3d-slab-depth stage3d-slab-d1" aria-hidden="true" />
+                            <span className="stage3d-slab-depth stage3d-slab-d2" aria-hidden="true" />
+                            <span className="stage3d-slab-depth stage3d-slab-d3" aria-hidden="true" />
+                            <div className="stage3d-slab-face">
+                                <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                                <div className="inv-cover-scrim absolute inset-0" />
+                            </div>
+                        </div>
+
+                        <div className="stage3d-plaque">
+                            <h1 className="text-3xl font-bold leading-tight tracking-tight">{coverHeading}</h1>
+                            {coverSubheading && <p className="mt-1 text-[11px] text-white/80">{coverSubheading}</p>}
+                            {guestName && (
+                                <div className="mt-3 rounded-xl bg-white/95 px-3.5 py-2 text-[#18181b] shadow-xl">
+                                    <div className="text-[9px] text-[#71717a]">Kepada Yth.</div>
+                                    <div className="text-xs font-semibold">{guestName}</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="relative z-10 text-center">
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="ui-mech-btn ui-mech-shutter w-full">
+                            <span className="ui-mech-top w-full py-3 text-sm font-semibold">Masuk Ruang 3D</span>
+                        </button>
+                    ) : (
+                        <div className="text-xs text-white/70">Gulir untuk menjelajahi ruang 3D</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'velocity_3d') {
+        const bgPhoto = data.slidePhotoPool[1] || coverUrl;
+        return (
+            <div className="vel3d-cover-stage relative z-10 flex min-h-dvh flex-col justify-between overflow-hidden px-5 py-9 text-white">
+                {bgPhoto && (
+                    <img src={bgPhoto} alt="" aria-hidden="true" className="vel3d-cover-bg" />
+                )}
+                <div className="vel3d-cover-vignette" aria-hidden="true" />
+
+                <div className="relative z-10 flex items-center justify-between text-[11px] font-medium text-white/80">
+                    <span className="rounded-full bg-white/12 px-3 py-1 backdrop-blur-sm">{eventTypeName}</span>
+                    <span className="tabular-nums">{eventYear}</span>
+                </div>
+
+                <div className={`vel3d-cover-rig my-auto py-3 ${envStage >= 1 ? 'vel3d-cover-launch' : ''}`}>
+                    <div className="vel3d-cover-slab">
+                        <span className="vel3d-slab-rim" aria-hidden="true" />
+                        <div className="vel3d-slab-media">
+                            <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                            <div className="inv-cover-scrim absolute inset-0" />
+                        </div>
+                        <div className="vel3d-cover-float">
+                            <h1 className="text-4xl font-bold leading-[1.02] tracking-tight">{coverHeading}</h1>
+                            {coverSubheading && <p className="mt-1.5 text-xs text-white/85">{coverSubheading}</p>}
+                            {guestName && (
+                                <div className="mt-4 rounded-xl bg-white/95 px-4 py-2.5 text-[#18181b] shadow-2xl">
+                                    <div className="text-[10px] text-[#71717a]">Kepada Yth.</div>
+                                    <div className="text-sm font-semibold">{guestName}</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="relative z-10 text-center">
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="vel3d-cta-btn w-full rounded-full py-3.5 text-sm font-semibold">
+                            Mulai Perjalanan
+                        </button>
+                    ) : (
+                        <div className="text-xs text-white/75">Gulir ke bawah — kamera 3D aktif</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
     if (layoutStyle === 'photobooth') {
         const secondPhoto = data.slidePhotoPool[1] || coverUrl;
         const countDigit = pbStep === 'c3' ? '3' : pbStep === 'c2' ? '2' : pbStep === 'c1' ? '1' : null;

@@ -94,6 +94,7 @@ export default async function LandingPage() {
     const featuredTheme = themeRows.find((t) => t.code === 'crimson-ribbon') ?? themeRows[0];
     const koranTheme = themeRows.find((t) => t.code === 'koran-pernikahan');
     const photoboothTheme = themeRows.find((t) => t.code === 'photobooth-strip');
+    const velocityTheme = themeRows.find((t) => t.code === 'velocity-3d');
     const boardingTheme = themeRows.find((t) => t.code === 'boarding-pass');
     const nikahflixTheme = themeRows.find((t) => t.code === 'nikahflix');
     const spotifyTheme = themeRows.find((t) => t.code === 'playlist-cinta');
@@ -143,12 +144,12 @@ export default async function LandingPage() {
             url: photoboothTheme ? `/demo/${photoboothTheme.slug}` : '#tema',
         },
         {
-            label: 'Nikahflix',
+            label: '3D Velocity',
             title: 'Raka & Naya',
-            sub: 'Tayang Perdana di Bandung',
-            eventLabel: '99% Cocok | HD',
-            image: mediaUrl(nikahflixTheme?.previewImagePath) || '/images/demo/wedding-cinema.jpg',
-            url: nikahflixTheme ? `/demo/${nikahflixTheme.slug}` : '#tema',
+            sub: 'Gerak Kamera 3D Saat Scroll',
+            eventLabel: '3D Camera Cut',
+            image: mediaUrl(velocityTheme?.previewImagePath) || '/images/demo/wedding-crimson.jpg',
+            url: velocityTheme ? `/demo/${velocityTheme.slug}` : '#tema',
         },
     ];
 

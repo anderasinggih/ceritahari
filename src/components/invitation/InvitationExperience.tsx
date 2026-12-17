@@ -17,6 +17,7 @@ import { GuestQrCard } from '@/components/ui/GuestQrCard';
 import { ThemeMap } from '@/components/ui/ThemeMap';
 import { CoverStage } from './CoverStage';
 import { ThemeDecor } from './ThemeDecor';
+import { VelocityCameraRig } from './VelocityCameraRig';
 
 interface InvitationExperienceProps {
     data: PublicInvitationViewModel;
@@ -31,6 +32,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const [copiedKey, setCopiedKey] = useState('');
     const [burstKey, setBurstKey] = useState('');
     const [pbMonoStrip, setPbMonoStrip] = useState(false);
+    const [deckIdx, setDeckIdx] = useState(0);
 
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpName, setRsvpName] = useState(data.guestName || '');
@@ -62,6 +64,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const isFresh = (FRESH_LAYOUTS as readonly string[]).includes(layoutStyle);
     const isNewspaper = layoutStyle === 'newspaper';
     const isPhotobooth = layoutStyle === 'photobooth';
+    const isStage3d = layoutStyle === 'stage_3d';
+    const isVelocity3d = layoutStyle === 'velocity_3d';
+    const is3dWorld = isStage3d || isVelocity3d;
     const isSpecialCover = (SPECIAL_COVER_LAYOUTS as readonly string[]).includes(layoutStyle);
     const isSwipeOnly = layoutStyle === 'boarding_pass';
     const hasAudio = Boolean(data.audioUrl || data.youtubeVideoId);
@@ -403,6 +408,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                     </div>
                 )}
 
+                <VelocityCameraRig
+                    containerRef={snapRootRef}
+                    enabled={opened && is3dWorld}
+                    mode={isVelocity3d ? 'velocity_3d' : 'stage_3d'}
+                />
+
                 <div ref={snapRootRef} className={opened ? 'inv-snap-root no-scrollbar' : 'h-dvh overflow-hidden'}>
                     <section className={`inv-slide relative flex flex-col justify-between overflow-hidden ${data.isPreview ? 'pt-10' : ''}`}>
                         <CoverStage
@@ -486,7 +497,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className="relative z-10 space-y-6">
+                                            <div data-cam={idx} className={`relative z-10 space-y-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 {(c.body || c.heading) && (
                                                     <div className={`${elevClass} inv-surface rounded-2xl px-6 py-7 text-center`}>
                                                         <div className="inv-accent-text text-xs font-semibold">
@@ -608,7 +619,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     </>
                                                 )}
                                                 {isFresh ? (
-                                                    <div className={`host-${layoutStyle} relative z-10 space-y-5 text-center`}>
+                                                    <div data-cam={idx} className={`host-${layoutStyle} relative z-10 space-y-5 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                         <div className={`inv-surface ${elevClass} px-5 py-5`}>
                                                             <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                             {c.body && <p className="inv-muted mt-2 text-xs leading-relaxed">{c.body}</p>}
@@ -743,7 +754,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className="relative z-10 space-y-4">
+                                            <div data-cam={idx} className={`relative z-10 space-y-4 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-surface rounded-2xl px-5 py-4 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                     {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
@@ -834,7 +845,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className={`${elevClass} inv-surface relative z-10 rounded-2xl p-6`}>
+                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-1.5 text-xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 {c.subheading && <div className="inv-muted mt-0.5 text-xs">{c.subheading}</div>}
@@ -937,6 +948,81 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                         );
                                     }
 
+                                    if (is3dWorld) {
+                                        const count = data.galleries.length;
+                                        const active = deckIdx % count;
+                                        const prev = (active - 1 + count) % count;
+                                        const next = (active + 1) % count;
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-14">
+                                                {bgA && (
+                                                    <>
+                                                        <img src={bgA} alt="" aria-hidden="true" className="inv-slide-photo-bg vel3d-depth-bg" />
+                                                        <div className={scrimClass} />
+                                                        <div className="inv-slide-feather-top" />
+                                                        <div className="inv-slide-feather-bottom" />
+                                                    </>
+                                                )}
+                                                <div data-cam={idx} className="vel3d-scene relative z-10 space-y-6">
+                                                    <div className="inv-surface rounded-2xl px-5 py-3.5 text-center shadow-lg">
+                                                        <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
+                                                        {c.heading && <h2 className="mt-0.5 text-lg font-semibold">{c.heading}</h2>}
+                                                    </div>
+
+                                                    <div className="stage3d-deck">
+                                                        {data.galleries.map((photo, pIdx) => {
+                                                            let slotClass = 'stage3d-deck-hidden';
+                                                            if (pIdx === active) {
+                                                                slotClass = 'stage3d-deck-center';
+                                                            } else if (pIdx === prev && count > 1) {
+                                                                slotClass = 'stage3d-deck-left';
+                                                            } else if (pIdx === next && count > 2) {
+                                                                slotClass = 'stage3d-deck-right';
+                                                            }
+                                                            return (
+                                                                <button
+                                                                    key={photo.id}
+                                                                    type="button"
+                                                                    onClick={() => (pIdx === active ? setLightboxUrl(photo.imagePath) : setDeckIdx(pIdx))}
+                                                                    className={`stage3d-deck-item ${slotClass}`}
+                                                                >
+                                                                    <img src={photo.imagePath} alt={photo.caption || 'Foto galeri 3D'} loading="lazy" className="h-full w-full object-cover" />
+                                                                    {photo.caption && (
+                                                                        <span className="absolute right-2.5 bottom-2.5 left-2.5 rounded-lg bg-black/60 px-2.5 py-1 text-center text-[11px] font-medium text-white backdrop-blur-sm">
+                                                                            {photo.caption}
+                                                                        </span>
+                                                                    )}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+
+                                                    {count > 1 && (
+                                                        <div className="flex items-center justify-center gap-3">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setDeckIdx((d) => (d - 1 + count) % count)}
+                                                                className="inv-surface rounded-full px-4 py-2 text-xs font-semibold shadow-md"
+                                                            >
+                                                                ← Sebelumnya
+                                                            </button>
+                                                            <span className="text-xs font-semibold tabular-nums text-white/80">
+                                                                {active + 1} / {count}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setDeckIdx((d) => (d + 1) % count)}
+                                                                className="inv-accent-btn rounded-full px-4 py-2 text-xs font-semibold shadow-md"
+                                                            >
+                                                                Berikutnya →
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </section>
+                                        );
+                                    }
+
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             {bgA && (
@@ -988,7 +1074,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className={`${elevClass} inv-surface relative z-10 space-y-4 rounded-2xl p-6 text-center`}>
+                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 space-y-4 rounded-2xl p-6 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.body && <p className="inv-muted text-xs leading-relaxed">{c.body}</p>}
                                                 <div className="space-y-3 pt-2 text-left">
@@ -1031,7 +1117,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-6 p-6`}>
+                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-6 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="text-center">
                                                     <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
                                                         {isNewspaper ? 'Kupon Guntingan • RSVP & Surat Pembaca' : section.title}
@@ -1168,7 +1254,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-top" />
                                                 </>
                                             )}
-                                            <div className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-10 text-center`}>
+                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-10 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-2 text-2xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 {c.body && <p className="inv-muted mt-3 whitespace-pre-line text-sm leading-relaxed">{c.body}</p>}

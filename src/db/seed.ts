@@ -132,6 +132,8 @@ async function seed(): Promise<void> {
         { code: 'hutan-alam', name: 'Hutan Alam', slug: 'hutan-alam', eventTypeId: etMap.get('general') ?? null, previewImagePath: 'images/demo/wedding-zaitun.jpg', styleToken: 'theme-forest', layoutStyle: 'forest', openingVariant: 'envelope', overlayVariant: 'none', sectionOrderJson: ['cover', 'hosts', 'events', 'gallery', 'rsvp', 'closing'], slideBgMode: 'photo_alternate', ribbonVariant: 'none', coverLayout: 'full_bleed', cardElevation: 'soft', animationVariant: 'gentle_scale', mapStyleVariant: 'olive', tierLevel: 'basic' as const, sortOrder: 19 },
         { code: 'ombak-laut', name: 'Ombak Laut', slug: 'ombak-laut', eventTypeId: etMap.get('wedding') ?? null, previewImagePath: 'images/demo/wedding-navy.jpg', styleToken: 'theme-ocean', layoutStyle: 'ocean', openingVariant: 'envelope', overlayVariant: 'none', sectionOrderJson: ['cover', 'quote', 'hosts', 'events', 'story', 'gallery', 'gifts', 'rsvp', 'closing'], slideBgMode: 'photo_alternate', ribbonVariant: 'none', coverLayout: 'full_bleed', cardElevation: 'soft', animationVariant: 'gentle_scale', mapStyleVariant: 'navy', tierLevel: 'plus' as const, sortOrder: 20 },
         { code: 'photobooth-strip', name: 'Photobooth Strip', slug: 'photobooth', eventTypeId: etMap.get('wedding') ?? null, previewImagePath: 'images/demo/landing-hd-2.jpg', styleToken: 'theme-photobooth', layoutStyle: 'photobooth', openingVariant: 'camera_shutter', overlayVariant: 'photo_strips', sectionOrderJson: ['cover', 'hosts', 'gallery', 'story', 'events', 'gifts', 'rsvp', 'closing'], slideBgMode: 'editorial_clean', ribbonVariant: 'none', coverLayout: 'editorial_card', cardElevation: 'deep', animationVariant: 'gentle_scale', mapStyleVariant: 'crimson', tierLevel: 'plus' as const, sortOrder: 21 },
+        { code: 'panggung-3d', name: 'Panggung 3D', slug: 'panggung-3d', eventTypeId: etMap.get('wedding') ?? null, previewImagePath: 'images/demo/landing-hd-1.jpg', styleToken: 'theme-stage-3d', layoutStyle: 'stage_3d', openingVariant: 'stage_gate_3d', overlayVariant: 'spatial_grid', sectionOrderJson: ['cover', 'hosts', 'gallery', 'story', 'events', 'gifts', 'rsvp', 'closing'], slideBgMode: 'photo_alternate', ribbonVariant: 'none', coverLayout: 'full_bleed', cardElevation: 'deep', animationVariant: 'gentle_scale', mapStyleVariant: 'dark', tierLevel: 'exclusive' as const, sortOrder: 22 },
+        { code: 'velocity-3d', name: '3D Velocity', slug: 'velocity-3d', eventTypeId: etMap.get('wedding') ?? null, previewImagePath: 'images/demo/wedding-crimson.jpg', styleToken: 'theme-velocity-3d', layoutStyle: 'velocity_3d', openingVariant: 'velocity_dolly', overlayVariant: 'velocity_lines', sectionOrderJson: ['cover', 'quote', 'hosts', 'story', 'events', 'gallery', 'gifts', 'rsvp', 'closing'], slideBgMode: 'photo_full', ribbonVariant: 'none', coverLayout: 'full_bleed', cardElevation: 'deep', animationVariant: 'slide_soft', mapStyleVariant: 'dark', tierLevel: 'exclusive' as const, sortOrder: 23 },
     ];
 
     for (const theme of themeSeed) {
@@ -190,7 +192,7 @@ async function seed(): Promise<void> {
         })
         .onDuplicateKeyUpdate({ set: { name: 'Diskon Pembukaan' } });
 
-    console.log('Seed Cerita Hari Ini (MySQL) selesai: 1 admin, 31 settings, 4 event types, 21 themes, 3 packages, 1 promo.');
+    console.log('Seed Cerita Hari Ini (MySQL) selesai: 1 admin, 31 settings, 4 event types, 23 themes, 3 packages, 1 promo.');
 }
 
 seed()
