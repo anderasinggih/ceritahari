@@ -117,15 +117,15 @@ export async function renderOgCoverJpeg(input: {
             .jpeg()
             .toBuffer();
         const photo = await sharp(imgPath)
-            .resize(width, safeHeight, { fit: 'inside', withoutEnlargement: false })
-            .png()
-            .toBuffer({ resolveWithObject: true });
+            .resize(width, safeHeight, { fit: 'cover', position: sharp.strategy.attention })
+            .jpeg()
+            .toBuffer();
         baseBuffer = await sharp({
             create: { width, height, channels: 3, background: { r: 20, g: 7, b: 10 } },
         })
             .composite([
                 { input: backdrop, top: 0, left: 0 },
-                { input: photo.data, top: safeTop, left: Math.round((width - photo.info.width) / 2) },
+                { input: photo, top: safeTop, left: 0 },
             ])
             .jpeg()
             .toBuffer();
