@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Calendar,
     Camera,
@@ -14,16 +14,19 @@ import {
     Gift,
     ImagePlus,
     Layers,
+    Loader2,
     MapPin,
     Music,
     Palette,
     Plus,
     Save,
+    Sparkles,
     Trash2,
     Type,
     Users,
     X,
 } from 'lucide-react';
+import { compressImageClient } from '@/lib/client-image';
 import { formatRupiah } from '@/lib/format';
 import { ImageCropperInput } from '@/components/ui/ImageCropperModal';
 
@@ -90,6 +93,16 @@ const STATUS_BADGE: Record<string, string> = {
     expired: 'Kedaluwarsa',
 };
 
+const TIPS_STORAGE_KEY = 'ceritahari_editor_seen_tips_v1';
+
+const TAB_TUTORS: Record<EditorTab, string> = {
+    info: 'Isi judul acara, link undangan, tanggal utama, dan pilih tema atau musik latar terlebih dahulu.',
+    teks: 'Ketuk salah satu halaman untuk mengubah teksnya, atau ketuk tombol Latar & Tampil di kanan.',
+    jadwal: 'Tambahkan sesi acara seperti akad atau resepsi, lalu tempel link Google Maps agar tombol rute aktif.',
+    foto: 'Foto diperkecil otomatis di HP kamu sebelum diunggah biar cepat dan ringan. Bisa pilih banyak foto sekaligus.',
+    hadiah: 'Masukkan nomor rekening, e-wallet, atau alamat kado jika ingin menampilkan tanda kasih untuk tamu.',
+};
+
 export function InvitationEditorClient({
     invitation,
     sections: initialSections,
@@ -140,6 +153,44 @@ export function InvitationEditorClient({
     const [saving, setSaving] = useState(false);
     const [uploadingVideo, setUploadingVideo] = useState(false);
     const [uploadingBatch, setUploadingBatch] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number; phase: 'compress' | 'upload' } | null>(null);
+    const [tipsReady, setTipsReady] = useState(false);
+    const [seenTabs, setSeenTabs] = useState<Partial<Record<EditorTab, boolean>>>({});
+
+    useEffect(() => {
+        try {
+            const raw = window.localStorage.getItem(TIPS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw) as Partial<Record<EditorTab, boolean>>;
+                if (parsed && typeof parsed === 'object') {
+                    setSeenTabs(parsed);
+                }
+            }
+        } catch {
+            setSeenTabs({});
+        } finally {
+            setTipsReady(true);
+        }
+    }, []);
+
+    const markTabSeen = (tab: EditorTab) => {
+        setSeenTabs((prev) => {
+            if (prev[tab]) return prev;
+            const next = { ...prev, [tab]: true };
+            try {
+                window.localStorage.setItem(TIPS_STORAGE_KEY, JSON.stringify(next));
+            } catch {
+                return next;
+            }
+            return next;
+        });
+    };
+
+    const switchTab = (nextTab: EditorTab) => {
+        if (nextTab === activeTab) return;
+        markTabSeen(activeTab);
+        setActiveTab(nextTab);
+    };
 
     const currentTheme = themes.find((t) => t.id === themeId) ?? themes[0];
     const allPhotoOptions = [
@@ -220,8 +271,9 @@ export function InvitationEditorClient({
     const uploadCover = async (file: File) => {
         setErrorMsg('');
         setStatusMsg('');
+        const compressed = await compressImageClient(file, { maxDimension: 1400, quality: 0.82 });
         const fd = new FormData();
-        fd.append('cover_image', file);
+        fd.append('cover_image', compressed);
         const res = await fetch(`/api/customer/invitations/${invitation.id}`, { method: 'PUT', body: fd });
         const data = await res.json();
         if (!res.ok) {
@@ -264,9 +316,10 @@ export function InvitationEditorClient({
     const uploadGallery = async (file: File) => {
         setErrorMsg('');
         setStatusMsg('');
+        const compressed = await compressImageClient(file, { maxDimension: 1400, quality: 0.82 });
         const fd = new FormData();
         fd.append('kind', 'gallery');
-        fd.append('photo', file);
+        fd.append('photo', compressed);
         fd.append('caption', galleryCaption);
         const res = await fetch(`/api/customer/invitations/${invitation.id}/items`, { method: 'POST', body: fd });
         const data = await res.json();
@@ -286,31 +339,33 @@ export function InvitationEditorClient({
         setErrorMsg('');
         setStatusMsg('');
         setUploadingBatch(true);
+        let successCount = 0;
         try {
-            const fd = new FormData();
-            fd.append('kind', 'gallery');
-            fd.append('caption', galleryCaption);
-            for (const file of files) {
-                fd.append('photos', file);
+            for (let i = 0; i < files.length; i++) {
+                setUploadProgress({ done: i, total: files.length, phase: 'compress' });
+                const compressed = await compressImageClient(files[i], { maxDimension: 1400, quality: 0.8 });
+                setUploadProgress({ done: i, total: files.length, phase: 'upload' });
+                const fd = new FormData();
+                fd.append('kind', 'gallery');
+                fd.append('photo', compressed);
+                fd.append('caption', galleryCaption);
+                const res = await fetch(`/api/customer/invitations/${invitation.id}/items`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok) {
+                    setErrorMsg(data.error || 'Sebagian foto gagal diunggah.');
+                    break;
+                }
+                setGalleries((prev) => [...prev, { id: data.id, imageUrl: data.imagePath, caption: data.caption }]);
+                successCount += 1;
+                setUploadProgress({ done: i + 1, total: files.length, phase: 'upload' });
             }
-            const res = await fetch(`/api/customer/invitations/${invitation.id}/items`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (!res.ok) {
-                setErrorMsg(data.error || 'Gagal mengunggah foto.');
-                return;
+            if (successCount > 0) {
+                setGalleryCaption('');
+                setStatusMsg(`${successCount} foto berhasil dikompresi ringan dan diunggah.`);
             }
-            const added = Array.isArray(data.items)
-                ? data.items.map((it: { id: number; imagePath: string; caption: string | null }) => ({
-                      id: it.id,
-                      imageUrl: it.imagePath,
-                      caption: it.caption,
-                  }))
-                : [{ id: data.id, imageUrl: data.imagePath, caption: data.caption }];
-            setGalleries((prev) => [...prev, ...added]);
-            setGalleryCaption('');
-            setStatusMsg(`${added.length} foto ditambahkan dan dikompresi otomatis.`);
         } finally {
             setUploadingBatch(false);
+            setUploadProgress(null);
         }
     };
 
@@ -412,7 +467,7 @@ export function InvitationEditorClient({
                     <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setActiveTab(tab.id)}
+                        onClick={() => switchTab(tab.id)}
                         className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${
                             activeTab === tab.id
                                 ? 'bg-crimson-700 text-white shadow-sm'
@@ -424,6 +479,22 @@ export function InvitationEditorClient({
                     </button>
                 ))}
             </div>
+
+            {tipsReady && !seenTabs[activeTab] && (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-crimson-200/80 bg-crimson-50/90 px-4 py-3 text-xs text-crimson-900 dark:border-zinc-700 dark:bg-[#1d1d24] dark:text-zinc-200">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-crimson-700 dark:text-crimson-400" />
+                        <p className="leading-relaxed">{TAB_TUTORS[activeTab]}</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => markTabSeen(activeTab)}
+                        className="shrink-0 rounded-full bg-crimson-700 px-3 py-1 text-[11px] font-medium text-white transition hover:bg-crimson-800"
+                    >
+                        Oke
+                    </button>
+                </div>
+            )}
 
             {(statusMsg || errorMsg) && (
                 <div
@@ -849,13 +920,32 @@ export function InvitationEditorClient({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <label className="ui-btn ui-btn-primary ui-btn-sm cursor-pointer">
-                                <ImagePlus className="h-4 w-4" />
-                                <span>{uploadingBatch ? 'Mengunggah...' : 'Unggah Banyak Foto'}</span>
+                            <label className={`ui-btn ui-btn-primary ui-btn-sm ${uploadingBatch ? 'pointer-events-none opacity-70' : 'cursor-pointer'}`}>
+                                {uploadingBatch ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                                <span>{uploadingBatch ? 'Memproses...' : 'Unggah Banyak Foto'}</span>
                                 <input type="file" accept="image/*" multiple onChange={uploadGalleryBatch} disabled={uploadingBatch} className="hidden" />
                             </label>
                             <ImageCropperInput label="" defaultAspect="4:5" onCropped={uploadGallery} buttonLabel="Crop & Tambah 1 Foto" />
                         </div>
+
+                        {uploadingBatch && uploadProgress && (
+                            <div className="space-y-2 rounded-2xl border border-crimson-200 bg-crimson-50/70 p-3.5 dark:border-zinc-700 dark:bg-zinc-900">
+                                <div className="flex items-center justify-between gap-2 text-xs font-medium text-crimson-800 dark:text-zinc-200">
+                                    <span className="flex items-center gap-2">
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin text-crimson-700 dark:text-crimson-400" />
+                                        <span>
+                                            {uploadProgress.phase === 'compress'
+                                                ? `Mengompresi foto ${Math.min(uploadProgress.done + 1, uploadProgress.total)} dari ${uploadProgress.total}...`
+                                                : `Mengunggah foto ${Math.min(uploadProgress.done + 1, uploadProgress.total)} dari ${uploadProgress.total}...`}
+                                        </span>
+                                    </span>
+                                    <span className="tabular-nums text-[11px] font-semibold">
+                                        {uploadProgress.done}/{uploadProgress.total}
+                                    </span>
+                                </div>
+                                <progress value={uploadProgress.done} max={uploadProgress.total} className="ui-progress" />
+                            </div>
+                        )}
 
                         {galleries.length > 0 && (
                             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">

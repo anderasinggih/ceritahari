@@ -1061,6 +1061,37 @@ select.ui-input,
     scroll-snap-stop: always;
 }
 
+.ui-progress {
+    width: 100%;
+    height: 0.45rem;
+    appearance: none;
+    -webkit-appearance: none;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: #f3dde1;
+}
+
+.ui-progress::-webkit-progress-bar {
+    background-color: #f3dde1;
+    border-radius: 9999px;
+}
+
+.ui-progress::-webkit-progress-value {
+    background-color: var(--color-crimson-700);
+    border-radius: 9999px;
+    transition: width 220ms ease;
+}
+
+.ui-progress::-moz-progress-bar {
+    background-color: var(--color-crimson-700);
+    border-radius: 9999px;
+}
+
+.dark .ui-progress,
+.dark .ui-progress::-webkit-progress-bar {
+    background-color: #27272e;
+}
+
 .envelope-wrap {
     perspective: 1400px;
 }
