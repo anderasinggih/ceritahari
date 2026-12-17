@@ -157,7 +157,8 @@ export function DashboardShell({
             </aside>
 
             <div className="flex min-w-0 flex-col">
-                <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-cream-300 bg-white/95 px-4 backdrop-blur-sm lg:h-16 lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
+                <header className="safe-pt sticky top-0 z-30 border-b border-cream-300 bg-white/95 px-4 backdrop-blur-sm lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
+                    <div className="flex h-14 items-center justify-between lg:h-16">
                     <div className="flex min-w-0 items-center gap-2.5">
                         {area !== 'admin' && (
                             <button
@@ -205,6 +206,7 @@ export function DashboardShell({
                         <Link href="/" className="text-xs font-medium text-cocoa-600 hover:text-crimson-700 dark:text-zinc-400 dark:hover:text-zinc-100">
                             Beranda
                         </Link>
+                    </div>
                     </div>
                 </header>
 

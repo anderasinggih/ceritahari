@@ -51,7 +51,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
 
     return (
         <div>
-            <header className="relative z-40 bg-white shadow-[0_1px_0_rgba(133,27,43,0.08)]">
+            <header className="safe-pt relative z-40 bg-white shadow-[0_1px_0_rgba(133,27,43,0.08)]">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
                     <Link href="/" className="flex items-center">
                         <BrandLogo variant="crimson" size="md" />
@@ -118,7 +118,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
             </header>
 
             {floating && (
-                <div className="fixed top-4 right-4 z-50 flex flex-col items-end">
+                <div className="safe-top-pill fixed right-4 z-50 flex flex-col items-end">
                     <button
                         type="button"
                         onClick={() => setPanelOpen((prev) => !prev)}

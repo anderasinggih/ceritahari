@@ -290,7 +290,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     return (
         <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage min-h-screen font-sans antialiased`}>
             {data.isPreview && (
-                <div className="fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
+                <div className="safe-pt fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
                     <div className="mx-auto flex max-w-[440px] items-center justify-between gap-2">
                         {data.isDemo ? (
                             <>
@@ -368,7 +368,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                 )}
 
                 {opened && (
-                    <div className="fixed right-4 bottom-5 z-40 flex flex-col gap-2">
+                    <div className="safe-bottom-fab fixed right-4 z-40 flex flex-col gap-2">
                         <button
                             type="button"
                             onClick={() => (autoScrolling ? stopAutoScroll() : startAutoScroll())}

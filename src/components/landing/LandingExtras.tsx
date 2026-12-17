@@ -129,7 +129,7 @@ export function LandingMusicButton({
     };
 
     return (
-        <div className="fixed right-4 bottom-5 z-40">
+        <div className="safe-bottom-fab fixed right-4 z-40">
             {youtubeId && playing && (
                 <div className="sr-only-player" aria-hidden="true">
                     <iframe

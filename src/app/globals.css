@@ -33,6 +33,47 @@
     --color-cocoa-950: #111114;
 }
 
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: #ffffff;
+}
+
+html.dark,
+html.dark body {
+    background-color: #0f0f12;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    height: 2px;
+    background-color: transparent;
+    pointer-events: none;
+}
+
+.safe-pt {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-top-pill {
+    top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
+}
+
+.safe-bottom-fab {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+}
+
 .tabular-nums {
     font-variant-numeric: tabular-nums;
 }
@@ -943,7 +984,6 @@ select.ui-input,
 }
 
 .landing-snap-html {
-    scroll-snap-type: y proximity;
     scroll-behavior: smooth;
 }
 

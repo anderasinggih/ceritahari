@@ -202,7 +202,7 @@ export function FullscreenChat({
     );
 
     const renderComposer = () => (
-        <form onSubmit={handleSend} className="shrink-0 border-t border-cream-300 bg-white px-3.5 py-3 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+        <form onSubmit={handleSend} className="safe-pb shrink-0 border-t border-cream-300 bg-white px-3.5 py-3 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
             <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} flex items-end gap-2.5`}>
                 <textarea
                     value={draft}
@@ -234,7 +234,8 @@ export function FullscreenChat({
     if (mode === 'customer') {
         return (
             <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
-                <header className="flex h-16 shrink-0 items-center justify-between border-b border-cream-300 bg-white px-4 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+                <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-4 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+                    <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                         <Link href="/dashboard" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
                             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -250,6 +251,7 @@ export function FullscreenChat({
                         </div>
                     </div>
                     {ThemeIconButton}
+                    </div>
                 </header>
                 {renderMessages()}
                 {renderComposer()}
@@ -260,23 +262,25 @@ export function FullscreenChat({
     return (
         <div className="grid h-dvh w-screen overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
             <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-dvh min-h-0 flex-col border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
-                <header className="flex h-16 shrink-0 items-center justify-between border-b border-cream-300 px-4 dark:border-zinc-800">
-                    <div className="flex items-center gap-3">
-                        <Link href="/admin" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
-                            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </Link>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-base font-semibold tracking-tight">Chat</h1>
-                            {totalUnread > 0 && (
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-crimson-700 px-1.5 text-[11px] font-semibold text-white">
-                                    {totalUnread}
-                                </span>
-                            )}
+                <header className="safe-pt shrink-0 border-b border-cream-300 px-4 dark:border-zinc-800">
+                    <div className="flex h-16 items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <Link href="/admin" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
+                                <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </Link>
+                            <div className="flex items-center gap-2">
+                                <h1 className="text-base font-semibold tracking-tight">Chat</h1>
+                                {totalUnread > 0 && (
+                                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-crimson-700 px-1.5 text-[11px] font-semibold text-white">
+                                        {totalUnread}
+                                    </span>
+                                )}
+                            </div>
                         </div>
+                        {ThemeIconButton}
                     </div>
-                    {ThemeIconButton}
                 </header>
 
                 <div className="shrink-0 border-b border-cream-300 px-3.5 py-2.5 dark:border-zinc-800">
