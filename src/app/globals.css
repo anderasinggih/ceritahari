@@ -43,6 +43,8 @@ body {
     padding: 0;
     min-height: 100vh;
     min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
     background-color: #ffffff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -118,6 +120,11 @@ html.inv-theme-root body {
 .ui-shell-dashboard {
     background-color: #fdf7f8;
     color: var(--color-cocoa-900);
+    overflow-x: clip;
+}
+
+.scanner-lock {
+    overflow: hidden;
 }
 
 .dark .ui-shell-dashboard {
@@ -268,6 +275,13 @@ html.inv-theme-root body {
     font-size: 0.875rem;
     color: var(--color-cocoa-900);
     transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (max-width: 767px) {
+    .ui-input,
+    .ui-file {
+        font-size: 1rem;
+    }
 }
 
 .ui-input:focus {

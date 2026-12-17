@@ -47,7 +47,6 @@ export default async function GuestsPage({
         return {
             id: g.id,
             name: g.name,
-            groupLabel: g.groupLabel,
             quota: g.quota,
             rsvpStatus: g.rsvpStatus,
             attendingCount: g.attendingCount,

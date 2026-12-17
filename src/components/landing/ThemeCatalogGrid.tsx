@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { conceptLabel, photoToneClass } from '@/lib/themes';
+import { conceptLabel, photoToneClass, themeTierLabel } from '@/lib/themes';
 
 export interface ThemeCardItem {
     id: number;
@@ -12,10 +12,7 @@ export interface ThemeCardItem {
     eventTypeName: string;
     styleToken: string;
     layoutStyle: string;
-    basePrice: number;
-    strikePrice: number | null;
-    photoPrice: number;
-    videoPrice: number;
+    tierLevel: string;
     previewUrl: string | null;
     previewTitle: string;
     previewSubtitle: string;
@@ -342,7 +339,7 @@ export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalog
                                         <div className="min-w-0">
                                             <h3 className="truncate text-sm font-semibold text-cocoa-900">{theme.name}</h3>
                                             <div className="text-[11px] text-cocoa-500">
-                                                {theme.eventTypeName}{theme.basePrice > 0 ? ` • Mulai Rp ${theme.basePrice.toLocaleString('id-ID')}` : ''}
+                                                {theme.eventTypeName} • Paket {themeTierLabel(theme.tierLevel)}
                                             </div>
                                         </div>
                                         <span className="inv-accent-btn h-3.5 w-3.5 shrink-0 rounded-full shadow-sm" />

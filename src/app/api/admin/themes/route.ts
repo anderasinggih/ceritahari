@@ -48,6 +48,9 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
 
     const eventTypeRaw = String(form.get('event_type_id') || '').trim();
 
+    const rawTier = String(form.get('tier_level') || 'basic');
+    const tierLevel = (rawTier === 'plus' || rawTier === 'exclusive' ? rawTier : 'basic') as 'basic' | 'plus' | 'exclusive';
+
     return {
         code,
         name,
@@ -64,6 +67,7 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
         cardElevation: String(form.get('card_elevation') || 'soft'),
         animationVariant: String(form.get('animation_variant') || 'fade_up'),
         mapStyleVariant: String(form.get('map_style_variant') || 'crimson'),
+        tierLevel,
         basePrice: parseNumber(form.get('base_price'), 0),
         strikePrice: parseOptionalNumber(form.get('strike_price')),
         photoPrice: parseNumber(form.get('photo_price'), 0),

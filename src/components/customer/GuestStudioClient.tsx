@@ -8,7 +8,6 @@ import jsQR from 'jsqr';
 interface GuestRow {
     id: number;
     name: string;
-    groupLabel: string | null;
     quota: number;
     rsvpStatus: string;
     attendingCount: number;
@@ -30,7 +29,7 @@ interface WishRow {
 interface ScanResult {
     status: 'ok' | 'duplicate' | 'error';
     message: string;
-    guest?: { name: string; group: string; pax: number; time: string };
+    guest?: { name: string; pax: number; time: string };
 }
 
 export function GuestStudioClient({
@@ -48,7 +47,9 @@ export function GuestStudioClient({
 }) {
     const router = useRouter();
     const [copiedId, setCopiedId] = useState<number | null>(null);
-    const [form, setForm] = useState({ name: '', phone: '', groupLabel: '', quota: 2 });
+    const [name, setName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [quotaText, setQuotaText] = useState('2');
     const [error, setError] = useState('');
 
     const [scannerOpen, setScannerOpen] = useState(false);
@@ -120,10 +121,20 @@ export function GuestStudioClient({
     };
 
     const stopScanner = () => {
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+        document.documentElement.classList.remove('scanner-lock');
         setScannerOpen(false);
         setPhase('idle');
-        if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-        if (dismissRef.current !== null) window.clearTimeout(dismissRef.current);
+        if (rafRef.current !== null) {
+            window.cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
+        if (dismissRef.current !== null) {
+            window.clearTimeout(dismissRef.current);
+            dismissRef.current = null;
+        }
         if (streamRef.current) {
             streamRef.current.getTracks().forEach((t) => t.stop());
             streamRef.current = null;
@@ -133,6 +144,10 @@ export function GuestStudioClient({
     };
 
     const startScanner = async () => {
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+        document.documentElement.classList.add('scanner-lock');
         setScannerOpen(true);
         setPhase('starting');
         setResult(null);
@@ -178,6 +193,7 @@ export function GuestStudioClient({
 
     useEffect(() => {
         return () => {
+            document.documentElement.classList.remove('scanner-lock');
             if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
             if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
         };
@@ -186,17 +202,24 @@ export function GuestStudioClient({
     const addGuest = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        const parsedQuota = parseInt(quotaText, 10);
+        if (!Number.isFinite(parsedQuota) || parsedQuota < 1 || parsedQuota > 20) {
+            setError('Jumlah kuota tamu harus antara 1 sampai 20 orang.');
+            return;
+        }
         const res = await fetch(`/api/customer/invitations/${invitationId}/guests`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(form),
+            body: JSON.stringify({ name, phone, quota: parsedQuota }),
         });
         const data = await res.json();
         if (!res.ok) {
             setError(data.error || 'Gagal menambah tamu.');
             return;
         }
-        setForm({ name: '', phone: '', groupLabel: '', quota: 2 });
+        setName('');
+        setPhone('');
+        setQuotaText('2');
         router.refresh();
     };
 
@@ -219,8 +242,8 @@ export function GuestStudioClient({
         router.refresh();
     };
 
-    const copyShareText = async (id: number, name: string, url: string) => {
-        const text = `Halo ${name}, kami mengundang Anda untuk hadir di momen spesial kami.\nInfo waktu dan lokasi ada di sini ya:\n${url}`;
+    const copyShareText = async (id: number, guestName: string, url: string) => {
+        const text = `Halo ${guestName}, kami mengundang Anda untuk hadir di momen spesial kami.\nInfo waktu dan lokasi ada di sini ya:\n${url}`;
         try {
             await navigator.clipboard.writeText(text);
             setCopiedId(id);
@@ -231,7 +254,7 @@ export function GuestStudioClient({
     };
 
     return (
-        <div>
+        <div className="min-w-0">
             <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <div className="ui-card p-4">
                     <div className="text-xs text-cocoa-500 dark:text-zinc-400">Total Tamu</div>
@@ -256,13 +279,13 @@ export function GuestStudioClient({
             {error && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{error}</div>}
 
             <div className="grid gap-6 lg:grid-cols-12">
-                <div className="space-y-6 lg:col-span-8">
+                <div className="min-w-0 space-y-6 lg:col-span-8">
                     <div className="ui-card overflow-hidden">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
                             <h2 className="text-sm font-semibold">Daftar Tamu</h2>
                             <div className="flex flex-wrap items-center gap-3 text-xs">
                                 <Link href={`/invitations/${invitationId}/guests/rekap`} className="font-medium text-crimson-700 underline dark:text-crimson-400">
-                                    Rekap & PDF
+                                    Rekap &amp; PDF
                                 </Link>
                                 <a href={`/api/customer/invitations/${invitationId}/guests?export=csv`} className="font-medium text-crimson-700 underline dark:text-crimson-400">
                                     Unduh CSV
@@ -272,7 +295,47 @@ export function GuestStudioClient({
                                 </Link>
                             </div>
                         </div>
-                        <div className="overflow-x-auto">
+
+                        <div className="divide-y divide-cream-300 md:hidden dark:divide-zinc-800">
+                            {guests.length === 0 ? (
+                                <div className="px-5 py-8 text-center text-sm text-cocoa-500">Belum ada tamu ditambahkan.</div>
+                            ) : (
+                                guests.map((g) => (
+                                    <div key={g.id} className="space-y-3 p-4 text-sm">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <div className="truncate font-semibold">{g.name}</div>
+                                                <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                                    Kuota {g.quota} orang • Kode {g.checkinToken}
+                                                </div>
+                                            </div>
+                                            <span className="shrink-0 rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                {g.rsvpStatus === 'attending' ? `Hadir (${g.attendingCount})` : g.rsvpStatus === 'declined' ? 'Berhalangan' : 'Menunggu'}
+                                            </span>
+                                        </div>
+                                        {(g.rsvpSession || g.checkedInTime) && (
+                                            <div className="flex flex-wrap gap-3 text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                                {g.rsvpSession && <span>Sesi: {g.rsvpSession}</span>}
+                                                {g.checkedInTime && <span className="text-emerald-700 dark:text-emerald-400">Check-in {g.checkedInTime}</span>}
+                                            </div>
+                                        )}
+                                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                                            <button type="button" onClick={() => copyShareText(g.id, g.name, g.shareUrl)} className="rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                {copiedId === g.id ? 'Tersalin' : 'Salin Pesan'}
+                                            </button>
+                                            <a href={g.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white">
+                                                Kirim WhatsApp
+                                            </a>
+                                            <button type="button" onClick={() => deleteGuest(g.id)} className="ml-auto px-1.5 py-1.5 text-red-600 hover:underline">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="border-b border-cream-300 bg-cream-200/60 text-xs font-medium text-cocoa-500 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
                                     <tr>
@@ -295,7 +358,7 @@ export function GuestStudioClient({
                                                 <td className="px-4 py-3">
                                                     <div className="font-medium">{g.name}</div>
                                                     <div className="text-xs text-cocoa-500 dark:text-zinc-400">
-                                                        {g.groupLabel || 'Umum'}, kuota {g.quota}
+                                                        Kuota {g.quota} orang
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-3 text-xs">
@@ -339,7 +402,7 @@ export function GuestStudioClient({
                             ) : (
                                 wishes.map((w) => (
                                     <div key={w.id} className="flex items-start justify-between gap-4 px-5 py-4 text-sm">
-                                        <div>
+                                        <div className="min-w-0">
                                             <div className="font-medium">{w.senderName}</div>
                                             <p className="mt-1 text-xs text-cocoa-600 dark:text-zinc-400">{w.message}</p>
                                         </div>
@@ -358,14 +421,28 @@ export function GuestStudioClient({
                     </div>
                 </div>
 
-                <div className="space-y-6 lg:col-span-4">
+                <div className="min-w-0 space-y-6 lg:col-span-4">
                     <form onSubmit={addGuest} className="ui-card space-y-3 p-5">
                         <h2 className="text-sm font-semibold">Tambah Tamu</h2>
-                        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama tamu" className="ui-input" />
-                        <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="WhatsApp 08... (opsional)" className="ui-input" />
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <input value={form.groupLabel} onChange={(e) => setForm({ ...form, groupLabel: e.target.value })} placeholder="Grup (Keluarga)" className="ui-input" />
-                            <input type="number" min={1} max={20} value={form.quota} onChange={(e) => setForm({ ...form, quota: Number(e.target.value) })} required className="ui-input tabular-nums" />
+                        <div>
+                            <label className="ui-label">Nama Tamu</label>
+                            <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Misal: Budi Santoso" className="ui-input mt-1" />
+                        </div>
+                        <div>
+                            <label className="ui-label">Nomor WhatsApp (opsional)</label>
+                            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08..." inputMode="tel" className="ui-input mt-1" />
+                        </div>
+                        <div>
+                            <label className="ui-label">Kuota Tamu (1-20 orang)</label>
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                value={quotaText}
+                                onChange={(e) => setQuotaText(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))}
+                                required
+                                placeholder="2"
+                                className="ui-input mt-1 tabular-nums"
+                            />
                         </div>
                         <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Tambah</button>
                     </form>
@@ -383,7 +460,7 @@ export function GuestStudioClient({
                             </>
                         ) : (
                             <p className="text-xs leading-relaxed text-cocoa-500 dark:text-zinc-400">
-                                Pemindai QR tersedia di paket yang menyertakan check-in tamu.
+                                Pemindai QR tersedia di Paket Prioritas atau paket yang menyertakan check-in tamu.
                             </p>
                         )}
                     </div>
@@ -391,12 +468,12 @@ export function GuestStudioClient({
             </div>
 
             {scannerOpen && (
-                <div className="fixed inset-0 z-[70] flex flex-col bg-black text-white">
+                <div className="fixed inset-0 z-[70] flex h-dvh w-full flex-col overflow-hidden bg-black text-white">
                     <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
                     <canvas ref={canvasRef} className="hidden" />
                     <div className="absolute inset-0 bg-black/45" />
 
-                    <div className="relative z-10 flex items-center justify-between px-4 pt-4">
+                    <div className="safe-pt relative z-10 flex items-center justify-between px-4 pt-4">
                         <button type="button" onClick={stopScanner} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur-sm">
                             Tutup
                         </button>
@@ -424,13 +501,13 @@ export function GuestStudioClient({
                                 submitCheckin(code);
                             }
                         }}
-                        className="relative z-10 flex gap-2 px-4 pb-6"
+                        className="safe-pb relative z-10 flex gap-2 px-4 pb-6"
                     >
                         <input
                             value={manualCode}
                             onChange={(e) => setManualCode(e.target.value)}
                             placeholder="Atau ketik kode tamu"
-                            className="min-w-0 flex-1 rounded-full border-0 bg-white/15 px-4 py-3 text-sm uppercase text-white placeholder:normal-case placeholder:text-white/60 backdrop-blur-sm focus:outline-none"
+                            className="min-w-0 flex-1 rounded-full border-0 bg-white/15 px-4 py-3 text-base uppercase text-white placeholder:normal-case placeholder:text-white/60 backdrop-blur-sm focus:outline-none"
                         />
                         <button type="submit" className="shrink-0 rounded-full bg-white px-5 py-3 text-sm font-semibold text-crimson-800">
                             Catat
@@ -459,7 +536,7 @@ export function GuestStudioClient({
                                             <div className="text-xs font-medium text-crimson-700">Selamat datang</div>
                                             <div className="mt-1 text-2xl font-semibold leading-tight">{result.guest.name}</div>
                                             <div className="mt-2 text-xs text-cocoa-500">
-                                                {result.guest.group}, {result.guest.pax} orang
+                                                Kuota {result.guest.pax} orang
                                             </div>
                                             <p className="mt-4 text-sm leading-relaxed text-cocoa-600">
                                                 Terima kasih sudah hadir. Silakan menikmati acara.

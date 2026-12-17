@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, themes } from '@/db/schema';
+import { chatConversations, invitations, packages, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { OrderCreateClient } from '@/components/customer/OrderCreateClient';
@@ -17,8 +17,9 @@ export default async function CreateOrderPage({
     const { id } = await params;
     const invId = parseInt(id, 10);
 
-    const [invRows, convRows] = await Promise.all([
+    const [invRows, pkgRows, convRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.id, invId)).limit(1),
+        db.select().from(packages).where(eq(packages.isActive, true)).orderBy(asc(packages.sortOrder)),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
@@ -37,11 +38,25 @@ export default async function CreateOrderPage({
                 invitationTitle={inv.title}
                 theme={{
                     name: theme.name,
-                    basePrice: theme.basePrice,
-                    strikePrice: theme.strikePrice,
+                    tierLevel: theme.tierLevel,
                     photoPrice: theme.photoPrice,
                     videoPrice: theme.videoPrice,
                 }}
+                packages={pkgRows.map((p) => ({
+                    id: p.id,
+                    name: p.name,
+                    tagline: p.tagline,
+                    price: p.price,
+                    activeDays: p.activeDays,
+                    maxGuests: p.maxGuests,
+                    maxGalleryPhotos: p.maxGalleryPhotos,
+                    allowCustomMusic: p.allowCustomMusic,
+                    allowCoverVideo: p.allowCoverVideo,
+                    allowQrCheckin: p.allowQrCheckin,
+                    removeBranding: p.removeBranding,
+                    allowedThemeTiersJson: p.allowedThemeTiersJson ?? [],
+                    isFeatured: p.isFeatured,
+                }))}
             />
         </DashboardShell>
     );

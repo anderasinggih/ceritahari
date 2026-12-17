@@ -14,17 +14,28 @@ import {
     RIBBON_VARIANTS,
     SLIDE_BG_MODES,
     THEME_STYLE_TOKENS,
+    THEME_TIERS,
+    themeTierLabel,
 } from '@/lib/themes';
 import { ImageCropperInput } from '@/components/ui/ImageCropperModal';
 
 export function PackagesManager({
     items,
 }: {
-    items: Array<{ id: number; code: string; name: string; tagline: string; price: number; activeDays: number | null; maxGuests: number | null; maxGalleryPhotos: number; allowQrCheckin: boolean; isFeatured: boolean }>;
+    items: Array<{ id: number; code: string; name: string; tagline: string; price: number; activeDays: number | null; maxGuests: number | null; maxGalleryPhotos: number; allowQrCheckin: boolean; allowedThemeTiersJson: string[]; isFeatured: boolean }>;
 }) {
     const router = useRouter();
-    const [form, setForm] = useState({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false });
+    const [form, setForm] = useState({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false, allowedThemeTiersJson: ['basic'] as string[] });
     const [err, setErr] = useState('');
+
+    const toggleTier = (tier: string) => {
+        setForm((prev) => ({
+            ...prev,
+            allowedThemeTiersJson: prev.allowedThemeTiersJson.includes(tier)
+                ? prev.allowedThemeTiersJson.filter((t) => t !== tier)
+                : [...prev.allowedThemeTiersJson, tier],
+        }));
+    };
 
     const create = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -44,7 +55,7 @@ export function PackagesManager({
             setErr(data.error || 'Gagal menambah paket.');
             return;
         }
-        setForm({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false });
+        setForm({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false, allowedThemeTiersJson: ['basic'] });
         router.refresh();
     };
 
@@ -71,6 +82,17 @@ export function PackagesManager({
                     <input value={form.maxGuests} onChange={(e) => setForm({ ...form, maxGuests: e.target.value })} placeholder="Maks tamu" className="ui-input" />
                 </div>
                 <input type="number" value={form.maxGalleryPhotos} onChange={(e) => setForm({ ...form, maxGalleryPhotos: Number(e.target.value) })} placeholder="Maks foto galeri" className="ui-input" />
+                <div className="space-y-1.5">
+                    <div className="text-xs font-medium text-cocoa-700 dark:text-zinc-300">Kategori Tema yang Didukung</div>
+                    <div className="flex flex-wrap gap-3 text-xs">
+                        {Object.entries(THEME_TIERS).map(([k, label]) => (
+                            <label key={k} className="flex items-center gap-1.5">
+                                <input type="checkbox" checked={form.allowedThemeTiersJson.includes(k)} onChange={() => toggleTier(k)} />
+                                <span>{label}</span>
+                            </label>
+                        ))}
+                    </div>
+                </div>
                 <label className="flex items-center gap-2 text-xs">
                     <input type="checkbox" checked={form.allowQrCheckin} onChange={(e) => setForm({ ...form, allowQrCheckin: e.target.checked })} />
                     <span>Aktifkan QR Check-in</span>
@@ -89,7 +111,7 @@ export function PackagesManager({
                             <div className="font-semibold">{p.name} ({formatRupiah(p.price)})</div>
                             <div className="text-xs text-cocoa-500 dark:text-zinc-400">{p.tagline}</div>
                             <div className="mt-1 text-[11px] text-cocoa-400">
-                                Aktif: {p.activeDays ? `${p.activeDays} hari` : 'Selamanya'} | Tamu: {p.maxGuests ?? 'Tanpa batas'} | Galeri: {p.maxGalleryPhotos} foto
+                                Aktif: {p.activeDays ? `${p.activeDays} hari` : 'Selamanya'} | Tamu: {p.maxGuests ?? 'Tanpa batas'} | Galeri: {p.maxGalleryPhotos} foto | Tema: {(p.allowedThemeTiersJson ?? []).map(themeTierLabel).join(', ')}
                             </div>
                         </div>
                         <button type="button" onClick={() => remove(p.id)} className="text-xs text-red-600 underline">Hapus</button>
@@ -233,13 +255,14 @@ export function ThemesManager({
     items,
     eventTypes,
 }: {
-    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; tierLevel: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
     eventTypes: Array<{ id: number; name: string }>;
 }) {
     const router = useRouter();
     const [form, setForm] = useState({
         name: '',
         event_type_id: String(eventTypes[0]?.id ?? ''),
+        tier_level: 'basic',
         style_token: 'theme-crimson-ribbon',
         layout_style: 'editorial',
         opening_variant: 'envelope',
@@ -250,7 +273,7 @@ export function ThemesManager({
         card_elevation: 'deep',
         animation_variant: 'fade_up',
         map_style_variant: 'crimson',
-        base_price: '99000',
+        base_price: '0',
         strike_price: '',
         photo_price: '0',
         video_price: '0',
@@ -296,12 +319,13 @@ export function ThemesManager({
                     <select value={form.event_type_id} onChange={(e) => setForm({ ...form, event_type_id: e.target.value })} className="ui-input ui-select">
                         {eventTypes.map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
                     </select>
-                    <div className="grid grid-cols-2 gap-2.5">
-                        <input type="number" min={0} value={form.base_price} onChange={(e) => setForm({ ...form, base_price: e.target.value })} placeholder="Harga dasar" className="ui-input" />
-                        <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret (opsional)" className="ui-input" />
-                        <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} placeholder="Add-on foto" className="ui-input" />
-                        <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} placeholder="Add-on video" className="ui-input" />
-                    </div>
+                    <select value={form.tier_level} onChange={(e) => setForm({ ...form, tier_level: e.target.value })} className="ui-input ui-select">
+                        {Object.entries(THEME_TIERS).map(([k, v]) => <option key={k} value={k}>Kategori {v}</option>)}
+                    </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                    <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} placeholder="Add-on foto (opsional, 0)" className="ui-input" />
+                    <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} placeholder="Add-on video (opsional, 0)" className="ui-input" />
                 </div>
                 <select value={form.style_token} onChange={(e) => setForm({ ...form, style_token: e.target.value })} className="ui-input ui-select">
                     {Object.entries(THEME_STYLE_TOKENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -348,8 +372,10 @@ export function ThemesManager({
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-semibold">{t.name}</div>
-                            <div className="text-[11px] text-cocoa-500">{t.layoutStyle} • {formatRupiah(t.basePrice)}{t.strikePrice ? ` (coret ${formatRupiah(t.strikePrice)})` : ''}</div>
-                            <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
+                            <div className="text-[11px] text-cocoa-500">{t.layoutStyle} • Kategori {themeTierLabel(t.tierLevel)}</div>
+                            {(t.photoPrice > 0 || t.videoPrice > 0) && (
+                                <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
+                            )}
                             <div className="mt-1.5 flex gap-3 text-xs">
                                 <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline">Demo</a>
                                 <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>

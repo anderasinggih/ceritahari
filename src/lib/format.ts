@@ -66,6 +66,17 @@ export function formatShortDate(value: string | Date | null | undefined): string
     }).format(date);
 }
 
+export function formatDateTimeId(value: string | Date | null | undefined): string {
+    if (!value) {
+        return '';
+    }
+    const date = typeof value === 'string' ? new Date(value) : value;
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+    return `${formatShortDate(date)}, ${formatShortTime(date)} WIB`;
+}
+
 export function slugify(raw: string): string {
     return raw
         .toLowerCase()

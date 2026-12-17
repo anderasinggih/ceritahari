@@ -26,12 +26,19 @@ export function OrderDetailClient({
         baseAmount: number;
         discountAmount: number;
         uniqueCode: number;
+        promoCode: string | null;
         qrisPayload: string;
         rejectionReason: string | null;
         invitationId: number;
         invitationTitle: string;
         invitationSlug: string;
+        themeName: string;
         invitationExpiresAt: string | null;
+        createdAtFormatted: string;
+        expiresAtFormatted: string;
+        paidAtFormatted: string | null;
+        proofSubmittedFormatted: string | null;
+        payerName: string | null;
         paidAt: string | null;
         packageName: string;
         appUrl: string;
@@ -194,16 +201,32 @@ export function OrderDetailClient({
                         <span className="font-mono text-[11px] text-cocoa-500 dark:text-zinc-400">{order.orderCode}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-cocoa-500 dark:text-zinc-400">Paket</span>
-                        <span className="font-medium">{order.packageName}</span>
+                        <span className="text-cocoa-500 dark:text-zinc-400">Paket &amp; Tema</span>
+                        <span className="font-medium">{order.packageName} • {order.themeName}</span>
                     </div>
+                    <div className="flex justify-between">
+                        <span className="text-cocoa-500 dark:text-zinc-400">Waktu pesan</span>
+                        <span className="tabular-nums">{order.createdAtFormatted}</span>
+                    </div>
+                    {order.proofSubmittedFormatted && (
+                        <div className="flex justify-between">
+                            <span className="text-cocoa-500 dark:text-zinc-400">Bukti dikirim</span>
+                            <span className="tabular-nums">{order.proofSubmittedFormatted}{order.payerName ? ` (${order.payerName})` : ''}</span>
+                        </div>
+                    )}
+                    {order.paidAtFormatted && (
+                        <div className="flex justify-between">
+                            <span className="text-cocoa-500 dark:text-zinc-400">Waktu lunas</span>
+                            <span className="font-medium text-emerald-700 tabular-nums dark:text-emerald-400">{order.paidAtFormatted}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between">
                         <span className="text-cocoa-500 dark:text-zinc-400">Harga paket</span>
                         <span className="tabular-nums">{formatRupiah(order.baseAmount)}</span>
                     </div>
                     {order.discountAmount > 0 && (
                         <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-                            <span>Diskon</span>
+                            <span>Diskon{order.promoCode ? ` (${order.promoCode})` : ''}</span>
                             <span className="tabular-nums">-{formatRupiah(order.discountAmount)}</span>
                         </div>
                     )}
@@ -228,15 +251,20 @@ export function OrderDetailClient({
                 <div className="text-xs font-semibold text-crimson-700">QRIS Pembayaran Otomatis</div>
                 <div className="text-2xl font-semibold tabular-nums">{formatRupiah(order.totalAmount)}</div>
                 <div className="text-xs text-cocoa-500 dark:text-zinc-400">
-                    {order.orderCode} | {order.invitationTitle} | Paket {order.packageName}
+                    {order.orderCode} | {order.invitationTitle} | {order.packageName} ({order.themeName})
                 </div>
 
                 <QrisCanvas payload={order.qrisPayload} orderCode={order.orderCode} />
 
                 <div className="space-y-1 border-t border-cream-300 pt-3 text-left text-xs dark:border-zinc-800">
+                    <div className="flex justify-between"><span>Waktu transaksi</span><span className="tabular-nums">{order.createdAtFormatted}</span></div>
+                    <div className="flex justify-between"><span>Batas bayar</span><span className="tabular-nums">{order.expiresAtFormatted}</span></div>
+                    {order.proofSubmittedFormatted && (
+                        <div className="flex justify-between"><span>Bukti dikirim</span><span className="tabular-nums">{order.proofSubmittedFormatted}</span></div>
+                    )}
                     <div className="flex justify-between"><span>Harga paket</span><span className="tabular-nums">{formatRupiah(order.baseAmount)}</span></div>
                     {order.discountAmount > 0 && (
-                        <div className="flex justify-between text-emerald-700"><span>Diskon</span><span className="tabular-nums">-{formatRupiah(order.discountAmount)}</span></div>
+                        <div className="flex justify-between text-emerald-700"><span>Diskon{order.promoCode ? ` (${order.promoCode})` : ''}</span><span className="tabular-nums">-{formatRupiah(order.discountAmount)}</span></div>
                     )}
                     {order.uniqueCode > 0 && (
                         <div className="flex justify-between"><span>Kode unik</span><span className="tabular-nums">+{formatRupiah(order.uniqueCode)}</span></div>
@@ -280,7 +308,7 @@ export function OrderDetailClient({
                         <input value={note} onChange={(e) => setNote(e.target.value)} className="ui-input mt-1.5" placeholder="Misal: Bayar lewat BCA Mobile" />
                     </div>
                     <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md w-full">
-                        {busy ? 'Mengirim...' : order.status === 'awaiting_verification' ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran'}
+                        {busy ? 'Mengirim...' : order.status === 'pending_verification' ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran'}
                     </button>
                 </form>
             </div>

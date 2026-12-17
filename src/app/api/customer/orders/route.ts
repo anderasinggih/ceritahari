@@ -9,6 +9,7 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => null);
     const invitationId = parseInt(String(body?.invitationId || 0), 10);
+    const packageId = parseInt(String(body?.packageId || 0), 10);
     const includePhoto = body?.includePhoto === true;
     const includeVideo = body?.includeVideo === true;
     const promoCode = body?.promoCode ? String(body.promoCode).trim() : null;
@@ -16,11 +17,15 @@ export async function POST(request: Request) {
     if (!invitationId) {
         return jsonError('Pilih undangan terlebih dahulu.', 422);
     }
+    if (!packageId) {
+        return jsonError('Pilih paket undangan terlebih dahulu.', 422);
+    }
 
     try {
         const orderId = await createOrderWithDynamicQris({
             userId: auth.user.id,
             invitationId,
+            packageId,
             includePhoto,
             includeVideo,
             promoCode,

@@ -61,7 +61,6 @@ export default async function GuestRecapPage({
                         <thead className="bg-zinc-50 text-xs font-medium text-zinc-500">
                             <tr>
                                 <th className="px-4 py-3">Nama</th>
-                                <th className="px-4 py-3">Grup</th>
                                 <th className="px-4 py-3">RSVP</th>
                                 <th className="px-4 py-3">Jumlah</th>
                                 <th className="px-4 py-3">Sesi</th>
@@ -72,12 +71,11 @@ export default async function GuestRecapPage({
                         <tbody className="divide-y divide-zinc-200">
                             {guestRows.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-8 text-center text-sm text-zinc-500">Belum ada data tamu.</td>
+                                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-zinc-500">Belum ada data tamu.</td>
                                 </tr>
                             ) : guestRows.map((g) => (
                                 <tr key={g.id}>
                                     <td className="px-4 py-3 font-medium">{g.name}</td>
-                                    <td className="px-4 py-3 text-zinc-600">{g.groupLabel || '-'}</td>
                                     <td className="px-4 py-3 text-zinc-600">{g.rsvpStatus === 'attending' ? 'Hadir' : g.rsvpStatus === 'declined' ? 'Berhalangan' : 'Menunggu'}</td>
                                     <td className="px-4 py-3 tabular-nums text-zinc-600">{g.attendingCount}/{g.quota}</td>
                                     <td className="px-4 py-3 text-zinc-600">{g.rsvpSession || '-'}</td>

@@ -1,20 +1,31 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
+import React from 'react';
+import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 
 sharp.concurrency(1);
 sharp.cache(false);
 
 const UPLOADS_ROOT = path.resolve(process.cwd(), 'public', 'uploads');
+const FONT_DIR = path.resolve(process.cwd(), 'src', 'assets', 'fonts');
 
-function escapeXml(input: string): string {
-    return input
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
+let cachedRegularFont: Buffer | null = null;
+let cachedBoldFont: Buffer | null = null;
+
+function getOgFonts(): Array<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }> {
+    if (!cachedRegularFont) {
+        cachedRegularFont = fs.readFileSync(path.join(FONT_DIR, 'Poppins-Regular.ttf'));
+    }
+    if (!cachedBoldFont) {
+        cachedBoldFont = fs.readFileSync(path.join(FONT_DIR, 'Poppins-Bold.ttf'));
+    }
+    return [
+        { name: 'Poppins', data: cachedRegularFont, weight: 400, style: 'normal' },
+        { name: 'Poppins', data: cachedBoldFont, weight: 700, style: 'normal' },
+    ];
 }
 
 export async function saveOptimizedImage(
@@ -24,7 +35,7 @@ export async function saveOptimizedImage(
     quality = 82,
 ): Promise<string> {
     const dir = path.join(UPLOADS_ROOT, folder);
-    await fs.mkdir(dir, { recursive: true });
+    await fsp.mkdir(dir, { recursive: true });
     const fileName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.jpg`;
     const fullPath = path.join(dir, fileName);
 
@@ -43,10 +54,10 @@ export async function saveUploadedFile(
     originalExt: string,
 ): Promise<string> {
     const dir = path.join(UPLOADS_ROOT, folder);
-    await fs.mkdir(dir, { recursive: true });
+    await fsp.mkdir(dir, { recursive: true });
     const cleanExt = originalExt.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin';
     const fileName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${cleanExt}`;
-    await fs.writeFile(path.join(dir, fileName), buffer);
+    await fsp.writeFile(path.join(dir, fileName), buffer);
     return `${folder}/${fileName}`;
 }
 
@@ -60,7 +71,7 @@ export async function deleteUploadedFile(relPath: string | null | undefined): Pr
         return;
     }
     try {
-        await fs.unlink(target);
+        await fsp.unlink(target);
     } catch {
         return;
     }
@@ -107,53 +118,93 @@ export async function renderOgCoverJpeg(input: {
             .toBuffer();
     }
 
-    const title = escapeXml(input.title.slice(0, 42));
-    const subtitle = escapeXml(input.subtitle.slice(0, 64));
-    const eventLabel = escapeXml(input.eventLabel.slice(0, 32));
-    const siteName = escapeXml(input.siteName.slice(0, 32));
-    const guest = input.guestName ? escapeXml(input.guestName.slice(0, 38)) : null;
+    const title = input.title.slice(0, 42);
+    const subtitle = input.subtitle.slice(0, 64);
+    const eventLabel = input.eventLabel.slice(0, 32);
+    const siteName = input.siteName.slice(0, 32);
+    const guest = input.guestName ? input.guestName.slice(0, 38) : null;
 
-    const guestCard = guest
-        ? `<g transform="translate(76 410)">
-                <rect x="0" y="0" width="540" height="122" rx="22" fill="#FFFFFF" fill-opacity="0.95"/>
-                <rect x="0" y="0" width="10" height="122" rx="5" fill="#851B2B"/>
-                <text x="34" y="46" font-family="sans-serif" font-size="22" font-weight="500" fill="#6E6E78">Kepada Yth.</text>
-                <text x="34" y="92" font-family="sans-serif" font-size="36" font-weight="700" fill="#18181B">${guest}</text>
-           </g>`
-        : '';
+    const scrimSvg = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+            <defs>
+                <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#14070A" stop-opacity="0.90"/>
+                    <stop offset="56%" stop-color="#14070A" stop-opacity="0.62"/>
+                    <stop offset="100%" stop-color="#14070A" stop-opacity="0.18"/>
+                </linearGradient>
+            </defs>
+            <rect width="${width}" height="${height}" fill="url(#scrim)"/>
+            <rect x="0" y="0" width="${width}" height="10" fill="#851B2B"/>
+        </svg>`,
+    );
 
-    const overlaySvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-        <defs>
-            <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#14070A" stop-opacity="0.90"/>
-                <stop offset="56%" stop-color="#14070A" stop-opacity="0.62"/>
-                <stop offset="100%" stop-color="#14070A" stop-opacity="0.18"/>
-            </linearGradient>
-        </defs>
-        <rect width="${width}" height="${height}" fill="url(#scrim)"/>
-        <rect x="0" y="0" width="${width}" height="10" fill="#851B2B"/>
-        <g transform="translate(76 66)">
-            <rect x="0" y="0" width="230" height="44" rx="22" fill="#851B2B"/>
-            <text x="115" y="29" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">${eventLabel}</text>
-        </g>
-        <text x="76" y="236" font-family="sans-serif" font-size="68" font-weight="700" fill="#FFFFFF">${title}</text>
-        <text x="76" y="298" font-family="sans-serif" font-size="28" font-weight="500" fill="#FCE7EB">${subtitle}</text>
-        ${guestCard}
-        <g transform="translate(76 554)">
-            <rect x="0" y="0" width="34" height="34" rx="10" fill="#851B2B"/>
-            <g transform="translate(5 5) scale(0.047)">
-                <path fill="#FFFFFF" d="M240 244 C178 148 76 124 62 204 C50 274 134 316 240 276 L240 244 Z"/>
-                <path fill="#FFFFFF" d="M272 244 C334 148 436 124 450 204 C462 274 378 316 272 276 L272 244 Z"/>
-                <path fill="#FFFFFF" d="M226 274 L126 420 L182 400 L210 444 L252 292 Z"/>
-                <path fill="#FFFFFF" d="M286 274 L386 420 L330 400 L302 444 L260 292 Z"/>
-                <circle cx="256" cy="258" r="36" fill="#FFFFFF"/>
-            </g>
-            <text x="46" y="25" font-family="sans-serif" font-size="22" font-weight="600" fill="#FFFFFF" fill-opacity="0.92">${siteName}</text>
-        </g>
-    </svg>`);
+    const h = React.createElement;
+    const overlayElement = h(
+        'div',
+        { tw: 'flex h-full w-full flex-col justify-between bg-transparent px-16 py-14 font-sans' },
+        h(
+            'div',
+            { tw: 'flex flex-col items-start' },
+            h(
+                'div',
+                { tw: 'flex items-center rounded-full bg-[#851B2B] px-6 py-2 text-[20px] font-bold text-white' },
+                eventLabel,
+            ),
+            h(
+                'div',
+                { tw: 'mt-8 text-[64px] font-bold leading-tight text-white' },
+                title,
+            ),
+            h(
+                'div',
+                { tw: 'mt-3 text-[28px] font-normal text-[#FCE7EB]' },
+                subtitle,
+            ),
+        ),
+        h(
+            'div',
+            { tw: 'flex flex-col items-start' },
+            guest
+                ? h(
+                      'div',
+                      { tw: 'mb-7 flex min-w-[480px] flex-col rounded-2xl border-l-8 border-[#851B2B] bg-white/95 px-7 py-5' },
+                      h('div', { tw: 'text-[20px] font-normal text-[#6E6E78]' }, 'Kepada Yth.'),
+                      h('div', { tw: 'mt-1 text-[34px] font-bold text-[#18181B]' }, guest),
+                  )
+                : null,
+            h(
+                'div',
+                { tw: 'flex items-center' },
+                h(
+                    'div',
+                    { tw: 'mr-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#851B2B]' },
+                    h(
+                        'svg',
+                        { width: 22, height: 22, viewBox: '0 0 512 512', fill: 'none' },
+                        h('path', { fill: '#FFFFFF', d: 'M240 244 C178 148 76 124 62 204 C50 274 134 316 240 276 L240 244 Z' }),
+                        h('path', { fill: '#FFFFFF', d: 'M272 244 C334 148 436 124 450 204 C462 274 378 316 272 276 L272 244 Z' }),
+                        h('path', { fill: '#FFFFFF', d: 'M226 274 L126 420 L182 400 L210 444 L252 292 Z' }),
+                        h('path', { fill: '#FFFFFF', d: 'M286 274 L386 420 L330 400 L302 444 L260 292 Z' }),
+                        h('circle', { cx: 256, cy: 258, r: 36, fill: '#FFFFFF' }),
+                    ),
+                ),
+                h('div', { tw: 'text-[22px] font-bold text-white' }, siteName),
+            ),
+        ),
+    );
+
+    const textLayerResponse = new ImageResponse(overlayElement, {
+        width,
+        height,
+        fonts: getOgFonts(),
+    });
+    const textLayerBuffer = Buffer.from(await textLayerResponse.arrayBuffer());
 
     return sharp(baseBuffer)
-        .composite([{ input: overlaySvg, top: 0, left: 0 }])
+        .composite([
+            { input: scrimSvg, top: 0, left: 0 },
+            { input: textLayerBuffer, top: 0, left: 0 },
+        ])
         .jpeg({ quality: 88, progressive: true })
         .toBuffer();
 }

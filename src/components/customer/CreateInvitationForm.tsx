@@ -3,10 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { slugify } from '@/lib/format';
+import { themeTierLabel } from '@/lib/themes';
 
 interface CreateInvitationFormProps {
     eventTypes: Array<{ id: number; name: string }>;
-    themes: Array<{ id: number; name: string; slug: string; eventTypeId: number | null; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    themes: Array<{ id: number; name: string; slug: string; eventTypeId: number | null; tierLevel: string; previewUrl: string | null }>;
 }
 
 export function CreateInvitationForm({ eventTypes, themes }: CreateInvitationFormProps) {
@@ -123,9 +124,8 @@ export function CreateInvitationForm({ eventTypes, themes }: CreateInvitationFor
                             </div>
                             <div className="p-2.5">
                                 <div className="truncate text-xs font-semibold">{t.name}</div>
-                                <div className="text-[10px] text-cocoa-500 dark:text-zinc-400">
-                                    {t.strikePrice && t.strikePrice > t.basePrice ? <span className="mr-1 line-through opacity-70">Rp {t.strikePrice.toLocaleString('id-ID')}</span> : null}
-                                    <span className="font-medium text-crimson-700 dark:text-crimson-300">Rp {t.basePrice.toLocaleString('id-ID')}</span>
+                                <div className="mt-0.5 text-[10px] font-medium text-crimson-700 dark:text-crimson-300">
+                                    Paket {themeTierLabel(t.tierLevel)}
                                 </div>
                             </div>
                         </button>

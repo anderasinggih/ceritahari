@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { activityLogs, invitations, orders, packages, themes, users } from '@/db/schema';
 import { getAdminShellBadges } from '@/lib/admin-shell';
 import { requireAdmin } from '@/lib/auth';
-import { formatRupiah, formatShortDate, formatShortTime } from '@/lib/format';
+import { formatDateTimeId, formatRupiah, formatShortDate, formatShortTime } from '@/lib/format';
 import { validateStaticQris } from '@/lib/qris';
 import { optionalSetting } from '@/lib/settings';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
@@ -153,7 +153,7 @@ export default async function AdminDashboardPage() {
                                     <div className="min-w-0">
                                         <div className="truncate text-xs font-semibold">{userMap.get(o.userId) || 'Pelanggan'}</div>
                                         <div className="mt-0.5 truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                            {o.orderCode} | {(o.packageId ? pkgMap.get(o.packageId) : null) || 'Tema'}
+                                            {o.orderCode} • {(o.packageId ? pkgMap.get(o.packageId) : null) || 'Tema'} • {formatDateTimeId(o.createdAt)}
                                         </div>
                                     </div>
                                     <div className="shrink-0 text-right">

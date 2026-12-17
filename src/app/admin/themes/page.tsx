@@ -25,6 +25,7 @@ export default async function AdminThemesPage() {
                     name: t.name,
                     slug: t.slug,
                     layoutStyle: t.layoutStyle,
+                    tierLevel: t.tierLevel,
                     basePrice: t.basePrice,
                     strikePrice: t.strikePrice,
                     photoPrice: t.photoPrice,

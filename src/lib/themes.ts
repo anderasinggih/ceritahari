@@ -106,6 +106,16 @@ export const MAP_STYLE_VARIANTS: Record<string, string> = {
     news: 'Peta Monokrom Koran',
 };
 
+export const THEME_TIERS = {
+    basic: 'Dasar',
+    plus: 'Lengkap',
+    exclusive: 'Prioritas',
+} as const;
+
+export function themeTierLabel(tier: string): string {
+    return THEME_TIERS[tier as keyof typeof THEME_TIERS] ?? 'Dasar';
+}
+
 export const FRESH_LAYOUTS = ['retro', 'mono', 'red_black', 'rose_garden', 'forest', 'ocean', 'photobooth', 'stage_3d', 'velocity_3d'] as const;
 
 export const SPECIAL_COVER_LAYOUTS = [

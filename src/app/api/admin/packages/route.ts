@@ -15,6 +15,13 @@ function parsePackageBody(body: Record<string, unknown>) {
         throw new Error('Nama, kode, deskripsi singkat, dan harga paket wajib valid.');
     }
 
+    const tiers = Array.isArray(body.allowedThemeTiersJson)
+        ? body.allowedThemeTiersJson.filter((t): t is string => t === 'basic' || t === 'plus' || t === 'exclusive')
+        : ['basic'];
+    if (tiers.length === 0) {
+        throw new Error('Pilih minimal satu kategori tema untuk paket ini.');
+    }
+
     return {
         code,
         name,
@@ -31,6 +38,7 @@ function parsePackageBody(body: Record<string, unknown>) {
         allowDigitalGift: Boolean(body.allowDigitalGift),
         allowQrCheckin: Boolean(body.allowQrCheckin),
         removeBranding: Boolean(body.removeBranding),
+        allowedThemeTiersJson: tiers,
         isFeatured: Boolean(body.isFeatured),
         isActive: body.isActive === undefined ? true : Boolean(body.isActive),
         sortOrder: parseInt(String(body.sortOrder ?? 0), 10) || 0,

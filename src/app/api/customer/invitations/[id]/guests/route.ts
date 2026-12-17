@@ -41,14 +41,13 @@ export async function GET(
 
     const { searchParams } = new URL(request.url);
     if (searchParams.get('export') === 'csv') {
-        const header = ['Nama', 'WhatsApp', 'Grup', 'Kuota', 'Status RSVP', 'Jumlah Hadir', 'Sesi', 'Catatan', 'Kode Check-in', 'Waktu Check-in'];
+        const header = ['Nama', 'WhatsApp', 'Kuota', 'Status RSVP', 'Jumlah Hadir', 'Sesi', 'Catatan', 'Kode Check-in', 'Waktu Check-in'];
         const lines = [
             header.join(','),
             ...rows.map((g) =>
                 [
                     g.name,
                     g.phone || '',
-                    g.groupLabel || '',
                     g.quota,
                     g.rsvpStatus,
                     g.attendingCount,

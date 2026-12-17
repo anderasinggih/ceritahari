@@ -6,6 +6,7 @@ import { eventTypes, musicTracks, packages, promos, testimonials, themes } from 
 import { getCurrentUser } from '@/lib/auth';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl, parseYouTubeId } from '@/lib/format';
+import { themeTierLabel } from '@/lib/themes';
 import { buildFooterFromMap, getAllSettingsMap, pickOptionalSetting, pickRequiredSetting } from '@/lib/settings';
 import { Ribbon } from '@/components/ui/Ribbon';
 import { SiteFooter } from '@/components/ui/SiteFooter';
@@ -122,10 +123,7 @@ export default async function LandingPage() {
             eventTypeName: et?.name ?? 'Semua Acara',
             styleToken: t.styleToken,
             layoutStyle: t.layoutStyle,
-            basePrice: t.basePrice,
-            strikePrice: t.strikePrice,
-            photoPrice: t.photoPrice,
-            videoPrice: t.videoPrice,
+            tierLevel: t.tierLevel,
             previewUrl: mediaUrl(t.previewImagePath),
             previewTitle: preview.title,
             previewSubtitle: preview.subtitle,
@@ -389,41 +387,41 @@ export default async function LandingPage() {
                 <section id="paket" className="apple-band bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
                         <div className="max-w-2xl">
-                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Harga per tema, pilih sesuai kebutuhan.</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Tanpa paket membingungkan. Pilih tema, tentukan mau pakai foto atau tidak, lalu tambah video kalau perlu.</p>
+                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Pilih paket yang pas untuk acaramu.</h2>
+                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Susun undanganmu secara gratis sampai selesai. Bayar sekali lewat QRIS saat siap dibagikan.</p>
                         </div>
 
                         <div className="mt-10 grid gap-5 md:grid-cols-3">
-                            {themeRows.slice(0, 3).map((t, idx) => {
-                                const hasStrike = !!t.strikePrice && t.strikePrice > t.basePrice;
-                                return (
-                                    <div key={t.id} className={`ui-card flex flex-col p-6 ${idx === 0 ? 'ring-2 ring-crimson-700' : ''}`}>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <h3 className="text-lg font-semibold">{t.name}</h3>
-                                            {hasStrike && <span className="ui-badge ui-badge-primary">Promo</span>}
-                                        </div>
-                                        <div className="mt-3 flex items-end gap-2">
-                                            {hasStrike && <span className="text-sm text-cocoa-400 line-through tabular-nums">{formatRupiah(t.strikePrice!)}</span>}
-                                            <div className="text-2xl font-semibold text-crimson-700 tabular-nums">{formatRupiah(t.basePrice)}</div>
-                                        </div>
-                                        <p className="mt-2 text-sm text-cocoa-600">Harga dasar tema. Tambah foto atau video sesuai kebutuhan.</p>
-                                        <div className="mt-4 flex-1 space-y-2 text-xs text-cocoa-700">
-                                            <ul className="space-y-1.5">
-                                                <li>Tanpa foto: fokus teks & jadwal</li>
-                                                <li>Add-on foto: +{formatRupiah(t.photoPrice)}</li>
-                                                <li>Add-on video: +{formatRupiah(t.videoPrice)}</li>
-                                                <li>RSVP, ucapan, dan peta lokasi</li>
-                                                <li>Bayar QRIS, aktif setelah verifikasi</li>
-                                            </ul>
-                                        </div>
-                                        <Link href={createUrl} className={`ui-btn mt-6 w-full ${idx === 0 ? 'ui-btn-primary' : 'ui-btn-secondary'}`}>
-                                            {user ? 'Pilih Tema' : 'Mulai Gratis'}
-                                        </Link>
+                            {pkgRows.map((pkg) => (
+                                <div key={pkg.id} className={`ui-card flex flex-col p-6 ${pkg.isFeatured ? 'ring-2 ring-crimson-700' : ''}`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <h3 className="text-lg font-semibold">{pkg.name}</h3>
+                                        {pkg.isFeatured && <span className="ui-badge ui-badge-primary">Populer</span>}
                                     </div>
-                                );
-                            })}
+                                    <div className="mt-3 text-2xl font-semibold text-crimson-700 tabular-nums">{formatRupiah(pkg.price)}</div>
+                                    <p className="mt-2 text-sm text-cocoa-600">{pkg.tagline}</p>
+                                    <div className="mt-4 flex-1 space-y-2 text-xs text-cocoa-700">
+                                        <ul className="space-y-1.5">
+                                            <li>Masa aktif {pkg.activeDays ? `${pkg.activeDays} hari` : 'selamanya'}</li>
+                                            <li>{pkg.maxGuests ? `Maksimal ${new Intl.NumberFormat('id-ID').format(pkg.maxGuests)} tamu` : 'Tamu tanpa batas'}</li>
+                                            <li>Galeri maks {pkg.maxGalleryPhotos} foto</li>
+                                            <li>Tema: {(pkg.allowedThemeTiersJson ?? []).map(themeTierLabel).join(', ')}</li>
+                                            <li className={pkg.allowRsvp ? '' : 'text-cocoa-400 line-through'}>RSVP, Ucapan &amp; Reaksi</li>
+                                            <li className={pkg.allowYoutubeMusic ? '' : 'text-cocoa-400 line-through'}>Musik YouTube (Audio Saja)</li>
+                                            <li className={pkg.allowDigitalGift ? '' : 'text-cocoa-400 line-through'}>Amplop Digital &amp; QRIS</li>
+                                            <li className={pkg.allowCustomMusic ? '' : 'text-cocoa-400 line-through'}>Unggah Musik Sendiri</li>
+                                            <li className={pkg.allowCoverVideo ? '' : 'text-cocoa-400 line-through'}>Video Sampul Looping</li>
+                                            <li className={pkg.allowQrCheckin ? '' : 'text-cocoa-400 line-through'}>QR Check-in Tamu di Lokasi</li>
+                                            <li className={pkg.removeBranding ? '' : 'text-cocoa-400 line-through'}>Tanpa Watermark {siteName}</li>
+                                        </ul>
+                                    </div>
+                                    <Link href={createUrl} className={`ui-btn ui-btn-md mt-8 w-full ${pkg.isFeatured ? 'ui-btn-primary' : 'ui-btn-secondary'}`}>
+                                        Pilih {pkg.name}
+                                    </Link>
+                                </div>
+                            ))}
                         </div>
-                        <p className="mt-5 text-xs text-cocoa-500">Harga final dihitung dari tema + pilihan foto/video. Kode unik QRIS dibuat otomatis.</p>
+                        <p className="mt-5 text-xs text-cocoa-500">Tema kategori Prioritas otomatis menggunakan Paket Prioritas saat pembayaran.</p>
                     </div>
                 </section>
 
