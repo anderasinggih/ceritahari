@@ -434,6 +434,15 @@ Alpine.data('invitationExperience', (config) => ({
     youtubeId: config.youtubeId || '',
     startSeconds: Number(config.startSeconds || 0),
     isEnvelope: Boolean(config.isEnvelope),
+    swipeOnly: Boolean(config.swipeOnly),
+    tearAnims: [],
+    tearReady: false,
+    tearDragging: false,
+    tearMoved: false,
+    tearStartX: 0,
+    tearBase: 0,
+    tearMax: 1,
+    tearDone: false,
     ytPlayer: null,
     ytReady: false,
     pendingPlay: false,
@@ -482,7 +491,7 @@ Alpine.data('invitationExperience', (config) => ({
             this.stopAutoScroll();
             return;
         }
-        if (this.armed && !this.opened && event.deltaY > 24) {
+        if (!this.swipeOnly && this.armed && !this.opened && event.deltaY > 24) {
             this.openInvitation(true);
         }
     },
@@ -494,9 +503,102 @@ Alpine.data('invitationExperience', (config) => ({
     },
     onTouchMove(event) {
         const currentY = event.touches?.[0]?.clientY || 0;
-        if (this.armed && !this.opened && this.touchStartY - currentY > 36) {
+        if (!this.swipeOnly && this.armed && !this.opened && this.touchStartY - currentY > 36) {
             this.openInvitation(true);
         }
+    },
+    tearSetup() {
+        if (this.tearReady || !this.$refs.stub || !this.$refs.swipeTrack || !this.$refs.swipeHandle) {
+            return;
+        }
+        const track = this.$refs.swipeTrack;
+        const handle = this.$refs.swipeHandle;
+        this.tearMax = Math.max(1, track.clientWidth - handle.offsetWidth - 8);
+        const make = (el, frames) => {
+            const anim = el.animate(frames, { duration: 1000, fill: 'both', easing: 'linear' });
+            anim.pause();
+            anim.currentTime = 0;
+            return anim;
+        };
+        this.tearAnims = [
+            make(handle, [{ transform: 'translateX(0px)' }, { transform: `translateX(${this.tearMax}px)` }]),
+            make(this.$refs.rip, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }]),
+            make(this.$refs.swipeLabel, [
+                { opacity: 1, offset: 0 },
+                { opacity: 0, offset: 0.35 },
+                { opacity: 0, offset: 1 },
+            ]),
+            make(this.$refs.stub, [
+                { transform: 'translateY(0px) rotate(0deg)', opacity: 1, offset: 0 },
+                { transform: 'translateY(0px) rotate(0deg)', opacity: 1, offset: 0.4 },
+                { transform: 'translateY(52px) rotate(-5deg)', opacity: 0.3, offset: 1 },
+            ]),
+            make(this.$refs.ticketTop, [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }]),
+        ];
+        this.tearReady = true;
+    },
+    tearProgress() {
+        return this.tearAnims.length ? Number(this.tearAnims[0].currentTime || 0) / 1000 : 0;
+    },
+    setTear(value) {
+        const clamped = Math.min(1, Math.max(0, value));
+        this.tearAnims.forEach((anim) => {
+            anim.currentTime = clamped * 1000;
+        });
+    },
+    tearStart(event) {
+        if (this.opened || this.openingBusy || this.tearDone) return;
+        this.tearSetup();
+        if (!this.tearReady) return;
+        this.tearAnims.forEach((anim) => anim.pause());
+        this.tearDragging = true;
+        this.tearMoved = false;
+        this.tearStartX = event.clientX;
+        this.tearBase = this.tearProgress();
+        event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    tearMove(event) {
+        if (!this.tearDragging) return;
+        const dx = event.clientX - this.tearStartX;
+        if (Math.abs(dx) > 3) {
+            this.tearMoved = true;
+        }
+        this.setTear(this.tearBase + dx / this.tearMax);
+    },
+    tearEnd(event) {
+        if (!this.tearDragging) return;
+        this.tearDragging = false;
+        try {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        } catch {
+            this.tearDragging = false;
+        }
+        if (!this.tearMoved || this.tearProgress() >= 0.78) {
+            this.tearComplete();
+            return;
+        }
+        this.tearRelease();
+    },
+    tearRelease() {
+        this.tearAnims.forEach((anim) => {
+            anim.playbackRate = -1.8;
+            anim.play();
+        });
+    },
+    tearComplete() {
+        if (this.tearDone || this.opened || this.openingBusy) return;
+        this.tearSetup();
+        if (!this.tearReady) {
+            this.openInvitation();
+            return;
+        }
+        this.tearDone = true;
+        const remaining = (1 - this.tearProgress()) * 1000;
+        this.tearAnims.forEach((anim) => {
+            anim.playbackRate = 1;
+            anim.play();
+        });
+        window.setTimeout(() => this.openInvitation(), Math.max(120, remaining));
     },
     startAudio() {
         if (this.youtubeId) {
@@ -593,6 +695,223 @@ Alpine.data('invitationExperience', (config) => ({
                 this.startAutoScroll();
             });
         }, this.isEnvelope ? (fromScroll ? 780 : 920) : 460);
+    },
+}));
+
+const RIBBON_LOGO_PATHS = [
+    'M18 17.5C14.5 11.2 8.2 9.4 6.6 13.4C5.1 17.1 10.6 20.6 18 17.5Z',
+    'M18 17.5C21.5 11.2 27.8 9.4 29.4 13.4C30.9 17.1 25.4 20.6 18 17.5Z',
+    'M18 17.5C15.8 22.8 12.6 26.8 9.2 30.2',
+    'M18 17.5C20.2 22.8 23.4 26.8 26.8 30.2',
+];
+
+function drawRibbonLogo(ctx, cx, cy, size, color) {
+    const scale = size / 26;
+    ctx.save();
+    ctx.translate(cx - 18 * scale, cy - 20 * scale);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    RIBBON_LOGO_PATHS.forEach((d) => ctx.stroke(new Path2D(d)));
+    ctx.beginPath();
+    ctx.arc(18, 17.5, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+Alpine.data('guestQr', (token, guestName) => ({
+    token,
+    guestName,
+    async init() {
+        const canvas = this.$refs.canvas;
+        if (!canvas) return;
+        await QRCode.toCanvas(canvas, this.token, {
+            width: 440,
+            margin: 2,
+            errorCorrectionLevel: 'H',
+            color: { dark: '#18181b', light: '#ffffff' },
+        });
+        canvas.removeAttribute('style');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const box = canvas.width * 0.22;
+        const x = (canvas.width - box) / 2;
+        const y = (canvas.height - box) / 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(x, y, box, box, box * 0.22);
+        ctx.fill();
+        drawRibbonLogo(ctx, canvas.width / 2, canvas.height / 2, box * 0.78, '#851b2b');
+    },
+    download() {
+        const canvas = this.$refs.canvas;
+        if (!canvas) return;
+        const link = document.createElement('a');
+        link.download = `tiket-${this.guestName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    },
+}));
+
+Alpine.data('qrScanner', (config) => ({
+    open: false,
+    stream: null,
+    rafId: null,
+    frame: 0,
+    lock: false,
+    phase: 'idle',
+    errorMessage: '',
+    manualCode: '',
+    result: null,
+    checkedIn: Number(config.checkedIn || 0),
+    total: Number(config.total || 0),
+    dismissTimer: null,
+    async start() {
+        this.open = true;
+        this.phase = 'starting';
+        this.result = null;
+        this.errorMessage = '';
+        try {
+            this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            const video = this.$refs.video;
+            video.srcObject = this.stream;
+            await video.play();
+            this.phase = 'scanning';
+            this.loop();
+        } catch {
+            this.phase = 'denied';
+            this.errorMessage = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau ketik kode tamu di bawah.';
+        }
+    },
+    stop() {
+        this.open = false;
+        this.phase = 'idle';
+        if (this.rafId) {
+            window.cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+        if (this.dismissTimer) {
+            window.clearTimeout(this.dismissTimer);
+            this.dismissTimer = null;
+        }
+        if (this.stream) {
+            this.stream.getTracks().forEach((track) => track.stop());
+            this.stream = null;
+        }
+        this.result = null;
+        this.lock = false;
+    },
+    loop() {
+        if (!this.open) return;
+        const video = this.$refs.video;
+        const canvas = this.$refs.sampler;
+        if (video && canvas && video.readyState >= 2 && !this.lock) {
+            this.frame += 1;
+            if (this.frame % 3 === 0) {
+                const width = 480;
+                const height = Math.round((video.videoHeight / video.videoWidth) * width) || 360;
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                if (ctx) {
+                    ctx.drawImage(video, 0, 0, width, height);
+                    const data = ctx.getImageData(0, 0, width, height);
+                    const code = jsQR(data.data, data.width, data.height, { inversionAttempts: 'dontInvert' });
+                    if (code && code.data) {
+                        this.submit(code.data.trim());
+                    }
+                }
+            }
+        }
+        this.rafId = window.requestAnimationFrame(() => this.loop());
+    },
+    submitManual() {
+        const code = this.manualCode.trim();
+        if (code === '') return;
+        this.manualCode = '';
+        this.submit(code);
+    },
+    beep(ok) {
+        try {
+            const audio = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = ok ? 880 : 240;
+            gain.gain.value = 0.08;
+            osc.connect(gain);
+            gain.connect(audio.destination);
+            osc.start();
+            osc.stop(audio.currentTime + (ok ? 0.16 : 0.3));
+        } catch {
+            return;
+        }
+        if (navigator.vibrate) {
+            navigator.vibrate(ok ? 60 : [80, 60, 80]);
+        }
+    },
+    async submit(token) {
+        if (this.lock) return;
+        this.lock = true;
+        try {
+            const res = await fetch(config.url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                },
+                body: JSON.stringify({ checkin_token: token }),
+            });
+            const data = await res.json();
+            this.result = data;
+            if (typeof data.checked_in === 'number') {
+                this.checkedIn = data.checked_in;
+            }
+            this.beep(data.status === 'ok');
+        } catch {
+            this.result = { status: 'error', message: 'Koneksi bermasalah. Coba pindai lagi.' };
+            this.beep(false);
+        }
+        this.dismissTimer = window.setTimeout(() => this.dismissResult(), scanDismissDelay(this.result));
+    },
+    dismissResult() {
+        this.result = null;
+        this.lock = false;
+        if (this.dismissTimer) {
+            window.clearTimeout(this.dismissTimer);
+            this.dismissTimer = null;
+        }
+    },
+}));
+
+function scanDismissDelay(result) {
+    return result && result.status === 'ok' ? 4200 : 3000;
+}
+
+Alpine.data('landingNav', () => ({
+    navOpen: false,
+    floating: false,
+    panelOpen: false,
+    rafId: null,
+    init() {
+        this.update();
+        window.addEventListener('scroll', () => {
+            if (this.rafId !== null) return;
+            this.rafId = window.requestAnimationFrame(() => {
+                this.rafId = null;
+                this.update();
+            });
+        }, { passive: true });
+    },
+    update() {
+        this.floating = window.scrollY > 320;
+        if (!this.floating) {
+            this.panelOpen = false;
+        }
     },
 }));
 

@@ -3,8 +3,6 @@
     use App\Services\Themes\ThemeTemplateCatalog;
     use App\Support\MoneyFormatter;
 
-    $waDigits = preg_replace('/[^0-9]/', '', $adminWhatsapp);
-    $waIntl = str_starts_with($waDigits, '0') ? '62'.substr($waDigits, 1) : $waDigits;
     $featuredTheme = $themes->firstWhere('code', 'crimson-ribbon') ?? $themes->first();
     $koranTheme = $themes->firstWhere('code', 'koran-pernikahan');
     $boardingTheme = $themes->firstWhere('code', 'boarding-pass');
@@ -17,58 +15,111 @@
     $hasLandingMusic = ($landingAudioUrl ?? null) !== null || ($landingYoutubeId ?? null) !== null;
 @endphp
 <x-layouts.public :title="$siteTagline" :siteName="$siteName">
-    <header x-data="{ navOpen: false }" class="sticky top-0 z-40 bg-white/95 shadow-[0_1px_0_rgba(133,27,43,0.08)]">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <a href="{{ route('landing') }}" class="flex items-center">
-                <x-ui.brand-logo variant="crimson" size="md" />
-            </a>
+    <div x-data="landingNav" x-on:keydown.escape.window="panelOpen = false; navOpen = false">
+        <header class="relative z-40 bg-white shadow-[0_1px_0_rgba(133,27,43,0.08)]">
+            <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+                <a href="{{ route('landing') }}" class="flex items-center">
+                    <x-ui.brand-logo variant="crimson" size="md" />
+                </a>
 
-            <nav class="hidden items-center gap-8 text-sm font-medium text-cocoa-700 md:flex">
-                <a href="#cerita" class="transition hover:text-crimson-700">Preview</a>
-                <a href="#tema" class="transition hover:text-crimson-700">Tema</a>
-                <a href="#fitur" class="transition hover:text-crimson-700">Fitur</a>
-                <a href="#paket" class="transition hover:text-crimson-700">Harga</a>
-                <a href="#faq" class="transition hover:text-crimson-700">FAQ</a>
-            </nav>
+                <nav class="hidden items-center gap-8 text-sm font-medium text-cocoa-700 md:flex">
+                    <a href="#cerita" class="transition hover:text-crimson-700">Preview</a>
+                    <a href="#tema" class="transition hover:text-crimson-700">Tema</a>
+                    <a href="#fitur" class="transition hover:text-crimson-700">Fitur</a>
+                    <a href="#paket" class="transition hover:text-crimson-700">Harga</a>
+                    <a href="#faq" class="transition hover:text-crimson-700">FAQ</a>
+                </nav>
 
-            <div class="hidden items-center gap-3 text-sm md:flex">
-                @auth
-                    <x-ui.button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')" size="sm">
-                        Dashboard
-                    </x-ui.button>
-                @else
-                    <a href="{{ route('login') }}" class="px-3 py-2 font-medium text-cocoa-700 transition hover:text-crimson-700">Masuk</a>
-                    <x-ui.button :href="route('register')" size="sm">Buat Gratis</x-ui.button>
-                @endauth
+                <div class="hidden items-center gap-3 text-sm md:flex">
+                    @auth
+                        <x-ui.button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')" size="sm">
+                            Dashboard
+                        </x-ui.button>
+                    @else
+                        <a href="{{ route('login') }}" class="px-3 py-2 font-medium text-cocoa-700 transition hover:text-crimson-700">Masuk</a>
+                        <x-ui.button :href="route('register')" size="sm">Buat Gratis</x-ui.button>
+                    @endauth
+                </div>
+
+                <div class="flex items-center gap-2 md:hidden">
+                    @auth
+                        <x-ui.button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')" size="sm">Dashboard</x-ui.button>
+                    @else
+                        <x-ui.button :href="route('register')" size="sm">Buat</x-ui.button>
+                    @endauth
+                    <button type="button" x-on:click="navOpen = !navOpen" aria-label="Buka menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-crimson-50 text-crimson-800">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <div class="flex items-center gap-2 md:hidden">
-                @auth
-                    <x-ui.button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')" size="sm">Dashboard</x-ui.button>
-                @else
-                    <x-ui.button :href="route('register')" size="sm">Buat</x-ui.button>
-                @endauth
-                <button type="button" x-on:click="navOpen = !navOpen" aria-label="Buka menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-crimson-50 text-crimson-800">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-                    </svg>
-                </button>
+            <div x-show="navOpen" x-cloak class="bg-white px-4 py-4 shadow-lg md:hidden">
+                <div class="flex flex-col gap-1 text-sm font-medium text-cocoa-800">
+                    <a href="#cerita" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Preview</a>
+                    <a href="#tema" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Pilihan Tema</a>
+                    <a href="#fitur" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Fitur</a>
+                    <a href="#paket" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Harga</a>
+                    <a href="#faq" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">FAQ</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="mt-2 rounded-lg bg-crimson-50 px-3 py-2.5 text-center font-medium text-crimson-800">Masuk</a>
+                    @endguest
+                </div>
+            </div>
+        </header>
+
+        <div
+            x-show="floating"
+            x-cloak
+            x-transition.opacity.duration.250ms
+            class="fixed top-4 right-4 z-50 flex flex-col items-end"
+        >
+            <button
+                type="button"
+                x-on:click="panelOpen = !panelOpen"
+                :aria-expanded="panelOpen ? 'true' : 'false'"
+                class="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-md transition hover:bg-crimson-50 hover:text-crimson-800"
+            >
+                <svg x-show="!panelOpen" class="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                <svg x-show="panelOpen" x-cloak class="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span x-text="panelOpen ? 'Tutup' : 'Menu'"></span>
+            </button>
+
+            <div
+                x-show="panelOpen"
+                x-cloak
+                x-transition.opacity.duration.200ms
+                x-on:click.outside="panelOpen = false"
+                class="mt-2.5 w-60 overflow-hidden rounded-2xl bg-white/98 p-3 text-sm text-cocoa-900 shadow-2xl ring-1 ring-black/10 backdrop-blur-md"
+            >
+                <div class="border-b border-cream-300 px-2 pb-2.5">
+                    <a href="{{ route('landing') }}" x-on:click="panelOpen = false">
+                        <x-ui.brand-logo variant="crimson" size="sm" />
+                    </a>
+                </div>
+                <nav class="mt-2 flex flex-col gap-0.5 font-medium">
+                    <a href="#cerita" x-on:click="panelOpen = false" class="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Preview</a>
+                    <a href="#tema" x-on:click="panelOpen = false" class="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Tema</a>
+                    <a href="#fitur" x-on:click="panelOpen = false" class="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Fitur</a>
+                    <a href="#paket" x-on:click="panelOpen = false" class="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">Harga</a>
+                    <a href="#faq" x-on:click="panelOpen = false" class="rounded-xl px-3 py-2 transition hover:bg-crimson-50 hover:text-crimson-700">FAQ</a>
+                </nav>
+                <div class="mt-2.5 flex flex-col gap-2 border-t border-cream-300 pt-2.5">
+                    @auth
+                        <x-ui.button :href="auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.dashboard')" size="sm" class="w-full">Dashboard</x-ui.button>
+                    @else
+                        <x-ui.button :href="route('register')" size="sm" class="w-full">Buat Gratis</x-ui.button>
+                        <a href="{{ route('login') }}" class="rounded-xl bg-crimson-50 py-2 text-center text-xs font-medium text-crimson-800 transition hover:bg-crimson-100">Masuk</a>
+                    @endauth
+                </div>
             </div>
         </div>
-
-        <div x-show="navOpen" x-cloak class="bg-white px-4 py-4 shadow-lg md:hidden">
-            <div class="flex flex-col gap-1 text-sm font-medium text-cocoa-800">
-                <a href="#cerita" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Preview</a>
-                <a href="#tema" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Pilihan Tema</a>
-                <a href="#fitur" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Fitur</a>
-                <a href="#paket" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Harga</a>
-                <a href="#faq" x-on:click="navOpen = false" class="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">FAQ</a>
-                @guest
-                    <a href="{{ route('login') }}" class="mt-2 rounded-lg bg-crimson-50 px-3 py-2.5 text-center font-medium text-crimson-800">Masuk</a>
-                @endguest
-            </div>
-        </div>
-    </header>
+    </div>
 
     <main>
         <section class="apple-band relative overflow-hidden bg-white">
@@ -381,6 +432,7 @@
                         @php
                             $previewMeta = DemoContentFactory::cardPreviewForTheme($theme);
                             $conceptText = ThemeTemplateCatalog::conceptLabel($theme->layout_style ?? 'editorial');
+                            $photoTone = ThemeTemplateCatalog::photoToneClass($theme->layout_style ?? 'editorial');
                         @endphp
                         <article
                             x-reveal
@@ -389,7 +441,7 @@
                         >
                             <div class="relative aspect-[4/5] w-full overflow-hidden inv-canvas">
                                 @if ($theme->preview_image_path)
-                                    <img src="{{ str_starts_with($theme->preview_image_path, 'images/') ? asset($theme->preview_image_path) : asset('storage/'.$theme->preview_image_path) }}" alt="Tema {{ $theme->name }}" loading="lazy" class="h-full w-full object-cover transition duration-500 hover:scale-105">
+                                    <img src="{{ str_starts_with($theme->preview_image_path, 'images/') ? asset($theme->preview_image_path) : asset('storage/'.$theme->preview_image_path) }}" alt="Tema {{ $theme->name }}" loading="lazy" class="{{ $photoTone }} h-full w-full object-cover transition duration-500 hover:scale-105">
                                     <div class="inv-cover-scrim absolute inset-0 flex flex-col justify-between p-4 text-white">
                                         <div class="flex items-start justify-between gap-2">
                                             <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-cocoa-900">
@@ -639,22 +691,5 @@
         </div>
     @endif
 
-    <footer class="bg-cocoa-950 text-crimson-100">
-        <div class="h-1 w-full bg-crimson-700"></div>
-        <div class="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-12 text-sm sm:px-6 md:flex-row md:items-center">
-            <div>
-                <x-ui.brand-logo variant="light" size="md" />
-                <p class="mt-3 max-w-md text-xs leading-relaxed text-white/75">{{ $footerNote }}</p>
-            </div>
-            <div class="flex flex-col gap-2 text-xs text-white/80 sm:flex-row sm:items-center sm:gap-6">
-                <span>Email: {{ $supportEmail }}</span>
-                <a href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.chat.index') : route('customer.chat.index')) : route('login') }}" class="inline-flex items-center gap-1.5 font-medium text-white underline underline-offset-4">
-                    Chat Admin Langsung
-                </a>
-                <a href="https://wa.me/{{ $waIntl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-white underline underline-offset-4">
-                    WhatsApp ({{ $adminWhatsapp }})
-                </a>
-            </div>
-        </div>
-    </footer>
+    <x-ui.site-footer />
 </x-layouts.public>

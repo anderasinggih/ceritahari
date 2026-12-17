@@ -2,6 +2,7 @@
 
 namespace App\Services\Invitations;
 
+use App\Exceptions\GuestAlreadyCheckedInException;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Services\Settings\SettingService;
@@ -90,7 +91,7 @@ class GuestService
         }
 
         if ($guest->checked_in_at !== null) {
-            throw new RuntimeException("Tamu {$guest->name} sudah check-in pada {$guest->checked_in_at->format('d M Y H:i')}.");
+            throw new GuestAlreadyCheckedInException($guest);
         }
 
         $guest->update(['checked_in_at' => now()]);

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Exceptions\GuestAlreadyCheckedInException;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\Wish;
 use App\Services\Invitations\GuestExportService;
 use App\Services\Invitations\GuestService;
 use App\Services\Settings\SettingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -93,7 +95,7 @@ class GuestStudioController extends Controller
         return back()->with('status', 'Tamu berhasil dihapus.');
     }
 
-    public function checkIn(Request $request, Invitation $invitation): RedirectResponse
+    public function checkIn(Request $request, Invitation $invitation): RedirectResponse|JsonResponse
     {
         $this->authorizeOwnership($request, $invitation);
 
@@ -103,8 +105,32 @@ class GuestStudioController extends Controller
 
         try {
             $guest = $this->guestService->checkInByToken($invitation->load('package'), $validated['checkin_token']);
-        } catch (RuntimeException $e) {
+        } catch (GuestAlreadyCheckedInException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'duplicate',
+                    'message' => $e->getMessage(),
+                    'guest' => $this->guestPayload($e->guest),
+                    'checked_in' => $invitation->guests()->whereNotNull('checked_in_at')->count(),
+                ], 409);
+            }
+
             return back()->with('error', $e->getMessage());
+        } catch (RuntimeException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => "Check-in berhasil untuk {$guest->name}.",
+                'guest' => $this->guestPayload($guest),
+                'checked_in' => $invitation->guests()->whereNotNull('checked_in_at')->count(),
+            ]);
         }
 
         return back()->with('status', "Check-in berhasil untuk {$guest->name}.");
@@ -132,6 +158,16 @@ class GuestStudioController extends Controller
         $wish->delete();
 
         return back()->with('status', 'Ucapan berhasil dihapus.');
+    }
+
+    private function guestPayload(Guest $guest): array
+    {
+        return [
+            'name' => $guest->name,
+            'group' => $guest->group_label ?: 'Umum',
+            'pax' => $guest->rsvp_status === 'attending' && $guest->attending_count > 0 ? $guest->attending_count : $guest->quota,
+            'time' => $guest->checked_in_at?->format('H:i'),
+        ];
     }
 
     private function authorizeOwnership(Request $request, Invitation $invitation): void

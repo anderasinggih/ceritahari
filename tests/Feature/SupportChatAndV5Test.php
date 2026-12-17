@@ -76,7 +76,8 @@ class SupportChatAndV5Test extends TestCase
             ->assertOk()
             ->assertSee('ticket-stub-half')
             ->assertSee('plane-icon-fly')
-            ->assertSee('Sobek &amp; Buka Tiket', false);
+            ->assertSee('ticket-swipe-track')
+            ->assertSee('Geser ke kanan untuk menyobek tiket');
 
         $this->get('/demo/nikahflix')
             ->assertOk()

@@ -19,7 +19,32 @@ class ThemeTemplateCatalog
             'theme-monochrome-ink' => 'Coklat Espresso (Espresso & Krem)',
             'theme-nikahflix' => 'Nikahflix Cinema (Gelap & Merah Sinema)',
             'theme-playlist-cinta' => 'Playlist Cinta (Gelap & Hijau Musik)',
+            'theme-retro' => 'Retro Kaset (Krem, Jingga & Biru Tua)',
+            'theme-bw' => 'Hitam Putih (Putih & Hitam Pekat)',
+            'theme-redblack' => 'Merah Hitam (Hitam & Merah Tajam)',
+            'theme-rose-garden' => 'Taman Mawar (Putih Blush & Mawar)',
+            'theme-forest' => 'Hutan Alam (Hijau Daun & Krem)',
+            'theme-ocean' => 'Ombak Laut (Biru Laut & Putih Pasir)',
         ];
+    }
+
+    public static function freshLayouts(): array
+    {
+        return ['retro', 'mono', 'red_black', 'rose_garden', 'forest', 'ocean'];
+    }
+
+    public static function specialCoverLayouts(): array
+    {
+        return array_merge(['newspaper', 'boarding_pass', 'netflix', 'spotify'], self::freshLayouts());
+    }
+
+    public static function photoToneClass(string $layoutStyle): string
+    {
+        return match ($layoutStyle) {
+            'mono' => 'photo-tone-mono',
+            'retro' => 'photo-tone-retro',
+            default => '',
+        };
     }
 
     public static function layoutStyles(): array
@@ -33,6 +58,12 @@ class ThemeTemplateCatalog
             'tasyakuran' => 'Tasyakuran Aqiqah & Khitanan',
             'party_poster' => 'Poster Ulang Tahun',
             'minimal_event' => 'Agenda Acara Umum',
+            'retro' => 'Retro Kaset',
+            'mono' => 'Hitam Putih Editorial',
+            'red_black' => 'Poster Merah Hitam',
+            'rose_garden' => 'Taman Mawar',
+            'forest' => 'Hutan Alam',
+            'ocean' => 'Ombak Laut',
         ];
     }
 
@@ -154,6 +185,7 @@ class ThemeTemplateCatalog
             'theme-monochrome-ink',
             'theme-nikahflix',
             'theme-playlist-cinta',
+            'theme-redblack',
         ], true);
     }
 
@@ -167,6 +199,12 @@ class ThemeTemplateCatalog
             'tasyakuran' => 'Aqiqah & Khitanan',
             'party_poster' => 'Ulang Tahun',
             'minimal_event' => 'Acara Umum',
+            'retro' => 'Konsep Retro',
+            'mono' => 'Konsep Hitam Putih',
+            'red_black' => 'Konsep Merah Hitam',
+            'rose_garden' => 'Konsep Mawar',
+            'forest' => 'Konsep Alam',
+            'ocean' => 'Konsep Laut',
             default => 'Editorial',
         };
     }

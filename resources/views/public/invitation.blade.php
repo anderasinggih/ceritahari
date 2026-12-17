@@ -1,4 +1,6 @@
 @php
+    $freshLayouts = \App\Services\Themes\ThemeTemplateCatalog::freshLayouts();
+    $specialCovers = \App\Services\Themes\ThemeTemplateCatalog::specialCoverLayouts();
     $coverSection = $invitation->sections->firstWhere('section_key', 'cover');
     $coverContent = $coverSection?->content_json ?? [];
     $coverHeading = ! empty($coverContent['heading']) ? $coverContent['heading'] : $invitation->title;
@@ -35,7 +37,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="{{ $invitation->theme->style_token }} inv-stage min-h-screen font-sans antialiased">
+<body class="{{ $invitation->theme->style_token }} inv-lay-{{ $layoutStyle }} inv-stage min-h-screen font-sans antialiased">
     @if ($isPreview)
         <div class="fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
             <div class="mx-auto flex max-w-[440px] items-center justify-between gap-2">
@@ -58,7 +60,8 @@
             audioUrl: @js($audioUrl),
             youtubeId: @js($youtubeVideoId),
             startSeconds: @js($youtubeStartSeconds),
-            isEnvelope: @js(($openingVariant === 'envelope' && ! in_array($layoutStyle, ['netflix', 'spotify', 'newspaper', 'boarding_pass'], true)) || $layoutStyle === 'boarding_pass')
+            isEnvelope: @js(($openingVariant === 'envelope' && ! in_array($layoutStyle, $specialCovers, true)) || $layoutStyle === 'boarding_pass'),
+            swipeOnly: @js($layoutStyle === 'boarding_pass')
         })"
         x-on:wheel="onWheelTrigger($event)"
         x-on:touchstart="onTouchStart($event)"
@@ -91,7 +94,9 @@
             </div>
         @endif
 
-        @if ($openingVariant === 'ribbon_curtain' && ! in_array($layoutStyle, ['newspaper', 'boarding_pass', 'netflix', 'spotify'], true))
+        <x-ui.theme-decor :layout="$layoutStyle" />
+
+        @if ($openingVariant === 'ribbon_curtain' && ! in_array($layoutStyle, $specialCovers, true))
             <div :class="envStage >= 1 ? 'curtain-left-open' : ''" class="curtain-panel curtain-left"></div>
             <div :class="envStage >= 1 ? 'curtain-right-open' : ''" class="curtain-panel curtain-right"></div>
         @endif
@@ -186,7 +191,7 @@
                     @endif
                     <div class="relative z-10 flex min-h-dvh flex-col justify-center px-5 py-10">
                         <div class="ticket-card">
-                            <div :class="envStage >= 1 ? 'ticket-top-opened' : ''" class="ticket-top-half">
+                            <div x-ref="ticketTop" class="ticket-top-half">
                                 <div class="bg-crimson-700 px-5 py-3.5 text-white">
                                     <div class="flex items-center justify-between text-xs font-medium">
                                         <span>Boarding Pass</span>
@@ -239,17 +244,223 @@
                                 </div>
                             </div>
 
-                            <div :class="envStage >= 1 ? 'ticket-stub-torn' : ''" class="ticket-stub-half ticket-tear px-5 py-4">
+                            <div class="ticket-stub-half ticket-tear px-5 py-4" x-ref="stub">
+                                <span class="ticket-rip" x-ref="rip"></span>
                                 <div class="ticket-barcode"></div>
                                 <div class="mt-4">
-                                    <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn w-full rounded-xl py-3 text-sm font-semibold">
-                                        Sobek &amp; Buka Tiket
-                                    </button>
+                                    <div x-show="!opened" class="ticket-swipe-track" x-ref="swipeTrack">
+                                        <span class="ticket-swipe-label" x-ref="swipeLabel">Geser ke kanan untuk menyobek tiket</span>
+                                        <button
+                                            type="button"
+                                            x-ref="swipeHandle"
+                                            aria-label="Geser ke kanan untuk menyobek tiket"
+                                            class="ticket-swipe-handle"
+                                            x-on:pointerdown="tearStart($event)"
+                                            x-on:pointermove="tearMove($event)"
+                                            x-on:pointerup="tearEnd($event)"
+                                            x-on:pointercancel="tearEnd($event)"
+                                            x-on:keydown.enter.prevent="tearComplete()"
+                                        >
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                        </button>
+                                    </div>
                                     <div x-show="opened" x-cloak class="text-center text-xs inv-muted">Geser ke bawah untuk jadwal</div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                @elseif ($layoutStyle === 'retro')
+                    <div class="relative z-10 flex min-h-dvh flex-col justify-center px-6 py-12">
+                        <div class="retro-cassette">
+                            <div class="retro-stripes"><span></span><span></span><span></span></div>
+                            <div class="flex items-center justify-between text-[11px] font-semibold">
+                                <span>{{ $invitation->eventType->name }}</span>
+                                <span class="tabular-nums">{{ $eventYear }}</span>
+                            </div>
+                            <div class="retro-window mt-3">
+                                <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="h-52 w-full object-cover" />
+                            </div>
+                            <h1 class="mt-4 text-3xl font-semibold leading-tight tracking-tight">{{ $coverHeading }}</h1>
+                            @if ($coverSubheading !== '')
+                                <p class="inv-muted mt-1 text-xs font-medium">{{ $coverSubheading }}</p>
+                            @endif
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="retro-reel"></span>
+                                <div class="mx-3 h-3 flex-1 rounded-full border-2 border-current opacity-70"></div>
+                                <span class="retro-reel"></span>
+                            </div>
+                            @if ($guestName)
+                                <div class="mt-4 rounded-lg border-2 border-dashed border-current px-3 py-2 text-xs">
+                                    <span class="inv-muted">Untuk</span> <strong>{{ $guestName }}</strong>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="mt-7 text-center">
+                            <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn rounded-full border-2 border-[#2b2d42] px-8 py-3 text-sm font-semibold shadow-[4px_4px_0_#2b2d42]">Putar Kaset</button>
+                            <div x-show="opened" x-cloak class="text-xs inv-muted">Kaset sedang diputar</div>
+                        </div>
+                    </div>
+                @elseif ($layoutStyle === 'mono')
+                    <div class="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10">
+                        <div class="flex items-center justify-between text-xs font-medium">
+                            <span>{{ $invitation->eventType->name }}</span>
+                            <span class="tabular-nums">{{ $eventYear }}</span>
+                        </div>
+                        <div>
+                            <div class="mono-photo-frame mx-auto w-4/5 -rotate-2">
+                                <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="h-72 w-full object-cover" />
+                            </div>
+                            <h1 class="mt-8 text-5xl font-semibold leading-[0.95] tracking-tighter">{{ $coverHeading }}</h1>
+                            @if ($coverSubheading !== '')
+                                <p class="inv-muted mt-3 text-xs font-medium">{{ $coverSubheading }}</p>
+                            @endif
+                        </div>
+                        <div>
+                            <div class="h-px w-full bg-current"></div>
+                            <div class="mt-4 flex items-end justify-between gap-4">
+                                <div class="min-w-0">
+                                    @if ($guestName)
+                                        <div class="inv-muted text-[11px]">Kepada Yth.</div>
+                                        <div class="truncate text-sm font-semibold">{{ $guestName }}</div>
+                                    @endif
+                                </div>
+                                <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn shrink-0 rounded-none px-6 py-3 text-sm font-medium">Buka Undangan</button>
+                                <div x-show="opened" x-cloak class="text-xs inv-muted">Auto-scroll aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                @elseif ($layoutStyle === 'red_black')
+                    <div class="relative z-10 flex min-h-dvh flex-col">
+                        <div class="relative h-[58dvh] w-full">
+                            <div class="rb-photo-cut absolute inset-0 overflow-hidden">
+                                <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="h-full w-full object-cover" />
+                                <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/30"></div>
+                            </div>
+                            <div class="rb-red-band"></div>
+                            <div class="absolute top-6 left-6 text-xs font-semibold text-white">{{ $invitation->eventType->name }}</div>
+                        </div>
+                        <div class="flex flex-1 flex-col justify-between px-6 pt-2 pb-9">
+                            <div>
+                                <h1 class="text-4xl font-semibold leading-tight tracking-tight">{{ $coverHeading }}</h1>
+                                @if ($coverSubheading !== '')
+                                    <p class="inv-accent-text mt-1.5 text-sm font-medium">{{ $coverSubheading }}</p>
+                                @endif
+                                @if ($guestName)
+                                    <div class="mt-4 border-l-4 border-[#e11d2e] pl-3">
+                                        <div class="inv-muted text-[11px]">Kepada Yth.</div>
+                                        <div class="text-base font-semibold">{{ $guestName }}</div>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="pt-6">
+                                <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn w-full rounded-sm py-3.5 text-sm font-semibold">Buka Undangan</button>
+                                <div x-show="opened" x-cloak class="text-center text-xs inv-muted">Auto-scroll aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                @elseif ($layoutStyle === 'rose_garden')
+                    <div class="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-8 text-center">
+                        <x-ui.rose-garland class="rose-sway h-16 w-56" />
+                        <div class="rose-sway relative mt-3">
+                            <div class="rose-arch mx-auto h-72 w-56">
+                                <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="h-full w-full object-cover" />
+                            </div>
+                        </div>
+                        <div class="mt-6 space-y-1.5">
+                            <div class="inv-accent-text text-xs font-semibold">{{ $invitation->eventType->name }}</div>
+                            <h1 class="text-4xl font-semibold leading-tight tracking-tight">{{ $coverHeading }}</h1>
+                            @if ($coverSubheading !== '')
+                                <p class="inv-muted text-xs font-medium">{{ $coverSubheading }}</p>
+                            @endif
+                        </div>
+                        @if ($guestName)
+                            <div class="inv-surface mt-4 rounded-full px-5 py-2 text-xs shadow-md">
+                                <span class="inv-muted">Untuk</span> <strong class="ml-1">{{ $guestName }}</strong>
+                            </div>
+                        @endif
+                        <div class="mt-5">
+                            <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">Buka Undangan</button>
+                            <div x-show="opened" x-cloak class="text-xs inv-muted">Auto-scroll aktif</div>
+                        </div>
+                    </div>
+                @elseif ($layoutStyle === 'forest')
+                    <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="absolute inset-0 h-full w-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80"></div>
+                    <div class="forest-beam"></div>
+                    <svg class="forest-leaf forest-leaf-left" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                        <path d="M0 0C40 20 70 50 120 140" stroke="#bfe3c4" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M30 22C50 6 78 12 84 34C62 44 40 38 30 22Z" fill="#2f6b3f"/>
+                        <path d="M52 52C76 38 104 48 106 72C82 80 60 72 52 52Z" fill="#3f8a52"/>
+                        <path d="M80 88C104 78 130 90 128 112C104 118 86 108 80 88Z" fill="#2f6b3f"/>
+                        <path d="M14 40C4 62 12 84 34 88C42 66 32 48 14 40Z" fill="#4a9b5f"/>
+                    </svg>
+                    <svg class="forest-leaf forest-leaf-right scale-x-[-1]" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                        <path d="M0 0C40 20 70 50 120 140" stroke="#bfe3c4" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M30 22C50 6 78 12 84 34C62 44 40 38 30 22Z" fill="#3f8a52"/>
+                        <path d="M52 52C76 38 104 48 106 72C82 80 60 72 52 52Z" fill="#2f6b3f"/>
+                        <path d="M80 88C104 78 130 90 128 112C104 118 86 108 80 88Z" fill="#4a9b5f"/>
+                        <path d="M14 40C4 62 12 84 34 88C42 66 32 48 14 40Z" fill="#2f6b3f"/>
+                    </svg>
+                    <span class="forest-firefly"></span>
+                    <span class="forest-firefly"></span>
+                    <span class="forest-firefly"></span>
+                    <div class="relative z-10 flex min-h-dvh flex-col items-center justify-center px-7 pb-32 text-center text-white">
+                        <div class="rounded-full bg-white/15 px-4 py-1 text-xs font-medium backdrop-blur-sm">{{ $invitation->eventType->name }}</div>
+                        <h1 class="mt-5 text-4xl font-semibold leading-tight tracking-tight">{{ $coverHeading }}</h1>
+                        @if ($coverSubheading !== '')
+                            <p class="mt-2 text-sm text-white/90">{{ $coverSubheading }}</p>
+                        @endif
+                        @if ($guestName)
+                            <div class="mt-5 rounded-2xl bg-black/25 px-5 py-3 backdrop-blur-sm">
+                                <div class="text-[11px] text-white/80">Kepada Yth.</div>
+                                <div class="text-base font-semibold">{{ $guestName }}</div>
+                            </div>
+                        @endif
+                        <div class="mt-6">
+                            <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">Buka Undangan</button>
+                            <div x-show="opened" x-cloak class="text-xs text-white/85">Auto-scroll aktif</div>
+                        </div>
+                    </div>
+                    <svg class="absolute inset-x-0 bottom-0 z-[5] h-32 w-full" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 70Q110 20 220 60T440 50V120H0Z" fill="#3f8a52"/>
+                        <path d="M0 90Q130 40 250 85T440 75V120H0Z" fill="#2f6b3f"/>
+                        <path d="M0 105Q120 70 240 100T440 95V120H0Z" fill="#1f4d2c"/>
+                    </svg>
+                @elseif ($layoutStyle === 'ocean')
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#d8f0fa] via-[#9fd5ea] to-[#0a7ea4]"></div>
+                    <span class="ocean-bubble"></span>
+                    <span class="ocean-bubble"></span>
+                    <span class="ocean-bubble"></span>
+                    <span class="ocean-bubble"></span>
+                    <div class="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-14 pb-28 text-center">
+                        <div class="h-56 w-56 overflow-hidden rounded-full shadow-2xl ring-8 ring-white">
+                            <x-ui.cover-media :url="$coverUrl" :video="$coverVideoUrl" :alt="$invitation->title" class="h-full w-full object-cover" />
+                        </div>
+                        <div class="mt-7 space-y-1.5">
+                            <div class="text-xs font-semibold text-[#075a77]">{{ $invitation->eventType->name }}</div>
+                            <h1 class="text-4xl font-semibold leading-tight tracking-tight text-[#0c2a3d]">{{ $coverHeading }}</h1>
+                            @if ($coverSubheading !== '')
+                                <p class="text-xs font-medium text-[#0c2a3d]/80">{{ $coverSubheading }}</p>
+                            @endif
+                        </div>
+                        @if ($guestName)
+                            <div class="mt-4 rounded-2xl bg-white/85 px-5 py-2.5 text-[#0c2a3d] shadow-md">
+                                <div class="text-[11px] text-[#4a6b80]">Kepada Yth.</div>
+                                <div class="text-sm font-semibold">{{ $guestName }}</div>
+                            </div>
+                        @endif
+                        <div class="mt-5">
+                            <button type="button" x-show="!opened" x-on:click="openInvitation()" class="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">Buka Undangan</button>
+                            <div x-show="opened" x-cloak class="text-xs font-medium text-white">Auto-scroll aktif</div>
+                        </div>
+                    </div>
+                    <svg class="ocean-wave ocean-wave-cover ocean-wave-back" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 60C150 20 450 100 600 60C750 20 1050 100 1200 60L1200 120L0 120Z" fill="#ffffff" fill-opacity="0.5"/>
+                    </svg>
+                    <svg class="ocean-wave ocean-wave-cover" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 70C150 30 450 110 600 70C750 30 1050 110 1200 70L1200 120L0 120Z" fill="#ffffff"/>
+                    </svg>
                 @elseif ($layoutStyle === 'netflix')
                     @if ($coverVideoUrl)
                         <video autoplay muted loop playsinline class="absolute inset-0 h-full w-full object-cover">
@@ -590,6 +801,44 @@
                                                 @endif
                                             </div>
                                         @endif
+                                    </div>
+                                </div>
+                            @elseif (in_array($layoutStyle, $freshLayouts, true))
+                                @php
+                                    $hostPeople = [];
+                                    if (! empty($c['primary_name'])) {
+                                        $hostPeople[] = ['name' => $c['primary_name'], 'detail' => $c['primary_detail'] ?? '', 'photo' => $coverUrl];
+                                    }
+                                    if ($isCoupleEvent && ! empty($c['secondary_name'])) {
+                                        $hostPeople[] = ['name' => $c['secondary_name'], 'detail' => $c['secondary_detail'] ?? '', 'photo' => $bgB ?? $bgA ?? $coverUrl];
+                                    }
+                                @endphp
+                                <div x-reveal class="{{ $animationClass }} host-{{ $layoutStyle }} relative z-10 space-y-5 text-center">
+                                    <div class="inv-surface {{ $elevationClass }} px-5 py-5">
+                                        <div class="inv-accent-text text-xs font-semibold">{{ $section->title }}</div>
+                                        @if (! empty($c['heading']) && $c['heading'] !== $section->title)
+                                            <h2 class="mt-1.5 text-xl font-semibold tracking-tight">{{ $c['heading'] }}</h2>
+                                        @endif
+                                        @if (! empty($c['body']))
+                                            <p class="inv-muted mt-2 text-xs leading-relaxed">{{ $c['body'] }}</p>
+                                        @endif
+                                    </div>
+                                    <div class="grid gap-4 {{ count($hostPeople) > 1 ? 'grid-cols-2' : 'mx-auto w-3/5' }}">
+                                        @foreach ($hostPeople as $person)
+                                            <div class="space-y-2.5">
+                                                @if ($person['photo'])
+                                                    <div class="host-photo">
+                                                        <img src="{{ $person['photo'] }}" alt="{{ $person['name'] }}" loading="lazy">
+                                                    </div>
+                                                @endif
+                                                <div class="inv-surface {{ $elevationClass }} px-3 py-3">
+                                                    <div class="text-base font-semibold leading-snug">{{ $person['name'] }}</div>
+                                                    @if ($person['detail'] !== '')
+                                                        <div class="inv-muted mt-1 text-[11px] leading-relaxed">{{ $person['detail'] }}</div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             @elseif ($layoutStyle === 'netflix' || $layoutStyle === 'spotify')
@@ -959,6 +1208,20 @@
                                             Kirim Ucapan
                                         </button>
                                     </form>
+                                @endif
+
+                                @if ($isDemo || ($guest && $invitation->package?->allow_qr_checkin))
+                                    @php $qrToken = $guest?->checkin_token ?? 'DEMO0TIKET01'; @endphp
+                                    <div x-reveal x-data="guestQr(@js($qrToken), @js($guestName ?: 'Tamu Undangan'))" class="{{ $animationClass }} border-t inv-border pt-5 text-center">
+                                        <div class="inv-accent-text text-xs font-semibold">Tiket Masuk Digital</div>
+                                        <p class="inv-muted mt-1 text-xs leading-relaxed">Tunjukkan kode ini ke penerima tamu saat tiba di lokasi acara.</p>
+                                        <div class="mx-auto mt-4 w-fit rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/5">
+                                            <canvas x-ref="canvas" class="h-44 w-44" aria-label="Kode QR check-in"></canvas>
+                                        </div>
+                                        <div class="mt-2 text-sm font-semibold">{{ $guestName ?: 'Tamu Undangan' }}</div>
+                                        <div class="inv-muted text-[11px] tabular-nums">Kode {{ $qrToken }}</div>
+                                        <button type="button" x-on:click="download()" class="inv-accent-btn mt-3 rounded-full px-5 py-2 text-xs font-medium">Simpan QR</button>
+                                    </div>
                                 @endif
 
                                 @if ($invitation->wishes->isNotEmpty())
