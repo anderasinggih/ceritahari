@@ -1201,12 +1201,12 @@ select.ui-input,
     width: 100%;
     object-fit: cover;
     pointer-events: none;
-    transition: opacity 1400ms cubic-bezier(0.22, 1, 0.36, 1), transform 5200ms ease-out;
+    transition: opacity 1600ms cubic-bezier(0.22, 1, 0.36, 1), transform 6500ms cubic-bezier(0.25, 0.1, 0.25, 1);
     will-change: opacity, transform;
 }
 
 .inv-slide-photo-active {
-    opacity: 0.62;
+    opacity: 0.64;
     z-index: 2;
 }
 
@@ -1216,35 +1216,35 @@ select.ui-input,
 }
 
 .slide-bg-fade.inv-slide-photo-idle {
-    transform: scale(1.02);
+    transform: scale(1.01);
 }
 
 .slide-bg-fade.inv-slide-photo-active {
-    transform: scale(1.04);
+    transform: scale(1.03);
 }
 
 .slide-bg-zoom.inv-slide-photo-idle {
-    transform: scale(1.02);
+    transform: scale(1.01);
 }
 
 .slide-bg-zoom.inv-slide-photo-active {
-    transform: scale(1.12);
+    transform: scale(1.06);
 }
 
 .slide-bg-pan-left.inv-slide-photo-idle {
-    transform: scale(1.12) translateX(2.5%);
+    transform: scale(1.07) translateX(1.8%);
 }
 
 .slide-bg-pan-left.inv-slide-photo-active {
-    transform: scale(1.12) translateX(-2.5%);
+    transform: scale(1.07) translateX(-1.8%);
 }
 
 .slide-bg-pan-right.inv-slide-photo-idle {
-    transform: scale(1.12) translateX(-2.5%);
+    transform: scale(1.07) translateX(-1.8%);
 }
 
 .slide-bg-pan-right.inv-slide-photo-active {
-    transform: scale(1.12) translateX(2.5%);
+    transform: scale(1.07) translateX(1.8%);
 }
 
 .gallery-stage-item {
@@ -1877,11 +1877,11 @@ select.ui-input,
 .anim-reveal {
     opacity: 0;
     will-change: opacity, transform;
-    transition: opacity 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 740ms cubic-bezier(0.22, 1, 0.36, 1), transform 740ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .anim-fade-up {
-    transform: translateY(26px);
+    transform: translateY(14px);
 }
 
 .anim-delay-1 {

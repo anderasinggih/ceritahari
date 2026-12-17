@@ -551,24 +551,45 @@ export function UsersManager({
     items: Array<{ id: number; name: string; email: string; phone: string | null; role: string; isActive: boolean }>;
 }) {
     const router = useRouter();
+    const [search, setSearch] = useState('');
     const toggle = async (id: number) => {
         await fetch(`/api/admin/users/${id}`, { method: 'PATCH' });
         router.refresh();
     };
 
+    const q = search.trim().toLowerCase();
+    const filtered = items.filter(
+        (u) => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.phone || '').toLowerCase().includes(q),
+    );
+
     return (
-        <div className="ui-card divide-y divide-cream-300 dark:divide-zinc-800">
-            {items.map((u) => (
-                <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-                    <div>
-                        <div className="font-semibold">{u.name} <span className="text-xs font-normal text-cocoa-400">({u.role})</span></div>
-                        <div className="text-xs text-cocoa-500">{u.email}{u.phone ? ` | ${u.phone}` : ''}</div>
-                    </div>
-                    <button type="button" onClick={() => toggle(u.id)} className="ui-btn ui-btn-secondary ui-btn-sm">
-                        {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                    </button>
-                </div>
-            ))}
+        <div className="ui-card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
+                <h2 className="text-sm font-semibold">Akun Pengguna ({filtered.length})</h2>
+                <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Cari nama, email, atau nomor..."
+                    className="ui-input w-full sm:max-w-xs"
+                />
+            </div>
+            <div className="divide-y divide-cream-300 dark:divide-zinc-800">
+                {filtered.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-cocoa-500">Tidak ada pengguna yang cocok.</div>
+                ) : (
+                    filtered.map((u) => (
+                        <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
+                            <div>
+                                <div className="font-semibold">{u.name} <span className="text-xs font-normal text-cocoa-400">({u.role})</span></div>
+                                <div className="text-xs text-cocoa-500">{u.email}{u.phone ? ` | ${u.phone}` : ''}</div>
+                            </div>
+                            <button type="button" onClick={() => toggle(u.id)} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                        </div>
+                    ))
+                )}
+            </div>
         </div>
     );
 }
@@ -579,6 +600,8 @@ export function InvitationsManager({
     items: Array<{ id: number; title: string; slug: string; ownerName: string; status: string }>;
 }) {
     const router = useRouter();
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
     const updateStatus = async (id: number, status: string) => {
         await fetch(`/api/admin/invitations/${id}`, {
             method: 'PATCH',
@@ -588,34 +611,76 @@ export function InvitationsManager({
         router.refresh();
     };
 
+    const q = search.trim().toLowerCase();
+    const filtered = items.filter((inv) => {
+        const matchStatus = statusFilter === 'all' || inv.status === statusFilter;
+        const matchQuery = !q || inv.title.toLowerCase().includes(q) || inv.slug.toLowerCase().includes(q) || inv.ownerName.toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+    });
+
     return (
-        <div className="ui-card divide-y divide-cream-300 dark:divide-zinc-800">
-            {items.length === 0 ? (
-                <div className="p-8 text-center text-xs text-cocoa-500">Belum ada undangan dibuat.</div>
-            ) : (
-                items.map((inv) => (
-                    <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-                        <div>
-                            <div className="font-semibold">{inv.title}</div>
-                            <div className="text-xs text-cocoa-500">/{inv.slug} | {inv.ownerName}</div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <a href={`/preview/${inv.id}`} target="_blank" rel="noopener noreferrer" className="text-xs text-crimson-700 underline">Pratinjau</a>
-                            <select
-                                value={inv.status}
-                                onChange={(e) => updateStatus(inv.id, e.target.value)}
-                                className="ui-input ui-select w-auto py-1.5 text-xs"
+        <div className="ui-card overflow-hidden">
+            <div className="space-y-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
+                <h2 className="text-sm font-semibold">Semua Undangan ({filtered.length})</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Cari judul, tautan, atau pemilik..."
+                        className="ui-input w-full sm:max-w-xs"
+                    />
+                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+                        {[
+                            { k: 'all', l: 'Semua' },
+                            { k: 'active', l: 'Aktif' },
+                            { k: 'draft', l: 'Draft' },
+                            { k: 'pending_payment', l: 'Menunggu Bayar' },
+                            { k: 'expired', l: 'Kedaluwarsa' },
+                        ].map((st) => (
+                            <button
+                                key={st.k}
+                                type="button"
+                                onClick={() => setStatusFilter(st.k)}
+                                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                                    statusFilter === st.k
+                                        ? 'bg-crimson-700 text-white'
+                                        : 'bg-crimson-50 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                }`}
                             >
-                                <option value="draft">Draft</option>
-                                <option value="pending_payment">Menunggu Bayar</option>
-                                <option value="active">Aktif</option>
-                                <option value="expired">Kedaluwarsa</option>
-                                <option value="suspended">Ditangguhkan</option>
-                            </select>
-                        </div>
+                                {st.l}
+                            </button>
+                        ))}
                     </div>
-                ))
-            )}
+                </div>
+            </div>
+            <div className="divide-y divide-cream-300 dark:divide-zinc-800">
+                {filtered.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-cocoa-500">Belum ada undangan yang sesuai.</div>
+                ) : (
+                    filtered.map((inv) => (
+                        <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
+                            <div>
+                                <div className="font-semibold">{inv.title}</div>
+                                <div className="text-xs text-cocoa-500">/{inv.slug} | {inv.ownerName}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <a href={`/preview/${inv.id}`} target="_blank" rel="noopener noreferrer" className="text-xs text-crimson-700 underline">Pratinjau</a>
+                                <select
+                                    value={inv.status}
+                                    onChange={(e) => updateStatus(inv.id, e.target.value)}
+                                    className="ui-input ui-select w-auto py-1.5 text-xs"
+                                >
+                                    <option value="draft">Draft</option>
+                                    <option value="pending_payment">Menunggu Bayar</option>
+                                    <option value="active">Aktif</option>
+                                    <option value="expired">Kedaluwarsa</option>
+                                    <option value="suspended">Ditangguhkan</option>
+                                </select>
+                            </div>
+                        </div>
+                    ))
+                )}
+            </div>
         </div>
     );
 }

@@ -353,14 +353,17 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
             return { photos: [], transition };
         }
 
-        const nonCoverPool = pool.length > 1 ? pool.slice(1) : pool;
-        const startOffset = (idx * 2) % nonCoverPool.length;
+        const basePool = pool.length > 2 ? pool.slice(1) : pool;
+        const startOffset = idx % basePool.length;
         const ordered: string[] = [];
-        for (let i = 0; i < Math.min(4, nonCoverPool.length); i++) {
-            ordered.push(nonCoverPool[(startOffset + i) % nonCoverPool.length]);
+        for (let i = 0; i < Math.min(4, basePool.length); i++) {
+            ordered.push(basePool[(startOffset + i) % basePool.length]);
         }
         if (ordered.length === 1 && pool.length > 1) {
-            ordered.push(pool[0]);
+            const alt = pool.find((u) => u !== ordered[0]);
+            if (alt) {
+                ordered.push(alt);
+            }
         }
         return { photos: ordered, transition };
     };

@@ -29,7 +29,7 @@ export function SlidePhotoBackdrop({
     depthClass = '',
     featherTop = true,
     featherBottom = true,
-    intervalMs = 4600,
+    intervalMs = 5200,
 }: SlidePhotoBackdropProps) {
     const [activeIdx, setActiveIdx] = useState(0);
     const total = photos.length;
