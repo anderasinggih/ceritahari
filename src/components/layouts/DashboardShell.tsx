@@ -259,7 +259,7 @@ export function DashboardShell({
             </aside>
 
             <div className="flex min-w-0 flex-col">
-                <div className="safe-pt-header sticky top-0 z-30 bg-[#fdf7f8]/82 px-3 pb-2 backdrop-blur-md sm:px-4 lg:bg-transparent lg:px-8 lg:pb-0 lg:backdrop-blur-none dark:bg-[#0f0f12]/82 lg:dark:bg-transparent">
+                <div className="safe-pt-header sticky top-0 z-30 bg-[#fdf7f8] px-3 pb-2 sm:px-4 lg:bg-transparent lg:px-8 lg:pb-0 dark:bg-[#0f0f12] lg:dark:bg-transparent">
                     <header className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-cream-300/90 bg-white/92 px-3 shadow-[0_10px_30px_-16px_rgba(24,24,27,0.28)] backdrop-blur-md sm:px-4 lg:h-16 dark:border-zinc-800/90 dark:bg-[#17171c]/92">
                         <div className="flex min-w-0 items-center gap-2.5">
                             {isEditorRoute && (
@@ -433,7 +433,7 @@ export function DashboardShell({
             )}
 
             {!isEditorRoute && (
-                <nav className="safe-bottom-dock fixed inset-x-4 z-40 mx-auto grid max-w-sm grid-cols-4 gap-1 rounded-full border border-cream-300/80 bg-white/82 p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] backdrop-blur-xl lg:hidden dark:border-zinc-700/70 dark:bg-[#1a1a20]/82">
+                <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-2.5rem),320px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]">
                     {area === 'admin' ? (
                         <>
                             <Link

@@ -868,14 +868,18 @@ export function CoverStage({
         );
     }
 
+    const coverLayerClass = !opened
+        ? 'pointer-events-none fixed inset-y-0 right-0 left-0 z-0 mx-auto max-w-[440px] overflow-hidden'
+        : 'pointer-events-none absolute inset-0 z-0 overflow-hidden';
+
     if (openingVariant === 'envelope' && !coverVideoUrl) {
         return (
             <>
                 {coverUrl && (
-                    <>
-                        <img src={coverUrl} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
+                    <div className={coverLayerClass} aria-hidden="true">
+                        <img src={coverUrl} alt="" className="inv-slide-photo-bg" />
                         <div className="inv-slide-photo-scrim-light" />
-                    </>
+                    </div>
                 )}
                 <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
                     <Ribbon variant={ribbonVariant} className="mb-3" />
@@ -924,9 +928,11 @@ export function CoverStage({
 
     return (
         <>
-            <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
-            <div className="inv-cover-scrim absolute inset-0" />
-            <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-6 text-center text-white">
+            <div className={coverLayerClass}>
+                <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
+                <div className="inv-cover-scrim absolute inset-0" />
+            </div>
+            <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-8 text-center text-white">
                 <div className="flex justify-center">
                     <span className="rounded-full bg-black/50 px-4 py-1 text-xs font-medium">{eventTypeName}</span>
                 </div>

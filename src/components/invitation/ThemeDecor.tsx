@@ -46,7 +46,7 @@ export function ThemeDecor({
                 </div>
             )}
 
-            {openingVariant === 'ribbon_curtain' && !isSpecialCover && (
+            {!opened && openingVariant === 'ribbon_curtain' && !isSpecialCover && (
                 <>
                     <div className={`curtain-panel curtain-left ${envStage >= 1 ? 'curtain-left-open' : ''}`} />
                     <div className={`curtain-panel curtain-right ${envStage >= 1 ? 'curtain-right-open' : ''}`} />
