@@ -7,11 +7,12 @@ import { formatDateId, formatRupiah } from '@/lib/format';
 import { QrisCanvas } from '@/components/ui/QrisCanvas';
 
 const STATUS_LABEL: Record<string, string> = {
-    pending_payment: 'Menunggu Pembayaran',
-    awaiting_verification: 'Menunggu Verifikasi Admin',
+    unpaid: 'Belum Dibayar',
+    pending_verification: 'Menunggu Verifikasi Admin',
     paid: 'Lunas & Aktif',
     rejected: 'Perlu Perbaikan',
     expired: 'Kedaluwarsa',
+    cancelled: 'Dibatalkan',
 };
 
 export function OrderDetailClient({
@@ -50,7 +51,7 @@ export function OrderDetailClient({
     const waShareHref = `https://wa.me/?text=${encodeURIComponent(waShareText)}`;
 
     useEffect(() => {
-        if (order.status !== 'awaiting_verification') {
+        if (order.status !== 'pending_verification') {
             return;
         }
         const id = window.setInterval(() => {
@@ -251,7 +252,7 @@ export function OrderDetailClient({
                     </span>
                 </div>
 
-                {order.status === 'awaiting_verification' && (
+                {order.status === 'pending_verification' && (
                     <div className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                         Bukti pembayaran sudah kami terima dan sedang dicek admin. Halaman ini akan berubah otomatis begitu disetujui.
                     </div>

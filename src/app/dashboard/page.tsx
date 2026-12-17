@@ -25,14 +25,9 @@ export default async function CustomerDashboardPage() {
 
     return (
         <DashboardShell title="Undangan Saya" area="customer" user={user} unreadChatCount={unreadChat}>
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 className="text-base font-semibold">Halo, {user.name}</h2>
-                    <p className="text-xs text-cocoa-500 dark:text-zinc-400">Kelola draf dan undangan aktif milikmu.</p>
-                </div>
-                <Link href="/invitations/create" className="ui-btn ui-btn-primary ui-btn-sm">
-                    Buat Undangan
-                </Link>
+            <div className="mb-6">
+                <h2 className="text-base font-semibold">Halo, {user.name}</h2>
+                <p className="text-xs text-cocoa-500 dark:text-zinc-400">Kelola draf dan undangan aktif milikmu.</p>
             </div>
 
             {invRows.length === 0 ? (
@@ -42,7 +37,7 @@ export default async function CustomerDashboardPage() {
                         Pilih tema, isi detail acara, lalu pratinjau langsung di layar HP.
                     </p>
                     <Link href="/invitations/create" className="ui-btn ui-btn-primary ui-btn-sm mt-5">
-                        Buat Undangan Pertama
+                        Mulai Buat Undangan
                     </Link>
                 </div>
             ) : (

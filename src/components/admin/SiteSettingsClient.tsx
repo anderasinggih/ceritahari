@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -24,138 +25,183 @@ const GROUP_LABELS: Record<string, string> = {
 const GROUP_ORDER = ['branding', 'landing', 'contact', 'footer', 'social', 'checkout', 'invitation'];
 
 const HINTS: Record<string, string> = {
-    admin_whatsapp: 'Tombol WhatsApp di footer akan membuka chat ke nomor ini. Format 08...',
+    admin_whatsapp: 'Nomor tujuan tombol WhatsApp di footer. Format 08...',
     contact_whatsapp_message: 'Teks awal saat pengunjung membuka chat WhatsApp.',
     footer_menu_links: 'Satu tautan per baris, format: Nama | alamat. Contoh: Tema | /#tema',
     footer_copyright: 'Gunakan {year} untuk tahun otomatis dan {site_name} untuk nama brand.',
     office_maps_url: 'Tempel link Google Maps agar muncul tombol Lihat di peta.',
     social_instagram: 'Isi username atau link lengkap. Kosongkan jika tidak dipakai.',
     social_tiktok: 'Isi username atau link lengkap. Kosongkan jika tidak dipakai.',
-    social_facebook: 'Isi nama halaman atau link lengkap. Kosongkan jika tidak dipakai.',
-    social_youtube: 'Isi nama channel atau link lengkap. Kosongkan jika tidak dipakai.',
-    social_x: 'Isi username atau link lengkap. Kosongkan jika tidak dipakai.',
+    social_youtube: 'Isi username atau link lengkap. Kosongkan jika tidak dipakai.',
+    wa_share_template: 'Template pesan kirim undangan. Gunakan {guest_name}, {invitation_title}, {invitation_url}.',
 };
+
+function formatSettingValue(key: string, value: string): string {
+    if (key === 'footer_menu_links') {
+        try {
+            const arr = JSON.parse(value);
+            if (Array.isArray(arr)) {
+                return arr.map((x: { label?: string; href?: string }) => `${x?.label || ''} | ${x?.href || ''}`).join('\n');
+            }
+        } catch {
+            return value;
+        }
+    }
+    return value;
+}
+
+function normalizeSettingValue(key: string, value: string): string {
+    if (key === 'footer_menu_links') {
+        const rows = value
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((line) => {
+                const [label, ...rest] = line.split('|');
+                return { label: (label || '').trim(), href: rest.join('|').trim() };
+            })
+            .filter((row) => row.label && row.href);
+        return JSON.stringify(rows);
+    }
+    return value;
+}
 
 export function SiteSettingsClient({
     items,
     musicTracks,
+    activeGroup,
 }: {
     items: SettingItem[];
-    musicTracks: Array<{ id: number; title: string; artist: string }>;
+    musicTracks: Array<{ id: number; title: string; artist: string | null }>;
+    activeGroup: string;
 }) {
     const router = useRouter();
-    const [values, setValues] = useState<Record<string, string>>(() => {
-        const init: Record<string, string> = {};
-        for (const it of items) init[it.settingKey] = it.value;
-        return init;
-    });
-    const [status, setStatus] = useState('');
-    const [err, setErr] = useState('');
+    const [rows, setRows] = useState<SettingItem[]>(
+        items.map((i) => ({ ...i, value: formatSettingValue(i.settingKey, i.value) })),
+    );
     const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState('');
+    const [err, setErr] = useState('');
 
-    const groups = new Map<string, SettingItem[]>();
-    for (const it of items) {
-        const arr = groups.get(it.settingGroup) ?? [];
-        arr.push(it);
-        groups.set(it.settingGroup, arr);
-    }
+    const setValue = (key: string, value: string) => {
+        setRows((prev) => prev.map((r) => (r.settingKey === key ? { ...r, value } : r)));
+    };
 
-    const orderedGroups = Array.from(groups.entries()).sort(([a], [b]) => {
-        const ia = GROUP_ORDER.indexOf(a);
-        const ib = GROUP_ORDER.indexOf(b);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
+    const grouped = GROUP_ORDER.map((g) => ({
+        key: g,
+        label: GROUP_LABELS[g] || g,
+        items: rows.filter((r) => r.settingGroup === g),
+    })).filter((g) => g.items.length > 0);
 
-    const save = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const current = grouped.find((g) => g.key === activeGroup) || grouped[0];
+
+    const save = async () => {
+        if (!current) return;
         setBusy(true);
+        setMsg('');
         setErr('');
-        setStatus('');
         try {
             const res = await fetch('/api/admin/settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ settings: values }),
+                body: JSON.stringify({
+                    items: current.items.map((r) => ({
+                        setting_key: r.settingKey,
+                        setting_value: normalizeSettingValue(r.settingKey, r.value),
+                    })),
+                }),
             });
             const data = await res.json();
             if (!res.ok) {
-                setErr(data.error || 'Gagal menyimpan pengaturan.');
+                setErr(data.error || 'Gagal menyimpan.');
                 return;
             }
-            setStatus(data.message);
+            setMsg('Perubahan disimpan.');
             router.refresh();
         } finally {
             setBusy(false);
         }
     };
 
+    if (!current) {
+        return <div className="ui-card p-6 text-sm text-cocoa-500">Belum ada pengaturan.</div>;
+    }
+
     return (
-        <form onSubmit={save} className="max-w-3xl space-y-6">
-            {status && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">{status}</div>}
-            {err && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{err}</div>}
-
-            {orderedGroups.map(([group, list]) => (
-                <div key={group} className="ui-card p-6">
-                    <h2 className="border-b border-cream-300 pb-3 text-sm font-semibold dark:border-zinc-800">
-                        {GROUP_LABELS[group] || group}
-                    </h2>
-                    <div className="mt-4 space-y-4">
-                        {list.map((item) => (
-                            <div key={item.settingKey}>
-                                <label htmlFor={`set_${item.settingKey}`} className="ui-label">
-                                    {item.label}
-                                </label>
-                                {HINTS[item.settingKey] && (
-                                    <p className="mt-0.5 text-[11px] text-cocoa-400">{HINTS[item.settingKey]}</p>
-                                )}
-                                {item.valueType === 'boolean' ? (
-                                    <label className="mt-2 flex items-center gap-2 text-sm">
-                                        <input
-                                            id={`set_${item.settingKey}`}
-                                            type="checkbox"
-                                            checked={values[item.settingKey] === '1'}
-                                            onChange={(e) => setValues({ ...values, [item.settingKey]: e.target.checked ? '1' : '0' })}
-                                        />
-                                        <span>Aktifkan</span>
-                                    </label>
-                                ) : item.settingKey === 'landing_music_track_id' ? (
-                                    <select
-                                        id={`set_${item.settingKey}`}
-                                        value={values[item.settingKey] || ''}
-                                        onChange={(e) => setValues({ ...values, [item.settingKey]: e.target.value })}
-                                        className="ui-input ui-select mt-1.5"
-                                    >
-                                        <option value="">Tidak memilih musik koleksi</option>
-                                        {musicTracks.map((tr) => (
-                                            <option key={tr.id} value={tr.id}>{tr.title} ({tr.artist})</option>
-                                        ))}
-                                    </select>
-                                ) : item.valueType === 'text' ? (
-                                    <textarea
-                                        id={`set_${item.settingKey}`}
-                                        rows={4}
-                                        value={values[item.settingKey] || ''}
-                                        onChange={(e) => setValues({ ...values, [item.settingKey]: e.target.value })}
-                                        className="ui-input mt-1.5"
-                                    />
-                                ) : (
-                                    <input
-                                        id={`set_${item.settingKey}`}
-                                        type={item.valueType === 'integer' ? 'number' : 'text'}
-                                        value={values[item.settingKey] || ''}
-                                        onChange={(e) => setValues({ ...values, [item.settingKey]: e.target.value })}
-                                        className="ui-input mt-1.5"
-                                    />
-                                )}
-                            </div>
-                        ))}
-                    </div>
+        <div className="space-y-5">
+            <div className="ui-card p-2">
+                <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+                    {grouped.map((g) => (
+                        <Link
+                            key={g.key}
+                            href={`/admin/settings/${g.key}`}
+                            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                                current.key === g.key
+                                    ? 'bg-crimson-700 text-white shadow-sm'
+                                    : 'text-cocoa-600 hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                            }`}
+                        >
+                            {g.label}
+                        </Link>
+                    ))}
                 </div>
-            ))}
+            </div>
 
-            <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md">
-                {busy ? 'Menyimpan...' : 'Simpan Pengaturan'}
-            </button>
-        </form>
+            <div className="ui-card overflow-hidden">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
+                    <div>
+                        <h2 className="text-sm font-semibold">{current.label}</h2>
+                        <p className="mt-1 text-xs text-cocoa-500 dark:text-zinc-400">Atur bagian ini saja agar perubahan tetap fokus dan rapi.</p>
+                    </div>
+                    <button type="button" onClick={save} disabled={busy} className="ui-btn ui-btn-primary ui-btn-sm disabled:opacity-60">
+                        {busy ? 'Menyimpan...' : 'Simpan Perubahan'}
+                    </button>
+                </div>
+
+                <div className="space-y-4 px-5 py-5">
+                    {msg && <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{msg}</div>}
+                    {err && <div className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-200">{err}</div>}
+
+                    {current.items.map((row) => (
+                        <label key={row.settingKey} className="block">
+                            <span className="mb-1.5 block text-xs font-medium text-cocoa-800 dark:text-zinc-200">{row.label}</span>
+                            {row.valueType === 'boolean' ? (
+                                <select value={row.value} onChange={(e) => setValue(row.settingKey, e.target.value)} className="ui-input ui-select">
+                                    <option value="1">Aktif</option>
+                                    <option value="0">Nonaktif</option>
+                                </select>
+                            ) : row.valueType === 'text' ? (
+                                <textarea
+                                    value={row.value}
+                                    onChange={(e) => setValue(row.settingKey, e.target.value)}
+                                    rows={row.settingKey === 'footer_menu_links' ? 4 : 3}
+                                    className="ui-input ui-textarea"
+                                />
+                            ) : row.settingKey === 'default_music_track_id' ? (
+                                <select value={row.value} onChange={(e) => setValue(row.settingKey, e.target.value)} className="ui-input ui-select">
+                                    <option value="">Tanpa musik bawaan</option>
+                                    {musicTracks.map((m) => (
+                                        <option key={m.id} value={String(m.id)}>
+                                            {m.title}
+                                            {m.artist ? ` - ${m.artist}` : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <input
+                                    type={row.valueType === 'integer' ? 'number' : 'text'}
+                                    value={row.value}
+                                    onChange={(e) => setValue(row.settingKey, e.target.value)}
+                                    className="ui-input"
+                                />
+                            )}
+                            {HINTS[row.settingKey] && (
+                                <span className="mt-1.5 block text-[11px] leading-relaxed text-cocoa-500 dark:text-zinc-400">{HINTS[row.settingKey]}</span>
+                            )}
+                        </label>
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }

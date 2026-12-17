@@ -33,6 +33,10 @@
     --color-cocoa-950: #111114;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 html,
 body {
     margin: 0;
@@ -40,6 +44,9 @@ body {
     min-height: 100vh;
     min-height: 100dvh;
     background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 html.dashboard-root,
@@ -1016,10 +1023,13 @@ select.ui-input,
 .inv-snap-root {
     height: 100vh;
     height: 100dvh;
+    overflow-x: hidden;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
     overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
 }
 
 .inv-slide {
@@ -1500,11 +1510,11 @@ select.ui-input,
 
 .sr-only-player {
     position: fixed;
-    left: -9999px;
-    top: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    height: 2px;
+    opacity: 0.01;
     pointer-events: none;
     overflow: hidden;
 }

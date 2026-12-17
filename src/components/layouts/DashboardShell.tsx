@@ -259,31 +259,36 @@ export function DashboardShell({
             </aside>
 
             <div className="flex min-w-0 flex-col">
-                <header className="safe-pt sticky top-0 z-30 border-b border-cream-300 bg-white px-4 lg:px-8 dark:border-zinc-800 dark:bg-[#141418]">
-                    <div className="flex h-14 items-center justify-between lg:h-16">
+                <div className="safe-pt sticky top-0 z-30 px-3 pt-3 sm:px-4 lg:px-8 lg:pt-5">
+                    <header className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-cream-300/90 bg-white/92 px-3 shadow-[0_10px_30px_-16px_rgba(24,24,27,0.28)] backdrop-blur-md sm:px-4 lg:h-16 dark:border-zinc-800/90 dark:bg-[#17171c]/92">
                         <div className="flex min-w-0 items-center gap-2.5">
                             {isEditorRoute && (
                                 <Link
                                     href="/dashboard"
                                     aria-label="Kembali ke Dashboard"
-                                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-crimson-50 text-crimson-700 lg:hidden dark:bg-[#232329] dark:text-zinc-200"
+                                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700 lg:hidden dark:bg-[#232329] dark:text-zinc-200"
                                 >
                                     <LayoutDashboard className="h-4 w-4" />
                                 </Link>
                             )}
-                            <h1 className="truncate text-sm font-semibold tracking-tight text-cocoa-900 sm:text-base dark:text-zinc-100">
-                                {title}
-                            </h1>
+                            <div className="min-w-0">
+                                <div className="truncate text-[11px] font-medium text-cocoa-400 dark:text-zinc-500">
+                                    {area === 'admin' ? 'Panel Admin' : 'Studio Pelanggan'}
+                                </div>
+                                <h1 className="truncate text-sm font-semibold tracking-tight text-cocoa-900 sm:text-base dark:text-zinc-100">
+                                    {title}
+                                </h1>
+                            </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                             {installPrompt && (
                                 <button
                                     type="button"
                                     onClick={triggerInstall}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-crimson-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-crimson-800"
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-crimson-700 px-3 py-2 text-xs font-medium text-white transition hover:bg-crimson-800"
                                 >
                                     <Download className="h-3.5 w-3.5" />
-                                    <span>Pasang</span>
+                                    <span className="hidden sm:inline">Pasang</span>
                                 </button>
                             )}
                             <button
@@ -291,23 +296,23 @@ export function DashboardShell({
                                 onClick={toggleDark}
                                 aria-label={dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
                                 title={dark ? 'Mode Terang' : 'Mode Gelap'}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-crimson-50 text-crimson-700 transition hover:bg-crimson-100 dark:bg-[#232329] dark:text-amber-300 dark:hover:bg-[#2e2e35]"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700 transition hover:bg-crimson-100 dark:bg-[#232329] dark:text-amber-300 dark:hover:bg-[#2e2e35]"
                             >
                                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                             </button>
                             <Link
                                 href="/"
                                 aria-label="Beranda"
-                                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-cocoa-600 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-cocoa-600 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                             >
                                 <Home className="h-4 w-4" />
                                 <span className="hidden sm:inline">Beranda</span>
                             </Link>
                         </div>
-                    </div>
-                </header>
+                    </header>
+                </div>
 
-                <main className={`safe-pb flex-1 p-4 lg:p-8 ${!isEditorRoute ? 'pb-24 lg:pb-8' : 'pb-24 lg:pb-8'}`}>
+                <main className="safe-pb mx-auto w-full max-w-6xl flex-1 p-4 pb-28 sm:p-5 lg:p-8 lg:pb-10">
                     {children}
                 </main>
             </div>

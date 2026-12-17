@@ -41,7 +41,7 @@ export async function POST(
         .limit(1);
     const guest = gRows[0];
     if (!guest) {
-        return jsonOk({ status: 'error', message: 'Kode check-in tamu tidak ditemukan.' }, 422);
+        return jsonError('Kode check-in tamu tidak ditemukan.', 422);
     }
 
     const countCheckedIn = async () => {

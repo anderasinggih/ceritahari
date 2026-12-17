@@ -438,9 +438,10 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                 {data.youtubeVideoId && playing && (
                     <div className="sr-only-player" aria-hidden="true">
                         <iframe
-                            src={`https://www.youtube.com/embed/${data.youtubeVideoId}?autoplay=1&loop=1&playlist=${data.youtubeVideoId}&start=${data.youtubeStartSeconds}`}
+                            src={`https://www.youtube.com/embed/${data.youtubeVideoId}?autoplay=1&loop=1&playlist=${data.youtubeVideoId}&start=${data.youtubeStartSeconds}&playsinline=1&controls=0&rel=0&modestbranding=1`}
                             title="Musik undangan"
-                            allow="autoplay"
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            referrerPolicy="strict-origin-when-cross-origin"
                         />
                     </div>
                 )}

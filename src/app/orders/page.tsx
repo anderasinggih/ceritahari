@@ -41,7 +41,14 @@ export default async function CustomerOrdersPage() {
                                 <div className="flex items-center gap-3">
                                     <span className="font-semibold tabular-nums">{formatRupiah(o.totalAmount)}</span>
                                     <span className="rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
-                                        {o.status}
+                                        {({
+                                            unpaid: 'Belum Dibayar',
+                                            pending_verification: 'Menunggu Verifikasi',
+                                            paid: 'Lunas',
+                                            rejected: 'Ditolak',
+                                            expired: 'Kedaluwarsa',
+                                            cancelled: 'Dibatalkan',
+                                        } as Record<string, string>)[o.status] ?? o.status}
                                     </span>
                                     <Link href={`/orders/${o.id}`} className="ui-btn ui-btn-secondary ui-btn-sm">
                                         Detail

@@ -96,6 +96,7 @@ export function AppleStoryStage({ demoUrl, createUrl }: AppleStoryStageProps) {
                 ))}
 
                 <div className="apple-story-scrim absolute inset-0" />
+                <div className="absolute inset-x-0 bottom-0 z-10 h-40 bg-gradient-to-t from-black/45 to-transparent" />
 
                 <div className="relative z-20 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
                     <div className="max-w-xl">

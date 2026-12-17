@@ -552,9 +552,62 @@ export function UsersManager({
 }) {
     const router = useRouter();
     const [search, setSearch] = useState('');
-    const toggle = async (id: number) => {
-        await fetch(`/api/admin/users/${id}`, { method: 'PATCH' });
-        router.refresh();
+    const [open, setOpen] = useState(false);
+    const [busyId, setBusyId] = useState<number | null>(null);
+    const [err, setErr] = useState('');
+    const [msg, setMsg] = useState('');
+    const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', role: 'customer' as 'admin' | 'customer' });
+    const [editId, setEditId] = useState<number | null>(null);
+    const [passwordDraft, setPasswordDraft] = useState('');
+
+    const run = async (id: number | null, action: () => Promise<void>) => {
+        setBusyId(id);
+        setErr('');
+        setMsg('');
+        try {
+            await action();
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    const createUser = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await run(-1, async () => {
+            const res = await fetch('/api/admin/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(form),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal menambah pengguna.');
+                return;
+            }
+            setForm({ name: '', email: '', phone: '', password: '', role: 'customer' });
+            setOpen(false);
+            setMsg('Akun berhasil ditambahkan.');
+            router.refresh();
+        });
+    };
+
+    const patchUser = async (id: number, payload: Record<string, unknown>, okMessage: string) => {
+        await run(id, async () => {
+            const res = await fetch(`/api/admin/users/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal memperbarui pengguna.');
+                return;
+            }
+            setMsg(okMessage);
+            setEditId(null);
+            setPasswordDraft('');
+            router.refresh();
+        });
     };
 
     const q = search.trim().toLowerCase();
@@ -563,32 +616,132 @@ export function UsersManager({
     );
 
     return (
-        <div className="ui-card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
-                <h2 className="text-sm font-semibold">Akun Pengguna ({filtered.length})</h2>
-                <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari nama, email, atau nomor..."
-                    className="ui-input w-full sm:max-w-xs"
-                />
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-cocoa-500 dark:text-zinc-400">Kelola akun admin dan pelanggan.</p>
+                <button type="button" onClick={() => { setOpen((v) => !v); setErr(''); setMsg(''); }} className="ui-btn ui-btn-primary ui-btn-sm">
+                    {open ? 'Tutup Form' : 'Tambah Akun'}
+                </button>
             </div>
-            <div className="divide-y divide-cream-300 dark:divide-zinc-800">
-                {filtered.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-cocoa-500">Tidak ada pengguna yang cocok.</div>
-                ) : (
-                    filtered.map((u) => (
-                        <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-                            <div>
-                                <div className="font-semibold">{u.name} <span className="text-xs font-normal text-cocoa-400">({u.role})</span></div>
-                                <div className="text-xs text-cocoa-500">{u.email}{u.phone ? ` | ${u.phone}` : ''}</div>
+
+            {open && (
+                <form onSubmit={createUser} className="ui-card space-y-3 p-5">
+                    <div>
+                        <h2 className="text-sm font-semibold">Akun Baru</h2>
+                        <p className="mt-1 text-xs text-cocoa-500 dark:text-zinc-400">Buat akun admin atau pelanggan. Kata sandi bisa diatur ulang kapan saja.</p>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama lengkap" className="ui-input" />
+                        <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required placeholder="Email" className="ui-input" />
+                        <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="WhatsApp 08... (opsional)" className="ui-input" />
+                        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as 'admin' | 'customer' })} className="ui-input">
+                            <option value="customer">Pelanggan</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} placeholder="Kata sandi awal (min. 8 karakter)" className="ui-input sm:col-span-2" />
+                    </div>
+                    {err && <p className="text-xs text-red-600">{err}</p>}
+                    <div className="flex items-center gap-2">
+                        <button type="submit" disabled={busyId === -1} className="ui-btn ui-btn-primary ui-btn-sm disabled:opacity-60">
+                            {busyId === -1 ? 'Menyimpan...' : 'Simpan Akun'}
+                        </button>
+                        <button type="button" onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm">Batal</button>
+                    </div>
+                </form>
+            )}
+
+            {msg && <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">{msg}</div>}
+            {err && !open && <div className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-200">{err}</div>}
+
+            <div className="ui-card overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
+                    <h2 className="text-sm font-semibold">Akun Pengguna ({filtered.length})</h2>
+                    <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Cari nama, email, atau nomor..."
+                        className="ui-input w-full sm:max-w-xs"
+                    />
+                </div>
+                <div className="divide-y divide-cream-300 dark:divide-zinc-800">
+                    {filtered.length === 0 ? (
+                        <div className="px-5 py-8 text-center text-sm text-cocoa-500">Tidak ada pengguna yang cocok.</div>
+                    ) : (
+                        filtered.map((u) => (
+                            <div key={u.id} className="px-5 py-4 text-sm">
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <div className="font-medium text-cocoa-900 dark:text-zinc-100">{u.name}</div>
+                                        <div className="text-xs text-cocoa-500 dark:text-zinc-400">
+                                            {u.email}
+                                            {u.phone ? ` · ${u.phone}` : ''}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                                        <span
+                                            className={`rounded-full px-2.5 py-1 font-medium ${
+                                                u.role === 'admin'
+                                                    ? 'bg-crimson-100 text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300'
+                                                    : 'bg-cream-200 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                            }`}
+                                        >
+                                            {u.role === 'admin' ? 'Admin' : 'Pelanggan'}
+                                        </span>
+                                        <span className={`rounded-full px-2.5 py-1 font-medium ${u.isActive ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'}`}>
+                                            {u.isActive ? 'Aktif' : 'Nonaktif'}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={busyId === u.id}
+                                        onClick={() => patchUser(u.id, { action: 'toggle_active' }, u.isActive ? 'Akun dinonaktifkan.' : 'Akun diaktifkan.')}
+                                        className="ui-btn ui-btn-secondary ui-btn-sm disabled:opacity-60"
+                                    >
+                                        {busyId === u.id ? 'Memproses...' : u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={busyId === u.id}
+                                        onClick={() => patchUser(u.id, { action: 'set_role', role: u.role === 'admin' ? 'customer' : 'admin' }, 'Peran pengguna diperbarui.')}
+                                        className="ui-btn ui-btn-secondary ui-btn-sm disabled:opacity-60"
+                                    >
+                                        {u.role === 'admin' ? 'Jadikan Pelanggan' : 'Jadikan Admin'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setEditId(editId === u.id ? null : u.id); setPasswordDraft(''); setErr(''); setMsg(''); }}
+                                        className="ui-btn ui-btn-secondary ui-btn-sm"
+                                    >
+                                        {editId === u.id ? 'Tutup' : 'Atur Ulang Sandi'}
+                                    </button>
+                                </div>
+
+                                {editId === u.id && (
+                                    <div className="mt-3 flex flex-col gap-2 rounded-xl border border-cream-300 bg-cream-100/60 p-3 sm:flex-row dark:border-zinc-800 dark:bg-zinc-900/50">
+                                        <input
+                                            type="password"
+                                            value={passwordDraft}
+                                            onChange={(e) => setPasswordDraft(e.target.value)}
+                                            placeholder="Kata sandi baru (min. 8 karakter)"
+                                            className="ui-input sm:max-w-xs"
+                                        />
+                                        <button
+                                            type="button"
+                                            disabled={busyId === u.id}
+                                            onClick={() => patchUser(u.id, { action: 'reset_password', password: passwordDraft }, 'Kata sandi berhasil diperbarui.')}
+                                            className="ui-btn ui-btn-primary ui-btn-sm disabled:opacity-60"
+                                        >
+                                            Simpan Sandi
+                                        </button>
+                                    </div>
+                                )}
                             </div>
-                            <button type="button" onClick={() => toggle(u.id)} className="ui-btn ui-btn-secondary ui-btn-sm">
-                                {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                            </button>
-                        </div>
-                    ))
-                )}
+                        ))
+                    )}
+                </div>
             </div>
         </div>
     );

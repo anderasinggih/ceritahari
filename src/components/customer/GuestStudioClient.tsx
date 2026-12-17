@@ -219,11 +219,12 @@ export function GuestStudioClient({
         router.refresh();
     };
 
-    const copyLink = async (id: number, url: string) => {
+    const copyShareText = async (id: number, name: string, url: string) => {
+        const text = `Halo ${name}, kami mengundang Anda untuk hadir di momen spesial kami.\nInfo waktu dan lokasi ada di sini ya:\n${url}`;
         try {
-            await navigator.clipboard.writeText(url);
+            await navigator.clipboard.writeText(text);
             setCopiedId(id);
-            window.setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 2000);
+            window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000);
         } catch {
             return;
         }
@@ -306,11 +307,11 @@ export function GuestStudioClient({
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-xs">
                                                     <div className="flex justify-end gap-2">
-                                                        <button type="button" onClick={() => copyLink(g.id, g.shareUrl)} className="rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
-                                                            {copiedId === g.id ? 'Tersalin' : 'Salin Link'}
+                                                        <button type="button" onClick={() => copyShareText(g.id, g.name, g.shareUrl)} className="rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                            {copiedId === g.id ? 'Tersalin' : 'Salin Pesan'}
                                                         </button>
                                                         <a href={g.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white">
-                                                            WhatsApp
+                                                            Kirim WhatsApp
                                                         </a>
                                                         <button type="button" onClick={() => deleteGuest(g.id)} className="px-1.5 py-1.5 text-red-600 hover:underline">
                                                             Hapus
@@ -438,8 +439,8 @@ export function GuestStudioClient({
                             <div className={`absolute inset-0 ${result.status === 'ok' ? 'bg-crimson-800' : result.status === 'duplicate' ? 'bg-amber-700' : 'bg-zinc-800'}`} />
                             {result.status === 'ok' && (
                                 <div className="absolute inset-0">
-                                    {Array.from({ length: 10 }).map((_, idx) => (
-                                        <span key={idx} className="scan-confetti" />
+                                    {Array.from({ length: 10 }).map((_, i) => (
+                                        <span key={i} className="scan-confetti" />
                                     ))}
                                 </div>
                             )}
@@ -458,7 +459,7 @@ export function GuestStudioClient({
                                                 {result.guest.group}, {result.guest.pax} orang
                                             </div>
                                             <p className="mt-4 text-sm leading-relaxed text-cocoa-600">
-                                                Terima kasih sudah hadir dan berbagi kebahagiaan hari ini. Silakan menikmati acara.
+                                                Terima kasih sudah hadir. Silakan menikmati acara.
                                             </p>
                                         </>
                                     )}

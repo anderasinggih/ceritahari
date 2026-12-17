@@ -64,6 +64,8 @@ export default async function LandingPage() {
     const siteName = pickRequiredSetting(settingsMap, 'site_name');
     const heroHeadline = pickRequiredSetting(settingsMap, 'hero_headline');
     const heroSubheadline = pickRequiredSetting(settingsMap, 'hero_subheadline');
+    const ctaPrimary = pickRequiredSetting(settingsMap, 'cta_primary_label');
+    const ctaSecondary = pickRequiredSetting(settingsMap, 'cta_secondary_label');
     const footer = buildFooterFromMap(settingsMap);
 
     let landingAudioUrl: string | null = null;
@@ -176,25 +178,27 @@ export default async function LandingPage() {
 
                     <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
                         <div className="lg:col-span-7">
-                            <Ribbon variant="bow_top" brand className="-ml-2 mb-3" />
+                            <div className="landing-reveal">
+                                <Ribbon variant="bow_top" brand className="-ml-2 mb-3" />
+                            </div>
 
-                            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-cocoa-900 sm:text-5xl sm:leading-[1.14]">
+                            <h1 className="landing-reveal landing-reveal-d1 text-3xl font-semibold leading-tight tracking-tight text-cocoa-900 sm:text-5xl sm:leading-[1.14]">
                                 {heroHeadline}
                             </h1>
-                            <p className="mt-4 max-w-xl text-sm leading-relaxed text-cocoa-600 sm:text-base">
+                            <p className="landing-reveal landing-reveal-d2 mt-4 max-w-xl text-sm leading-relaxed text-cocoa-600 sm:text-base">
                                 {heroSubheadline}
                             </p>
 
-                            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <div className="landing-reveal landing-reveal-d3 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-md w-full sm:w-auto">
-                                    Buat Gratis
+                                    {ctaPrimary}
                                 </Link>
                                 <a href="#tema" className="ui-btn ui-btn-secondary ui-btn-md w-full sm:w-auto">
-                                    Lihat Tema
+                                    {ctaSecondary}
                                 </a>
                             </div>
 
-                            <div className="mt-7 grid grid-cols-3 gap-4 pt-2 text-xs text-cocoa-600 sm:mt-10 sm:max-w-lg">
+                            <div className="landing-reveal landing-reveal-d4 mt-7 grid grid-cols-3 gap-4 pt-2 text-xs text-cocoa-600 sm:mt-10 sm:max-w-lg">
                                 <div>
                                     <div className="font-semibold text-crimson-700">Nama Tiap Tamu</div>
                                     <div className="mt-0.5">Sapa keluarga dan teman dengan nama mereka sendiri</div>
