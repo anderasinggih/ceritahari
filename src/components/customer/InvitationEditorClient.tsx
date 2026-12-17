@@ -418,7 +418,7 @@ export function InvitationEditorClient({
                 <div className="grid gap-6 lg:grid-cols-2">
                     <div className="ui-card space-y-4 p-5">
                         <h2 className="text-sm font-semibold">Foto Sampul &amp; Galeri (Auto-Crop &amp; Kompresi)</h2>
-                        <ImageCropperInput label="Ganti Foto Sampul" defaultAspect="3:4" onCropped={uploadCover} buttonLabel="Crop & Unggah Sampul" />
+                        <ImageCropperInput label="Ganti Foto Sampul" defaultAspect="9:16" onCropped={uploadCover} buttonLabel="Crop & Unggah Sampul" />
 
                         <div className="border-t border-cream-300 pt-4 dark:border-zinc-800">
                             <label className="ui-label">Keterangan Foto Galeri (opsional)</label>

@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface ImageCropperInputProps {
     label: string;
-    defaultAspect?: '3:4' | '4:5' | '1:1' | '16:9';
+    defaultAspect?: '9:16' | '3:4' | '4:5' | '1:1' | '16:9';
     onCropped: (file: File) => void;
     buttonLabel?: string;
 }
 
 const PRESETS = [
+    { id: '9:16' as const, label: '9:16 Layar HP', w: 9, h: 16 },
     { id: '3:4' as const, label: '3:4 Potret', w: 3, h: 4 },
     { id: '4:5' as const, label: '4:5 Kartu', w: 4, h: 5 },
     { id: '1:1' as const, label: '1:1 Kotak', w: 1, h: 1 },
@@ -28,7 +29,7 @@ export function ImageCropperInput({
     const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
 
     const [open, setOpen] = useState(false);
-    const [aspect, setAspect] = useState<'3:4' | '4:5' | '1:1' | '16:9'>(defaultAspect);
+    const [aspect, setAspect] = useState<'9:16' | '3:4' | '4:5' | '1:1' | '16:9'>(defaultAspect);
     const [zoom, setZoom] = useState(1);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [fileName, setFileName] = useState('photo.jpg');
@@ -42,6 +43,24 @@ export function ImageCropperInput({
             ? { cw: base, ch: Math.round((base * preset.h) / preset.w) }
             : { cw: Math.round((base * preset.w) / preset.h), ch: base };
     }, []);
+
+    const clampOffset = useCallback(
+        (raw: { x: number; y: number }, curZoom: number, curAspect: typeof aspect) => {
+            const img = imgRef.current;
+            if (!img) {
+                return { x: 0, y: 0 };
+            }
+            const { cw, ch } = getDims(curAspect);
+            const scale = Math.max(cw / img.width, ch / img.height) * curZoom;
+            const maxX = Math.max(0, (img.width * scale - cw) / 2);
+            const maxY = Math.max(0, (img.height * scale - ch) / 2);
+            return {
+                x: Math.max(-maxX, Math.min(maxX, raw.x)),
+                y: Math.max(-maxY, Math.min(maxY, raw.y)),
+            };
+        },
+        [getDims],
+    );
 
     const draw = useCallback(
         (curZoom = zoom, curOffset = offset, curAspect = aspect) => {
@@ -62,16 +81,13 @@ export function ImageCropperInput({
             const scale = baseScale * curZoom;
             const drawW = img.width * scale;
             const drawH = img.height * scale;
-            const maxX = Math.max(0, (drawW - cw) / 2);
-            const maxY = Math.max(0, (drawH - ch) / 2);
-            const clampedX = Math.max(-maxX, Math.min(maxX, curOffset.x));
-            const clampedY = Math.max(-maxY, Math.min(maxY, curOffset.y));
+            const clamped = clampOffset(curOffset, curZoom, curAspect);
 
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = '#140d0e';
             ctx.fillRect(0, 0, cw, ch);
-            ctx.drawImage(img, (cw - drawW) / 2 + clampedX, (ch - drawH) / 2 + clampedY, drawW, drawH);
+            ctx.drawImage(img, (cw - drawW) / 2 + clamped.x, (ch - drawH) / 2 + clamped.y, drawW, drawH);
         },
-        [aspect, getDims, offset, zoom],
+        [aspect, clampOffset, getDims, offset, zoom],
     );
 
     useEffect(() => {
@@ -119,10 +135,15 @@ export function ImageCropperInput({
         const scale = baseScale * zoom;
         const drawW = img.width * scale;
         const drawH = img.height * scale;
-        const dx = (out.width - drawW) / 2 + offset.x * factor;
-        const dy = (out.height - drawH) / 2 + offset.y * factor;
+        const clamped = clampOffset(offset, zoom, aspect);
+        const maxOutX = Math.max(0, (drawW - out.width) / 2);
+        const maxOutY = Math.max(0, (drawH - out.height) / 2);
+        const shiftX = Math.max(-maxOutX, Math.min(maxOutX, clamped.x * factor));
+        const shiftY = Math.max(-maxOutY, Math.min(maxOutY, clamped.y * factor));
+        const dx = (out.width - drawW) / 2 + shiftX;
+        const dy = (out.height - drawH) / 2 + shiftY;
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#140d0e';
         ctx.fillRect(0, 0, out.width, out.height);
         ctx.drawImage(img, dx, dy, drawW, drawH);
 
@@ -211,7 +232,7 @@ export function ImageCropperInput({
                                     const dy = e.clientY - dragRef.current.lastY;
                                     dragRef.current.lastX = e.clientX;
                                     dragRef.current.lastY = e.clientY;
-                                    setOffset((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
+                                    setOffset((prev) => clampOffset({ x: prev.x + dx, y: prev.y + dy }, zoom, aspect));
                                 }}
                                 onPointerUp={() => {
                                     dragRef.current.active = false;
@@ -233,7 +254,11 @@ export function ImageCropperInput({
                                 max="3"
                                 step="0.05"
                                 value={zoom}
-                                onChange={(e) => setZoom(Number(e.target.value))}
+                                onChange={(e) => {
+                                    const nextZoom = Number(e.target.value);
+                                    setZoom(nextZoom);
+                                    setOffset((prev) => clampOffset(prev, nextZoom, aspect));
+                                }}
                                 className="w-full accent-crimson-700"
                             />
                         </div>

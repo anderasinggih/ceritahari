@@ -915,7 +915,7 @@ export function CoverStage({
         <>
             <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
             <div className="inv-cover-scrim absolute inset-0" />
-            <div className="relative z-10 flex min-h-lvh flex-col justify-between px-6 py-12 text-center text-white">
+            <div className="safe-pt safe-pb relative z-10 flex min-h-lvh flex-col justify-between px-6 py-12 text-center text-white">
                 <div className="flex justify-center">
                     <span className="rounded-full bg-black/35 px-4 py-1 text-xs font-medium backdrop-blur-sm">{eventTypeName}</span>
                 </div>

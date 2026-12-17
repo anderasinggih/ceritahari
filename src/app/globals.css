@@ -1041,8 +1041,6 @@ select.ui-input,
 .inv-slide {
     min-height: 100vh;
     min-height: 100lvh;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }
