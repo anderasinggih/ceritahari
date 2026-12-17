@@ -119,7 +119,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
 
             {floating && (
                 <>
-                    <div className="safe-top-pill fixed left-1/2 z-50 hidden -translate-x-1/2 items-center gap-5 rounded-full bg-white/94 px-5 py-2 shadow-xl ring-1 ring-black/10 backdrop-blur-md md:flex">
+                    <div className="safe-top-pill fixed left-1/2 z-50 hidden -translate-x-1/2 items-center gap-5 rounded-full bg-white/85 px-5 py-2 shadow-xl ring-1 ring-black/10 backdrop-blur-xl md:flex">
                         <Link href="/" className="flex shrink-0 items-center">
                             <BrandLogo variant="crimson" size="sm" />
                         </Link>
@@ -153,7 +153,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
                             type="button"
                             onClick={() => setPanelOpen((prev) => !prev)}
                             aria-expanded={panelOpen}
-                            className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-md transition hover:bg-crimson-50 hover:text-crimson-800"
+                            className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-xl transition hover:bg-crimson-50 hover:text-crimson-800"
                         >
                             {panelOpen ? (
                                 <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

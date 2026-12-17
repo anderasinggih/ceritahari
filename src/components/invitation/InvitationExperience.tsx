@@ -85,9 +85,13 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         const root = document.documentElement;
         root.classList.add('inv-theme-root', data.theme.styleToken);
         return () => {
-            root.classList.remove('inv-theme-root', data.theme.styleToken);
+            root.classList.remove('inv-theme-root', 'inv-theme-opened', data.theme.styleToken);
         };
     }, [data.theme.styleToken]);
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('inv-theme-opened', opened);
+    }, [opened]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -97,12 +101,11 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     }, []);
 
     useEffect(() => {
-        if (!initialOpened || !snapRootRef.current || !firstSlideRef.current) {
+        if (!initialOpened || !firstSlideRef.current) {
             return;
         }
-        const container = snapRootRef.current;
         const target = firstSlideRef.current;
-        container.scrollTop = target.offsetTop;
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY });
         const t = window.setTimeout(() => {
             scrolledAwayRef.current = true;
         }, 350);
@@ -127,7 +130,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     }
                 }
             },
-            { root, threshold: 0.14 },
+            { threshold: 0.14 },
         );
         const rafId = window.requestAnimationFrame(() => {
             items.forEach((el) => observer.observe(el));
@@ -179,7 +182,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         setAutoScrolling(true);
         autoScrollRef.current = window.setInterval(() => {
             const slides = Array.from(container.querySelectorAll('.inv-slide')) as HTMLElement[];
-            const nextSlide = slides.find((el) => el.offsetTop > container.scrollTop + 40);
+            const nextSlide = slides.find((el) => el.getBoundingClientRect().top > 40);
             if (!nextSlide) {
                 stopAutoScroll();
                 return;
@@ -219,15 +222,15 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened, startAutoScroll]);
 
     const handleSnapScroll = useCallback(() => {
-        const container = snapRootRef.current;
-        if (!container || !opened || busyRef.current) {
+        if (!opened || busyRef.current) {
             return;
         }
-        if (container.scrollTop > 120) {
+        const top = window.scrollY;
+        if (top > 120) {
             scrolledAwayRef.current = true;
             return;
         }
-        if (scrolledAwayRef.current && container.scrollTop <= 14) {
+        if (scrolledAwayRef.current && top <= 14) {
             scrolledAwayRef.current = false;
             stopAutoScroll();
             busyRef.current = true;
@@ -243,6 +246,14 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             }, 260);
         }
     }, [opened, stopAutoScroll]);
+
+    useEffect(() => {
+        if (!opened) {
+            return;
+        }
+        window.addEventListener('scroll', handleSnapScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleSnapScroll);
+    }, [handleSnapScroll, opened]);
 
     const toggleAudio = () => {
         if (data.youtubeVideoId) {
@@ -417,28 +428,28 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     return (
         <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage font-sans antialiased`}>
             {data.isPreview && (
-                <div className="safe-pt fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
-                    <div className="mx-auto flex max-w-[440px] items-center justify-between gap-2">
+                <div className="safe-top-pill fixed left-1/2 z-50 w-[min(calc(100%-1.5rem),416px)] -translate-x-1/2 rounded-full bg-cocoa-950/80 px-4 py-2 text-[11px] text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
                         {data.isDemo ? (
                             <>
                                 <span className="truncate">
                                     Demo Tema <strong>{data.theme.name}</strong>
                                 </span>
-                                    <div className="flex shrink-0 items-center gap-2">
+                                <div className="flex shrink-0 items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (opened && snapRootRef.current) {
-                                                snapRootRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                                            if (opened) {
+                                                window.scrollTo({ top: 0, behavior: 'smooth' });
                                             } else {
                                                 openInvitation();
                                             }
                                         }}
-                                        className="rounded-md bg-white/15 px-2 py-1 text-[10px] font-medium text-white"
+                                        className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white"
                                     >
                                         {opened ? 'Sampul' : 'Buka'}
                                     </button>
-                                    <Link href="/register" className="rounded-md bg-crimson-700 px-2.5 py-1 font-medium text-white">
+                                    <Link href="/register" className="rounded-full bg-crimson-700 px-2.5 py-0.5 font-medium text-white">
                                         Pakai
                                     </Link>
                                     <Link href="/" className="underline">
@@ -557,8 +568,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                 <div
                     ref={snapRootRef}
-                    onScroll={handleSnapScroll}
-                    className={opened ? 'inv-snap-root no-scrollbar' : 'inv-full-h overflow-hidden'}
+                    className={opened ? 'inv-snap-root' : 'inv-full-h'}
                 >
                     <section className="inv-slide relative flex flex-col justify-between overflow-hidden">
                         <CoverStage

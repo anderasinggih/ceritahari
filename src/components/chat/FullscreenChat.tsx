@@ -66,9 +66,13 @@ export function FullscreenChat({
 
     const scrollBottom = () => {
         const el = scrollerRef.current;
-        if (el) {
-            el.scrollTop = el.scrollHeight;
+        if (window.innerWidth >= 1024) {
+            if (el) {
+                el.scrollTop = el.scrollHeight;
+            }
+            return;
         }
+        window.scrollTo({ top: document.documentElement.scrollHeight });
     };
 
     useEffect(() => {
@@ -160,7 +164,7 @@ export function FullscreenChat({
     );
 
     const renderMessages = () => (
-        <div ref={scrollerRef} className="chat-wa-wallpaper min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 py-5 sm:px-8">
+        <div ref={scrollerRef} className="chat-wa-wallpaper min-h-0 min-w-0 flex-1 px-3.5 py-5 sm:px-8 lg:overflow-x-hidden lg:overflow-y-auto">
             <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} space-y-2.5`}>
                 {messages.length === 0 && (
                     <div className="mx-auto my-10 max-w-xs rounded-2xl bg-white/95 px-4 py-4 text-center text-xs text-cocoa-500 shadow-sm dark:bg-[#19191f] dark:text-zinc-400">
@@ -206,7 +210,7 @@ export function FullscreenChat({
     );
 
     const renderComposer = () => (
-        <form onSubmit={handleSend} className="safe-pb-composer shrink-0 border-t border-cream-300 bg-white px-3 pt-2.5 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+        <form onSubmit={handleSend} className="safe-pb-composer sticky bottom-0 z-20 shrink-0 border-t border-cream-300 bg-white/90 px-3 pt-2.5 backdrop-blur-xl sm:px-6 lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
             <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} flex min-w-0 items-end gap-2`}>
                 <textarea
                     value={draft}
@@ -237,8 +241,8 @@ export function FullscreenChat({
 
     if (mode === 'customer') {
         return (
-            <div className="chat-shell fixed inset-0 flex w-full min-w-0 flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
-                <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-3.5 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+            <div className="chat-shell flex min-h-dvh w-full min-w-0 flex-col bg-[#f7f0f1] text-cocoa-900 lg:fixed lg:inset-0 lg:overflow-hidden dark:bg-[#0b0b0e] dark:text-zinc-100">
+                <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-3.5 backdrop-blur-xl sm:px-6 lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
                     <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                         <Link href="/dashboard" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
@@ -264,9 +268,9 @@ export function FullscreenChat({
     }
 
     return (
-        <div className="chat-shell fixed inset-0 grid w-full min-w-0 overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
-            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-full min-h-0 min-w-0 w-full flex-col overflow-hidden border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
-                <header className="safe-pt shrink-0 border-b border-cream-300 px-4 dark:border-zinc-800">
+        <div className="chat-shell grid min-h-dvh w-full min-w-0 bg-white text-cocoa-900 lg:fixed lg:inset-0 lg:grid-cols-[360px_1fr] lg:overflow-hidden dark:bg-[#0f0f12] dark:text-zinc-100">
+            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} min-h-dvh w-full min-w-0 flex-col border-r border-cream-300 bg-white lg:h-full lg:min-h-0 lg:overflow-hidden dark:border-zinc-800 dark:bg-[#141418]`}>
+                <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-4 backdrop-blur-xl lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
                     <div className="flex h-16 items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Link href="/admin" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
@@ -297,7 +301,7 @@ export function FullscreenChat({
                     />
                 </div>
 
-                <div className="flex-1 divide-y divide-cream-300/70 overflow-y-auto dark:divide-zinc-800/80">
+                <div className="flex-1 divide-y divide-cream-300/70 lg:overflow-y-auto dark:divide-zinc-800/80">
                     {filteredConvs.length === 0 ? (
                         <div className="flex h-full flex-col items-center justify-center px-8 py-12 text-center">
                             <div className="text-sm font-medium text-cocoa-700 dark:text-zinc-300">Belum ada chat masuk</div>
@@ -339,10 +343,10 @@ export function FullscreenChat({
                 </div>
             </aside>
 
-            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} h-full min-h-0 min-w-0 w-full flex-col overflow-hidden bg-[#f7f0f1] dark:bg-[#0b0b0e]`}>
+            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} min-h-dvh w-full min-w-0 flex-col bg-[#f7f0f1] lg:h-full lg:min-h-0 lg:overflow-hidden dark:bg-[#0b0b0e]`}>
                 {activeConv ? (
                     <>
-                        <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-3.5 sm:px-4 dark:border-zinc-800 dark:bg-[#141418]">
+                        <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-3.5 backdrop-blur-xl sm:px-4 lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
                             <div className="flex h-16 items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-3">
                                 <button

@@ -97,22 +97,31 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
         });
 
         let rafId = 0;
-        let lastScroll = root.scrollTop;
+        const readMetrics = () => {
+            const selfScroll = root.scrollHeight > root.clientHeight + 4 && window.getComputedStyle(root).overflowY === 'auto';
+            const rootRect = root.getBoundingClientRect();
+            return {
+                selfScroll,
+                vh: selfScroll ? rootRect.height || window.innerHeight || 1 : window.innerHeight || 1,
+                viewportTop: selfScroll ? rootRect.top : 0,
+                scrollTop: selfScroll ? root.scrollTop : window.scrollY,
+            };
+        };
+
+        let lastScroll = readMetrics().scrollTop;
         let smoothVel = 0;
 
         const update = () => {
             rafId = 0;
-            const rootRect = root.getBoundingClientRect();
-            const vh = rootRect.height || window.innerHeight || 1;
-            const currentScroll = root.scrollTop;
-            const delta = currentScroll - lastScroll;
-            lastScroll = currentScroll;
+            const { vh, viewportTop, scrollTop } = readMetrics();
+            const delta = scrollTop - lastScroll;
+            lastScroll = scrollTop;
             smoothVel = smoothVel * 0.78 + delta * 0.22;
             const velKick = mode === 'velocity_3d' ? Math.max(-0.05, Math.min(0.05, smoothVel * 0.0014)) : 0;
 
             for (const item of bound) {
                 const rect = item.slide.getBoundingClientRect();
-                const centerOffset = (rect.top + rect.height / 2 - (rootRect.top + vh / 2)) / vh;
+                const centerOffset = (rect.top + rect.height / 2 - (viewportTop + vh / 2)) / vh;
                 const rawProgress = 0.5 - centerOffset * 0.5 + velKick;
                 const clamped = Math.max(0, Math.min(1, rawProgress));
                 item.sceneAnim.currentTime = clamped * 1000;
@@ -137,10 +146,12 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
 
         update();
         root.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', schedule, { passive: true });
 
         return () => {
             root.removeEventListener('scroll', schedule);
+            window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', schedule);
             if (rafId) {
                 window.cancelAnimationFrame(rafId);

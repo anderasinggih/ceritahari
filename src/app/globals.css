@@ -38,7 +38,6 @@ html {
     padding: 0;
     min-height: 100%;
     max-width: 100%;
-    overflow-x: clip;
     background-color: #ffffff;
     scroll-behavior: smooth;
     touch-action: manipulation;
@@ -76,9 +75,7 @@ html.chat-root,
 html.chat-root body,
 html:has(.chat-shell),
 html:has(.chat-shell) body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+    min-height: 100%;
     background-color: #f7f0f1;
 }
 
@@ -86,20 +83,31 @@ html.dark.chat-root,
 html.dark.chat-root body,
 html.dark:has(.chat-shell),
 html.dark:has(.chat-shell) body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+    min-height: 100%;
     background-color: #0b0b0e;
+}
+
+@media (min-width: 1024px) {
+    html.chat-root,
+    html.chat-root body,
+    html:has(.chat-shell),
+    html:has(.chat-shell) body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
 }
 
 html.inv-theme-root,
 html.inv-theme-root body,
 html:has(.inv-stage),
 html:has(.inv-stage) body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+    min-height: 100%;
     background-color: var(--inv-bg);
+}
+
+html.inv-theme-opened {
+    scroll-snap-type: y proximity;
 }
 
 .full-lvh {
@@ -109,7 +117,7 @@ html:has(.inv-stage) body {
 }
 
 .inv-full-h {
-    height: 100%;
+    min-height: 100lvh;
 }
 
 .safe-pt {
@@ -154,11 +162,11 @@ html:has(.inv-stage) body {
 }
 
 .safe-bottom-dock {
-    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
 }
 
 .safe-bottom-fab {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.65rem);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.15rem);
 }
 
 .tabular-nums {
@@ -166,27 +174,16 @@ html:has(.inv-stage) body {
 }
 
 .ui-shell-public {
+    overflow-x: clip;
     background-color: #ffffff;
     color: var(--color-cocoa-900);
 }
 
 .ui-shell-dashboard {
     position: relative;
-    isolation: isolate;
+    overflow-x: clip;
     background-color: #fdf7f8;
     color: var(--color-cocoa-900);
-}
-
-.ui-shell-dashboard::before {
-    content: '';
-    position: fixed;
-    top: -100px;
-    right: 0;
-    bottom: -160px;
-    left: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: #fdf7f8;
 }
 
 .scanner-lock {
@@ -196,10 +193,6 @@ html:has(.inv-stage) body {
 .dark .ui-shell-dashboard {
     background-color: #0f0f12;
     color: #f4f4f5;
-}
-
-.dark .ui-shell-dashboard::before {
-    background-color: #0f0f12;
 }
 
 .ui-card {
@@ -480,7 +473,8 @@ select.ui-input,
     color: #ffffff;
 }
 
-.theme-crimson-ribbon {
+.theme-crimson-ribbon,
+html:has(.theme-crimson-ribbon) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #fdf4f5;
@@ -492,7 +486,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-editorial-ivory {
+.theme-editorial-ivory,
+html:has(.theme-editorial-ivory) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #f8f5f0;
@@ -504,7 +499,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-botanical-sage {
+.theme-botanical-sage,
+html:has(.theme-botanical-sage) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #f3f7f4;
@@ -516,7 +512,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-porcelain-navy {
+.theme-porcelain-navy,
+html:has(.theme-porcelain-navy) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #f2f6fb;
@@ -528,7 +525,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-terracotta-dusk {
+.theme-terracotta-dusk,
+html:has(.theme-terracotta-dusk) {
     --inv-bg: #fffdfb;
     --inv-surface: #ffffff;
     --inv-tint: #fbf3ee;
@@ -540,7 +538,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-dusty-rose {
+.theme-dusty-rose,
+html:has(.theme-dusty-rose) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #fcf4f6;
@@ -552,7 +551,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-emerald-silk {
+.theme-emerald-silk,
+html:has(.theme-emerald-silk) {
     --inv-bg: #122921;
     --inv-surface: #18362c;
     --inv-tint: #1f4437;
@@ -564,7 +564,8 @@ select.ui-input,
     --inv-accent-ink: #122921;
 }
 
-.theme-monochrome-ink {
+.theme-monochrome-ink,
+html:has(.theme-monochrome-ink) {
     --inv-bg: #1e140e;
     --inv-surface: #291c14;
     --inv-tint: #34241a;
@@ -576,7 +577,8 @@ select.ui-input,
     --inv-accent-ink: #1e140e;
 }
 
-.theme-nikahflix {
+.theme-nikahflix,
+html:has(.theme-nikahflix) {
     --inv-bg: #0d0d0d;
     --inv-surface: #171717;
     --inv-tint: #232323;
@@ -588,7 +590,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-playlist-cinta {
+.theme-playlist-cinta,
+html:has(.theme-playlist-cinta) {
     --inv-bg: #121212;
     --inv-surface: #1c1c1c;
     --inv-tint: #272727;
@@ -600,7 +603,8 @@ select.ui-input,
     --inv-accent-ink: #08150c;
 }
 
-.theme-newspaper {
+.theme-newspaper,
+html:has(.theme-newspaper) {
     --inv-bg: #f3f3f0;
     --inv-surface: #ffffff;
     --inv-tint: #e8e8e3;
@@ -612,7 +616,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-photobooth {
+.theme-photobooth,
+html:has(.theme-photobooth) {
     --inv-bg: #f4f2ee;
     --inv-surface: #ffffff;
     --inv-tint: #ece8e1;
@@ -624,7 +629,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-stage-3d {
+.theme-stage-3d,
+html:has(.theme-stage-3d) {
     --inv-bg: #0f0f14;
     --inv-surface: #181820;
     --inv-tint: #22222c;
@@ -636,7 +642,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-velocity-3d {
+.theme-velocity-3d,
+html:has(.theme-velocity-3d) {
     --inv-bg: #0b0a0e;
     --inv-surface: #16141c;
     --inv-tint: #201d28;
@@ -648,7 +655,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-boarding {
+.theme-boarding,
+html:has(.theme-boarding) {
     --inv-bg: #eef2f6;
     --inv-surface: #ffffff;
     --inv-tint: #f5f7fa;
@@ -724,26 +732,14 @@ select.ui-input,
 }
 
 .inv-stage {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    background-color: var(--inv-bg);
-}
-
-.inv-stage::before {
-    content: '';
-    position: fixed;
-    top: -100px;
-    right: 0;
-    bottom: -160px;
-    left: 0;
-    z-index: -1;
-    pointer-events: none;
+    position: relative;
+    min-height: 100lvh;
+    overflow-x: clip;
     background-color: var(--inv-bg);
 }
 
 .inv-sheet {
-    height: 100%;
+    min-height: 100lvh;
     background-color: var(--inv-bg);
     color: var(--inv-text);
     box-shadow: 0 24px 70px -24px rgba(24, 15, 10, 0.28);
@@ -1129,18 +1125,12 @@ select.ui-input,
 }
 
 .inv-snap-root {
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-padding-top: env(safe-area-inset-top, 0px);
+    min-height: 100lvh;
+    overflow-x: clip;
 }
 
 .inv-slide {
-    min-height: 100%;
+    min-height: 100lvh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }
@@ -2091,7 +2081,8 @@ select.ui-input,
     scrollbar-width: none;
 }
 
-.theme-retro {
+.theme-retro,
+html:has(.theme-retro) {
     --inv-bg: #f4e8cf;
     --inv-surface: #fff6e0;
     --inv-tint: #f0dfb8;
@@ -2103,7 +2094,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-bw {
+.theme-bw,
+html:has(.theme-bw) {
     --inv-bg: #ffffff;
     --inv-surface: #ffffff;
     --inv-tint: #f1f1f1;
@@ -2115,7 +2107,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-redblack {
+.theme-redblack,
+html:has(.theme-redblack) {
     --inv-bg: #0b0b0c;
     --inv-surface: #151516;
     --inv-tint: #202023;
@@ -2127,7 +2120,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-rose-garden {
+.theme-rose-garden,
+html:has(.theme-rose-garden) {
     --inv-bg: #fff7f8;
     --inv-surface: #ffffff;
     --inv-tint: #fde8ec;
@@ -2139,7 +2133,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-forest {
+.theme-forest,
+html:has(.theme-forest) {
     --inv-bg: #f1f5ec;
     --inv-surface: #fbfdf8;
     --inv-tint: #e2ead8;
@@ -2151,7 +2146,8 @@ select.ui-input,
     --inv-accent-ink: #ffffff;
 }
 
-.theme-ocean {
+.theme-ocean,
+html:has(.theme-ocean) {
     --inv-bg: #eef7fb;
     --inv-surface: #ffffff;
     --inv-tint: #dff0f8;
