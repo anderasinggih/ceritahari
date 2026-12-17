@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { PublicInvitationViewModel } from '@/lib/demo-content';
 import { Ribbon } from '@/components/ui/Ribbon';
 
@@ -51,6 +51,19 @@ export function CoverStage({
 }: CoverStageProps) {
     const { layoutStyle, openingVariant, ribbonVariant } = data.theme;
     const { coverUrl, coverVideoUrl, guestName, eventTypeName } = data;
+    const [pbStep, setPbStep] = useState<'idle' | 'c3' | 'c2' | 'c1' | 'flash' | 'printed'>('idle');
+
+    const triggerPhotobooth = () => {
+        if (opened || pbStep !== 'idle') {
+            return;
+        }
+        setPbStep('c3');
+        window.setTimeout(() => setPbStep('c2'), 180);
+        window.setTimeout(() => setPbStep('c1'), 360);
+        window.setTimeout(() => setPbStep('flash'), 540);
+        window.setTimeout(() => setPbStep('printed'), 720);
+        window.setTimeout(() => onOpen(), 1180);
+    };
 
     const ticketTopRef = useRef<HTMLDivElement | null>(null);
     const stubRef = useRef<HTMLDivElement | null>(null);
@@ -274,35 +287,150 @@ export function CoverStage({
         );
     }
 
-    if (layoutStyle === 'newspaper') {
+    if (layoutStyle === 'photobooth') {
+        const secondPhoto = data.slidePhotoPool[1] || coverUrl;
+        const countDigit = pbStep === 'c3' ? '3' : pbStep === 'c2' ? '2' : pbStep === 'c1' ? '1' : null;
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-8">
-                <div className="text-center">
-                    <div className="inv-muted flex items-center justify-between text-[11px] font-medium">
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-8">
+                {pbStep === 'flash' && <div className="pb-flash-overlay" aria-hidden="true" />}
+
+                <div className="pb-booth-header flex items-center justify-between px-3.5 py-2.5 text-[11px] font-semibold">
+                    <div className="flex items-center gap-2">
+                        <span className="pb-rec-dot" />
+                        <span>PHOTOBOOTH</span>
+                    </div>
+                    <span className="tabular-nums opacity-75">4 POSE • {eventYear}</span>
+                </div>
+
+                <div className="my-auto py-4">
+                    <div className="pb-viewfinder">
+                        <span className="pb-vf-corner pb-vf-tl" />
+                        <span className="pb-vf-corner pb-vf-tr" />
+                        <span className="pb-vf-corner pb-vf-bl" />
+                        <span className="pb-vf-corner pb-vf-br" />
+                        <div className="pb-vf-badge">{eventTypeName}</div>
+                        <div className="aspect-[4/4.3] w-full overflow-hidden bg-black">
+                            <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="photo-tone-photobooth h-full w-full object-cover" />
+                        </div>
+                        {countDigit && (
+                            <div className="pb-countdown-pop" aria-live="polite">
+                                {countDigit}
+                            </div>
+                        )}
+                        <div className="pb-vf-footer">
+                            <h1 className="text-2xl font-bold tracking-tight text-white">{coverHeading}</h1>
+                            {coverSubheading && <p className="mt-0.5 text-[11px] text-white/85">{coverSubheading}</p>}
+                        </div>
+                    </div>
+
+                    <div className="pb-print-slot mt-4">
+                        <div className="pb-slot-lip" />
+                        <div className={`pb-eject-card ${pbStep === 'printed' || opened ? 'pb-eject-card-out' : ''}`}>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {coverUrl && (
+                                    <img
+                                        src={coverUrl}
+                                        alt=""
+                                        className={`h-16 w-full object-cover ${pbStep === 'printed' ? 'pb-develop-img' : ''}`}
+                                    />
+                                )}
+                                {secondPhoto && (
+                                    <img
+                                        src={secondPhoto}
+                                        alt=""
+                                        className={`h-16 w-full object-cover ${pbStep === 'printed' ? 'pb-develop-img' : ''}`}
+                                    />
+                                )}
+                            </div>
+                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#18181b]">
+                                <span className="truncate">Untuk: {guestName || 'Tamu Spesial'}</span>
+                                <span className="shrink-0 tabular-nums opacity-60">CH-{eventYear}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="pt-2 text-center">
+                    {!opened ? (
+                        <button type="button" onClick={triggerPhotobooth} className="ui-mech-btn ui-mech-shutter w-full">
+                            <span className="ui-mech-top inline-flex w-full items-center justify-center gap-2 py-3 text-sm font-semibold">
+                                <span className="pb-shutter-ring" />
+                                <span>{pbStep === 'idle' ? 'Ambil Foto & Buka Undangan' : 'Mencetak Strip Foto...'}</span>
+                            </span>
+                        </button>
+                    ) : (
+                        <div className="inv-muted text-xs">Strip foto tercetak — gulir ke bawah</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'newspaper') {
+        const leadStory =
+            coverBody ||
+            'Keluarga besar dari kedua mempelai resmi menyampaikan kabar bahagia ini kepada seluruh kerabat, sahabat, dan kolega dekat.';
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-6">
+                <div>
+                    <div className="grid grid-cols-3 border-y border-black py-1 text-[9px] font-semibold uppercase tracking-wide">
                         <span>Edisi Khusus</span>
-                        <span>No. 01/{eventYear}</span>
+                        <span className="text-center">Harga: Doa Restu</span>
+                        <span className="text-right tabular-nums">No. 01/{eventYear}</span>
                     </div>
-                    <div className="news-rule-double my-3 py-2 text-2xl font-bold tracking-tight">Kabar Bahagia</div>
-                    <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight">{coverHeading}</h1>
-                    {coverSubheading && <p className="inv-muted mt-1 text-xs">{coverSubheading}</p>}
-                    <div className="mt-4 overflow-hidden border inv-border">
-                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-60 w-full object-cover grayscale" />
+
+                    <div className="news-masthead my-2.5 py-2 text-center">
+                        <div className="text-[10px] font-medium uppercase tracking-widest">Harian Kabar Bahagia</div>
+                        <div className="mt-0.5 text-2xl font-bold leading-none tracking-tight uppercase">Cerita Hari Ini</div>
                     </div>
-                    {coverBody && <p className="inv-muted mt-3 text-xs leading-relaxed">{coverBody}</p>}
+
+                    <div className="flex items-center justify-between border-b border-black pb-1.5 text-[10px] font-medium">
+                        <span>{eventTypeName}</span>
+                        <span>{coverSubheading || `Edisi ${eventYear}`}</span>
+                    </div>
+
+                    <div className="mt-3 text-center">
+                        <div className="inline-block bg-black px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
+                            Berita Utama Hari Ini
+                        </div>
+                        <h1 className="mt-1.5 text-3xl font-bold leading-[1.06] tracking-tight uppercase">{coverHeading}</h1>
+                        <p className="inv-muted mt-1 text-[11px] font-medium">
+                            Keluarga Besar Resmi Mengundang Kehadiran &amp; Doa Restu
+                        </p>
+                    </div>
+
+                    <figure className="mt-3 border border-black bg-white p-1.5">
+                        <div className="overflow-hidden">
+                            <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="photo-tone-mono h-48 w-full object-cover" />
+                        </div>
+                        <figcaption className="inv-muted mt-1 flex items-center justify-between text-[9px]">
+                            <span>Gbr. 01 — Potret sampul {coverHeading}</span>
+                            <span>Dok. Keluarga</span>
+                        </figcaption>
+                    </figure>
+
+                    <div className="news-columns-2 mt-3 border-t border-black pt-2.5 text-left text-[11px] leading-relaxed">
+                        <p className="news-dropcap">{leadStory}</p>
+                        <p className="mt-1.5">
+                            Seluruh rangkaian acara, alamat lengkap lokasi, galeri foto, serta kolom ucapan dapat dibaca pada halaman berikutnya.
+                        </p>
+                    </div>
+
                     {guestName && (
-                        <div className="inv-tint mt-4 border inv-border px-4 py-2.5 text-xs">
-                            <span className="inv-muted">Kepada Yth. </span>
-                            <strong>{guestName}</strong>
+                        <div className="mt-3 flex items-center justify-between border-2 border-black bg-white px-3.5 py-2 text-xs">
+                            <span className="inv-muted text-[10px] font-semibold uppercase">Kepada Yth.</span>
+                            <strong className="truncate pl-2 font-bold">{guestName}</strong>
                         </div>
                     )}
                 </div>
-                <div className="pt-6 text-center">
+
+                <div className="pt-4 text-center">
                     {!opened ? (
-                        <button type="button" onClick={onOpen} className="inv-accent-btn w-full py-3 text-sm font-semibold">
-                            Baca Edisi Lengkap
+                        <button type="button" onClick={onOpen} className="ui-news-btn w-full py-3 text-xs font-bold uppercase tracking-wider">
+                            Baca Edisi Lengkap →
                         </button>
                     ) : (
-                        <div className="inv-muted text-xs">Geser ke bawah untuk membaca edisi lengkap</div>
+                        <div className="inv-muted text-[11px] font-medium">Gulir ke bawah untuk membaca halaman selanjutnya</div>
                     )}
                 </div>
             </div>
@@ -421,8 +549,8 @@ export function CoverStage({
                 </div>
                 <div className="mt-7 text-center">
                     {!opened ? (
-                        <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full border-2 border-[#2b2d42] px-8 py-3 text-sm font-semibold shadow-[4px_4px_0_#2b2d42]">
-                            Putar Kaset
+                        <button type="button" onClick={onOpen} className="ui-mech-btn">
+                            <span className="ui-mech-top px-8 py-3 text-sm font-semibold">Putar Kaset</span>
                         </button>
                     ) : (
                         <div className="inv-muted text-xs">Kaset sedang diputar</div>

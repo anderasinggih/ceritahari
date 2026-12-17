@@ -29,6 +29,8 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const [autoScrolling, setAutoScrolling] = useState(false);
     const [lightboxUrl, setLightboxUrl] = useState('');
     const [copiedKey, setCopiedKey] = useState('');
+    const [burstKey, setBurstKey] = useState('');
+    const [pbMonoStrip, setPbMonoStrip] = useState(false);
 
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpName, setRsvpName] = useState(data.guestName || '');
@@ -58,6 +60,8 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const mapTone = mapToneClass(data.theme.mapStyleVariant);
     const layoutStyle = data.theme.layoutStyle;
     const isFresh = (FRESH_LAYOUTS as readonly string[]).includes(layoutStyle);
+    const isNewspaper = layoutStyle === 'newspaper';
+    const isPhotobooth = layoutStyle === 'photobooth';
     const isSpecialCover = (SPECIAL_COVER_LAYOUTS as readonly string[]).includes(layoutStyle);
     const isSwipeOnly = layoutStyle === 'boarding_pass';
     const hasAudio = Boolean(data.audioUrl || data.youtubeVideoId);
@@ -170,6 +174,8 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
         try {
             await navigator.clipboard.writeText(text);
             setCopiedKey(key);
+            setBurstKey(key);
+            window.setTimeout(() => setBurstKey((b) => (b === key ? '' : b)), 650);
             window.setTimeout(() => setCopiedKey((c) => (c === key ? '' : c)), 2000);
         } catch {
             return;
@@ -227,6 +233,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     };
 
     const toggleReaction = async (wishId: number, emoji: string) => {
+        const bKey = `react-${wishId}-${emoji}`;
+        setBurstKey(bKey);
+        window.setTimeout(() => setBurstKey((b) => (b === bKey ? '' : b)), 650);
         if (data.isPreview) {
             setWishes((prev) =>
                 prev.map((w) => {
@@ -418,6 +427,54 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                 if (section.sectionKey === 'quote') {
                                     firstAttached = true;
+                                    if (isNewspaper) {
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                                <div className="relative z-10 space-y-5">
+                                                    <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
+                                                        <span>Koran Cerita Hari Ini</span>
+                                                        <span className="tabular-nums">Hal. 02 • Tajuk Rencana</span>
+                                                    </div>
+                                                    <article className="border border-black bg-white p-5">
+                                                        <div className="inline-block bg-black px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
+                                                            Tajuk Rencana
+                                                        </div>
+                                                        <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight uppercase">
+                                                            {c.heading || 'Menyambut Babak Baru Bersama Keluarga'}
+                                                        </h2>
+                                                        <div className="inv-muted mt-1 border-b border-black pb-2 text-[10px] font-medium">
+                                                            Oleh: Redaksi Cerita Hari Ini {c.subheading ? `• ${c.subheading}` : ''}
+                                                        </div>
+                                                        {c.body && (
+                                                            <div className="news-columns-2 mt-3 text-xs leading-relaxed">
+                                                                <p className="news-dropcap whitespace-pre-line">{c.body}</p>
+                                                            </div>
+                                                        )}
+                                                    </article>
+                                                    {data.eventDate && (
+                                                        <div className="border-2 border-black bg-white p-4 text-center">
+                                                            <div className="border-b border-black pb-1.5 text-[10px] font-bold uppercase tracking-wider">
+                                                                Hitung Mundur Menuju Hari Acara
+                                                            </div>
+                                                            <div className="mt-3 grid grid-cols-4 divide-x divide-black border border-black tabular-nums">
+                                                                {[
+                                                                    { v: countdown.d, l: 'Hari' },
+                                                                    { v: countdown.h, l: 'Jam' },
+                                                                    { v: countdown.m, l: 'Menit' },
+                                                                    { v: countdown.s, l: 'Detik' },
+                                                                ].map((item) => (
+                                                                    <div key={item.l} className="py-2.5">
+                                                                        <div className="text-xl font-bold">{item.v}</div>
+                                                                        <div className="inv-muted text-[9px] uppercase">{item.l}</div>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </section>
+                                        );
+                                    }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             {bgA && (
@@ -472,6 +529,71 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                     const interludeA = data.galleries[1];
                                     const interludeB = data.galleries[0];
+
+                                    if (isNewspaper) {
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                                <div className="relative z-10 space-y-4">
+                                                    <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
+                                                        <span>Koran Cerita Hari Ini</span>
+                                                        <span className="tabular-nums">Hal. 03 • Profil Tokoh</span>
+                                                    </div>
+                                                    <div className="border border-black bg-white p-4">
+                                                        <div className="text-center">
+                                                            <div className="inv-muted text-[10px] font-bold uppercase tracking-widest">Rubrik Keluarga</div>
+                                                            <h2 className="mt-1 text-2xl font-bold tracking-tight uppercase">{section.title}</h2>
+                                                            {c.body && <p className="inv-muted mt-1.5 text-[11px] leading-relaxed">{c.body}</p>}
+                                                        </div>
+                                                        <div className={`mt-4 grid gap-4 border-t border-black pt-4 ${people.length > 1 ? 'grid-cols-2 divide-x divide-black' : ''}`}>
+                                                            {people.map((person, pIdx) => (
+                                                                <article key={person.name} className={pIdx === 1 ? 'pl-3' : ''}>
+                                                                    {person.photo && (
+                                                                        <figure className="border border-black bg-white p-1">
+                                                                            <img src={person.photo} alt={person.name} loading="lazy" className="photo-tone-mono aspect-[3/4] w-full object-cover" />
+                                                                            <figcaption className="inv-muted mt-1 text-[9px]">
+                                                                                Gbr. 0{pIdx + 2} — {person.name}
+                                                                            </figcaption>
+                                                                        </figure>
+                                                                    )}
+                                                                    <h3 className="mt-2.5 text-base font-bold leading-snug uppercase">{person.name}</h3>
+                                                                    {person.detail && <p className="inv-muted mt-1 text-[11px] leading-relaxed">{person.detail}</p>}
+                                                                </article>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
+
+                                    if (isPhotobooth) {
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                                                <div className="relative z-10 space-y-5 text-center">
+                                                    <div className="pb-receipt-head px-4 py-3">
+                                                        <div className="text-[10px] font-bold uppercase tracking-widest opacity-60">Frame 01 • {section.title}</div>
+                                                        {c.body && <p className="inv-muted mt-1 text-xs leading-relaxed">{c.body}</p>}
+                                                    </div>
+                                                    <div className={`grid gap-4 ${people.length > 1 ? 'grid-cols-2' : 'mx-auto w-3/4'}`}>
+                                                        {people.map((person, pIdx) => (
+                                                            <div key={person.name} className={`pb-polaroid-card ${pIdx % 2 === 0 ? 'pb-tilt-l' : 'pb-tilt-r'}`}>
+                                                                <span className="pb-tape" aria-hidden="true" />
+                                                                {person.photo && (
+                                                                    <div className="pb-photo-box aspect-[4/5] w-full overflow-hidden">
+                                                                        <img src={person.photo} alt={person.name} loading="lazy" className="photo-tone-photobooth h-full w-full object-cover" />
+                                                                    </div>
+                                                                )}
+                                                                <div className="mt-2.5 text-left">
+                                                                    <div className="text-sm font-bold leading-tight text-[#18181b]">{person.name}</div>
+                                                                    {person.detail && <div className="mt-0.5 text-[10px] leading-snug text-[#52525b]">{person.detail}</div>}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
 
                                     return (
                                         <div key={section.sectionKey}>
@@ -564,6 +686,53 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                 if (section.sectionKey === 'events' && data.events.length > 0) {
                                     firstAttached = true;
+                                    if (isNewspaper) {
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                                <div className="relative z-10 space-y-4">
+                                                    <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
+                                                        <span>Koran Cerita Hari Ini</span>
+                                                        <span className="tabular-nums">Hal. 05 • Agenda Resmi</span>
+                                                    </div>
+                                                    <div className="border-2 border-black bg-white p-4">
+                                                        <div className="border-b-2 border-black pb-2 text-center">
+                                                            <div className="inv-muted text-[10px] font-bold uppercase tracking-widest">Pengumuman Jadwal</div>
+                                                            <h2 className="mt-0.5 text-xl font-bold uppercase">{c.heading || section.title}</h2>
+                                                        </div>
+                                                        <div className="divide-y divide-black">
+                                                            {data.events.map((ev) => (
+                                                                <article key={ev.id} className="space-y-2.5 py-4 first:pt-3 last:pb-1">
+                                                                    <div className="flex items-start justify-between gap-2">
+                                                                        <div>
+                                                                            <h3 className="text-base font-bold uppercase">{ev.name}</h3>
+                                                                            <div className="inv-muted text-[11px]">{formatDateId(ev.eventDate)}</div>
+                                                                        </div>
+                                                                        <span className="border border-black px-2 py-0.5 text-[10px] font-bold tabular-nums">
+                                                                            {ev.startTime.slice(0, 5)}{ev.endTime ? ` - ${ev.endTime.slice(0, 5)}` : ''}
+                                                                        </span>
+                                                                    </div>
+                                                                    <div className="text-xs leading-relaxed">
+                                                                        <div className="font-bold">{ev.venueName}</div>
+                                                                        <div className="inv-muted">{ev.venueAddress}</div>
+                                                                    </div>
+                                                                    {ev.latitude !== null && ev.longitude !== null && (
+                                                                        <div className="border border-black">
+                                                                            <ThemeMap lat={ev.latitude} lng={ev.longitude} venueName={ev.venueName} mapUrl={ev.mapUrl} toneClass="map-tone-news" />
+                                                                        </div>
+                                                                    )}
+                                                                    {ev.mapUrl && (
+                                                                        <a href={ev.mapUrl} target="_blank" rel="noopener noreferrer" className="ui-news-btn block w-full py-2.5 text-center text-xs font-bold uppercase tracking-wider">
+                                                                            Buka Peta Lokasi →
+                                                                        </a>
+                                                                    )}
+                                                                </article>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             {bgA && (
@@ -622,6 +791,38 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                 if (section.sectionKey === 'story' && (c.heading || c.body)) {
                                     firstAttached = true;
+                                    if (isNewspaper) {
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                                <div className="relative z-10 space-y-4">
+                                                    <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
+                                                        <span>Koran Cerita Hari Ini</span>
+                                                        <span className="tabular-nums">Hal. 04 • Laporan Khusus</span>
+                                                    </div>
+                                                    <article className="border border-black bg-white p-5">
+                                                        <div className="inv-muted text-[10px] font-bold uppercase tracking-widest">{section.title}</div>
+                                                        {c.heading && <h2 className="mt-1 text-2xl font-bold leading-tight uppercase">{c.heading}</h2>}
+                                                        <div className="inv-muted mt-1 border-b border-black pb-2 text-[10px]">
+                                                            Liputan Khusus {c.subheading ? `• ${c.subheading}` : ''}
+                                                        </div>
+                                                        {data.galleries[1] && (
+                                                            <figure className="mt-3 border border-black p-1">
+                                                                <img src={data.galleries[1].imagePath} alt={data.galleries[1].caption || data.title} loading="lazy" className="photo-tone-mono h-40 w-full object-cover" />
+                                                                <figcaption className="inv-muted mt-1 text-[9px]">
+                                                                    Arsip Redaksi — {data.galleries[1].caption || coverHeading}
+                                                                </figcaption>
+                                                            </figure>
+                                                        )}
+                                                        {c.body && (
+                                                            <div className="news-columns-2 mt-3 text-xs leading-relaxed">
+                                                                <p className="news-dropcap whitespace-pre-line">{c.body}</p>
+                                                            </div>
+                                                        )}
+                                                    </article>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             {bgA && (
@@ -645,6 +846,97 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
                                 if (section.sectionKey === 'gallery' && data.galleries.length > 0) {
                                     firstAttached = true;
+                                    if (isNewspaper) {
+                                        const leadPhoto = data.galleries[0];
+                                        const restPhotos = data.galleries.slice(1);
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                                <div className="relative z-10 space-y-4">
+                                                    <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
+                                                        <span>Koran Cerita Hari Ini</span>
+                                                        <span className="tabular-nums">Hal. 06 • Esai Foto</span>
+                                                    </div>
+                                                    <div className="border border-black bg-white p-4 space-y-3">
+                                                        <div className="border-b border-black pb-2 text-center">
+                                                            <h2 className="text-xl font-bold uppercase">{c.heading || section.title}</h2>
+                                                        </div>
+                                                        {leadPhoto && (
+                                                            <button type="button" onClick={() => setLightboxUrl(leadPhoto.imagePath)} className="block w-full border border-black p-1 text-left">
+                                                                <img src={leadPhoto.imagePath} alt={leadPhoto.caption || 'Foto utama'} loading="lazy" className="photo-tone-mono h-48 w-full object-cover" />
+                                                                <div className="inv-muted mt-1 text-[9px]">Gbr. 01 — {leadPhoto.caption || coverHeading}</div>
+                                                            </button>
+                                                        )}
+                                                        {restPhotos.length > 0 && (
+                                                            <div className="grid grid-cols-2 gap-2.5">
+                                                                {restPhotos.map((photo, rIdx) => (
+                                                                    <button key={photo.id} type="button" onClick={() => setLightboxUrl(photo.imagePath)} className="border border-black p-1 text-left">
+                                                                        <img src={photo.imagePath} alt={photo.caption || 'Foto galeri'} loading="lazy" className="photo-tone-mono aspect-[4/3] w-full object-cover" />
+                                                                        <div className="inv-muted mt-1 truncate text-[9px]">
+                                                                            Gbr. 0{rIdx + 2} — {photo.caption || 'Dokumentasi'}
+                                                                        </div>
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
+
+                                    if (isPhotobooth) {
+                                        const stripPhotos = data.galleries.slice(0, 4);
+                                        return (
+                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                                                <div className="relative z-10 space-y-4">
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <div>
+                                                            <div className="text-[10px] font-bold uppercase tracking-widest opacity-65">Photo Strip</div>
+                                                            <h2 className="text-lg font-bold tracking-tight">{c.heading || section.title}</h2>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setPbMonoStrip((m) => !m)}
+                                                            className="ui-mech-btn"
+                                                        >
+                                                            <span className="ui-mech-top px-3 py-1.5 text-[11px] font-semibold">
+                                                                {pbMonoStrip ? 'Warna' : 'Filter B&W'}
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                    <div className="pb-strip-sheet mx-auto max-w-[300px]">
+                                                        <div className="space-y-2.5">
+                                                            {stripPhotos.map((photo, pIdx) => (
+                                                                <button
+                                                                    key={photo.id}
+                                                                    type="button"
+                                                                    onClick={() => setLightboxUrl(photo.imagePath)}
+                                                                    className="pb-photo-box group relative block w-full overflow-hidden bg-black text-left"
+                                                                >
+                                                                    <img
+                                                                        src={photo.imagePath}
+                                                                        alt={photo.caption || `Pose ${pIdx + 1}`}
+                                                                        loading="lazy"
+                                                                        className={`aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-105 ${
+                                                                            pbMonoStrip ? 'photo-tone-mono' : 'photo-tone-photobooth'
+                                                                        }`}
+                                                                    />
+                                                                    <span className="absolute right-2 bottom-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold tabular-nums text-white">
+                                                                        0{pIdx + 1}
+                                                                    </span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                        <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#d4d4d8] pt-2.5 text-[10px] font-bold uppercase tracking-wider text-[#18181b]">
+                                                            <span>{coverHeading}</span>
+                                                            <span className="tabular-nums opacity-60">{eventYear}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        );
+                                    }
+
                                     return (
                                         <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             {bgA && (
@@ -711,9 +1003,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => copyText(gift.accountNumber, `gift-${gift.id}`)}
-                                                                    className="inv-accent-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium"
+                                                                    className={`${isNewspaper ? 'ui-news-btn px-3 py-1.5 text-xs font-bold uppercase' : 'inv-accent-btn rounded-lg px-3 py-1.5 text-xs font-medium'} ui-burst-target shrink-0 ${burstKey === `gift-${gift.id}` ? 'ui-burst-active' : ''}`}
                                                                 >
-                                                                    {copiedKey === `gift-${gift.id}` ? 'Tersalin' : 'Salin'}
+                                                                    {copiedKey === `gift-${gift.id}` ? 'Tersalin ✓' : 'Salin'}
                                                                 </button>
                                                             </div>
                                                             {gift.qrisImagePath && (
@@ -739,45 +1031,88 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     <div className="inv-slide-feather-bottom" />
                                                 </>
                                             )}
-                                            <div className={`${elevClass} inv-surface relative z-10 space-y-6 rounded-2xl p-6`}>
+                                            <div className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-6 p-6`}>
                                                 <div className="text-center">
-                                                    <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
+                                                    <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
+                                                        {isNewspaper ? 'Kupon Guntingan • RSVP & Surat Pembaca' : section.title}
+                                                    </div>
                                                     {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 </div>
 
                                                 {!data.isPreview && (
                                                     <>
                                                         <form onSubmit={submitRsvp} className="space-y-3 border-b inv-border pb-5">
-                                                            <input value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} required placeholder="Nama Lengkap" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
+                                                            <div className="ui-ink-field">
+                                                                <input value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} required placeholder="Nama Lengkap" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm outline-none" />
+                                                            </div>
+                                                            <div className="rsvp-seg-track">
+                                                                <span className={`rsvp-seg-glider ${rsvpStatus === 'declined' ? 'rsvp-seg-glider-right' : ''}`} aria-hidden="true" />
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setRsvpStatus('attending')}
+                                                                    className={`rsvp-seg-btn ${rsvpStatus === 'attending' ? 'rsvp-seg-btn-active' : ''}`}
+                                                                >
+                                                                    Hadir
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setRsvpStatus('declined')}
+                                                                    className={`rsvp-seg-btn ${rsvpStatus === 'declined' ? 'rsvp-seg-btn-active' : ''}`}
+                                                                >
+                                                                    Berhalangan
+                                                                </button>
+                                                            </div>
                                                             <div className="grid grid-cols-2 gap-2.5">
-                                                                <select value={rsvpStatus} onChange={(e) => setRsvpStatus(e.target.value as 'attending' | 'declined')} className="ui-select inv-border rounded-xl border bg-transparent px-3 py-2.5 text-sm">
-                                                                    <option value="attending">Hadir</option>
-                                                                    <option value="declined">Berhalangan</option>
-                                                                </select>
-                                                                <input type="number" min={0} max={data.guest?.quota ?? 10} value={rsvpCount} onChange={(e) => setRsvpCount(Number(e.target.value))} required className="inv-border rounded-xl border bg-transparent px-3 py-2.5 text-sm tabular-nums" />
+                                                                <input type="number" min={0} max={data.guest?.quota ?? 10} value={rsvpCount} onChange={(e) => setRsvpCount(Number(e.target.value))} required aria-label="Jumlah tamu" className="inv-border rounded-xl border bg-transparent px-3 py-2.5 text-sm tabular-nums" />
+                                                                {data.events.length > 0 ? (
+                                                                    <select value={rsvpSession} onChange={(e) => setRsvpSession(e.target.value)} className="ui-select inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm">
+                                                                        <option value="">Semua sesi</option>
+                                                                        {data.events.map((ev) => (
+                                                                            <option key={ev.id} value={ev.name}>{ev.name}</option>
+                                                                        ))}
+                                                                    </select>
+                                                                ) : (
+                                                                    <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Catatan singkat" className="inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm" />
+                                                                )}
                                                             </div>
                                                             {data.events.length > 0 && (
-                                                                <select value={rsvpSession} onChange={(e) => setRsvpSession(e.target.value)} className="ui-select inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm">
-                                                                    <option value="">Pilih sesi (opsional)</option>
-                                                                    {data.events.map((ev) => (
-                                                                        <option key={ev.id} value={ev.name}>{ev.name}</option>
-                                                                    ))}
-                                                                </select>
+                                                                <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Catatan singkat (opsional)" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
                                                             )}
-                                                            <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Catatan singkat (opsional)" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
                                                             {rsvpFeedback && <div className="inv-accent-text text-xs font-medium">{rsvpFeedback}</div>}
-                                                            <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
-                                                                Kirim RSVP
-                                                            </button>
+                                                            {isNewspaper ? (
+                                                                <button type="submit" className="ui-news-btn w-full py-2.5 text-xs font-bold uppercase tracking-wider">
+                                                                    Kirim Kupon RSVP →
+                                                                </button>
+                                                            ) : isPhotobooth ? (
+                                                                <button type="submit" className="ui-mech-btn w-full">
+                                                                    <span className="ui-mech-top block w-full py-2.5 text-sm font-semibold">Kirim RSVP</span>
+                                                                </button>
+                                                            ) : (
+                                                                <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
+                                                                    Kirim RSVP
+                                                                </button>
+                                                            )}
                                                         </form>
 
                                                         <form onSubmit={submitWish} className="space-y-3">
-                                                            <input value={wishName} onChange={(e) => setWishName(e.target.value)} required placeholder="Nama Anda" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
+                                                            <div className="ui-ink-field">
+                                                                <input value={wishName} onChange={(e) => setWishName(e.target.value)} required placeholder="Nama Anda" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm outline-none" />
+                                                            </div>
                                                             <textarea value={wishMessage} onChange={(e) => setWishMessage(e.target.value)} rows={2} required placeholder="Tulis ucapan atau doa..." className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
                                                             {wishFeedback && <div className="inv-accent-text text-xs font-medium">{wishFeedback}</div>}
-                                                            <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
-                                                                Kirim Ucapan
-                                                            </button>
+                                                            {isNewspaper ? (
+                                                                <button type="submit" className="ui-news-btn w-full py-2.5 text-xs font-bold uppercase tracking-wider">
+                                                                    Kirim Surat Pembaca →
+                                                                </button>
+                                                            ) : isPhotobooth ? (
+                                                                <button type="submit" className="ui-mech-btn w-full">
+                                                                    <span className="ui-mech-top block w-full py-2.5 text-sm font-semibold">Kirim Ucapan</span>
+                                                                </button>
+                                                            ) : (
+                                                                <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
+                                                                    Kirim Ucapan
+                                                                </button>
+                                                            )}
                                                         </form>
                                                     </>
                                                 )}
@@ -801,9 +1136,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                                             key={k}
                                                                             type="button"
                                                                             onClick={() => toggleReaction(wish.id, k)}
-                                                                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition active:scale-95 ${
+                                                                            className={`ui-burst-target inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition active:scale-95 ${
                                                                                 wish.activeEmojis.includes(k) ? 'inv-accent-btn' : 'inv-surface shadow-sm'
-                                                                            }`}
+                                                                            } ${burstKey === `react-${wish.id}-${k}` ? 'ui-burst-active' : ''}`}
                                                                         >
                                                                             <span>{ch}</span>
                                                                             {(wish.reactionCounts[k] || 0) > 0 && (

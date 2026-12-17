@@ -9,4 +9,5 @@
 !/public/uploads/.gitkeep
 /drizzle/meta
 .phpunit.result.cache
+tsconfig.tsbuildinfo
 Thumbs.db

@@ -17,7 +17,7 @@ export function ThemeDecor({
 }: ThemeDecorProps) {
     return (
         <>
-            {opened && (
+            {opened && layoutStyle !== 'newspaper' && (
                 <>
                     <div className="inv-tilt-blur-edges" aria-hidden="true" />
                     <div className="inv-light-leak" aria-hidden="true" />
@@ -54,6 +54,19 @@ export function ThemeDecor({
                     <div className={`curtain-panel curtain-left ${envStage >= 1 ? 'curtain-left-open' : ''}`} />
                     <div className={`curtain-panel curtain-right ${envStage >= 1 ? 'curtain-right-open' : ''}`} />
                 </>
+            )}
+
+            {opened && layoutStyle === 'photobooth' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="pb-sprocket pb-sprocket-left" />
+                    <span className="pb-sprocket pb-sprocket-right" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'newspaper' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="news-paper-grain" />
+                </div>
             )}
 
             {opened && layoutStyle === 'retro' && (

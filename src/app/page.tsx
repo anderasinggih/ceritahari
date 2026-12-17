@@ -93,6 +93,7 @@ export default async function LandingPage() {
     const etMap = new Map(etRows.map((et) => [et.id, et]));
     const featuredTheme = themeRows.find((t) => t.code === 'crimson-ribbon') ?? themeRows[0];
     const koranTheme = themeRows.find((t) => t.code === 'koran-pernikahan');
+    const photoboothTheme = themeRows.find((t) => t.code === 'photobooth-strip');
     const boardingTheme = themeRows.find((t) => t.code === 'boarding-pass');
     const nikahflixTheme = themeRows.find((t) => t.code === 'nikahflix');
     const spotifyTheme = themeRows.find((t) => t.code === 'playlist-cinta');
@@ -128,10 +129,18 @@ export default async function LandingPage() {
         {
             label: 'Koran',
             title: 'Kabar Bahagia',
-            sub: 'Raka & Naya Resmi Menikah',
-            eventLabel: 'Edisi Khusus',
+            sub: 'Edisi Khusus Hitam Putih',
+            eventLabel: 'Koran Cerita Hari Ini',
             image: mediaUrl(koranTheme?.previewImagePath) || '/images/demo/wedding-espresso.jpg',
             url: koranTheme ? `/demo/${koranTheme.slug}` : '#tema',
+        },
+        {
+            label: 'Photobooth',
+            title: 'Raka & Naya',
+            sub: 'Strip 4 Foto & Flash Kamera',
+            eventLabel: 'Photobooth Strip',
+            image: mediaUrl(photoboothTheme?.previewImagePath) || '/images/demo/landing-hd-2.jpg',
+            url: photoboothTheme ? `/demo/${photoboothTheme.slug}` : '#tema',
         },
         {
             label: 'Nikahflix',

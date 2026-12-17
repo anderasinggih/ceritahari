@@ -53,64 +53,62 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
 
                         {current && (
                             <div key={current.label} className="absolute inset-0 overflow-hidden">
-                                <div className="phone-autoplay-track h-[300%] w-full">
-                                    <div className="relative h-1/3 w-full overflow-hidden">
-                                        <img src={current.image} alt={current.label} className="h-full w-full object-cover" />
-                                        <div className="inv-cover-scrim absolute inset-0 flex flex-col justify-between px-5 pt-14 pb-6 text-center text-white">
-                                            <div>
-                                                <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-medium">
-                                                    {current.eventLabel}
-                                                </span>
-                                            </div>
-                                            <div>
-                                                <div className="text-2xl font-semibold tracking-tight">{current.title}</div>
-                                                <div className="mt-1 text-[11px] text-white/85">{current.sub}</div>
-                                                <div className="mt-3 rounded-xl bg-white/95 px-3 py-2 text-cocoa-900 shadow-lg">
-                                                    <div className="text-[10px] text-cocoa-500">Kepada Yth.</div>
-                                                    <div className="text-xs font-semibold">Budi Santoso</div>
-                                                </div>
-                                                <a
-                                                    href={current.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="mt-2.5 block w-full rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white shadow-lg"
-                                                >
-                                                    Lihat Demo
-                                                </a>
-                                            </div>
+                                <div className="phone-reel-slide phone-reel-slide-1">
+                                    <img src={current.image} alt={current.label} className="h-full w-full object-cover" />
+                                    <div className="inv-cover-scrim absolute inset-0 flex flex-col justify-between px-5 pt-14 pb-7 text-center text-white">
+                                        <div>
+                                            <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-medium">
+                                                {current.eventLabel}
+                                            </span>
                                         </div>
-                                    </div>
-
-                                    <div className="relative flex h-1/3 w-full flex-col justify-center bg-[#fdf5f6] px-5 pt-10 pb-6 text-center text-cocoa-900">
-                                        <img src={current.image} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                        <div className="inv-slide-photo-scrim-light" />
-                                        <div className="relative z-10 rounded-2xl bg-white/95 p-4 shadow-md">
-                                            <div className="text-[11px] font-semibold text-crimson-700">Mempelai</div>
-                                            <div className="mt-2 text-lg font-semibold">Raka Pratama</div>
-                                            <div className="text-[10px] text-cocoa-500">Putra Bapak Hendra &amp; Ibu Ratna</div>
-                                            <div className="my-1.5 text-sm font-semibold text-crimson-700">&amp;</div>
-                                            <div className="text-lg font-semibold">Naya Putri</div>
-                                            <div className="text-[10px] text-cocoa-500">Putri Bapak Bambang &amp; Ibu Sri</div>
-                                        </div>
-                                    </div>
-
-                                    <div className="relative flex h-1/3 w-full flex-col justify-center bg-white px-5 pt-10 pb-6 text-center text-cocoa-900">
-                                        <div className="rounded-2xl bg-crimson-50 p-4 shadow-sm">
-                                            <div className="text-[11px] font-semibold text-crimson-700">Jadwal &amp; Peta Merah</div>
-                                            <div className="mt-1 text-base font-semibold">Akad &amp; Resepsi</div>
-                                            <div className="mt-1 text-[11px] text-cocoa-600">Pendopo Ciumbuleuit, Bandung</div>
-                                            <div className="mt-3 rounded-xl bg-crimson-700/12 px-3 py-5 text-[11px] font-medium text-crimson-800">
-                                                Peta Merah Interaktif
+                                        <div>
+                                            <div className="text-2xl font-semibold tracking-tight">{current.title}</div>
+                                            <div className="mt-1 text-[11px] text-white/85">{current.sub}</div>
+                                            <div className="mt-3 rounded-xl bg-white/95 px-3 py-2 text-cocoa-900 shadow-lg">
+                                                <div className="text-[10px] text-cocoa-500">Kepada Yth.</div>
+                                                <div className="text-xs font-semibold">Budi Santoso</div>
                                             </div>
                                             <a
                                                 href={current.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="mt-3 block rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white"
+                                                className="mt-2.5 block w-full rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white shadow-lg"
                                             >
-                                                Coba Demo
+                                                Lihat Demo
                                             </a>
                                         </div>
+                                    </div>
+                                </div>
+
+                                <div className="phone-reel-slide phone-reel-slide-2 flex flex-col justify-center bg-[#fdf5f6] px-5 pt-12 pb-7 text-center text-cocoa-900">
+                                    <img src={current.image} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
+                                    <div className="inv-slide-photo-scrim-light" />
+                                    <div className="relative z-10 rounded-2xl bg-white/95 p-4 shadow-md">
+                                        <div className="text-[11px] font-semibold text-crimson-700">Mempelai</div>
+                                        <div className="mt-2 text-lg font-semibold">Raka Pratama</div>
+                                        <div className="text-[10px] text-cocoa-500">Putra Bapak Hendra &amp; Ibu Ratna</div>
+                                        <div className="my-1.5 text-sm font-semibold text-crimson-700">&amp;</div>
+                                        <div className="text-lg font-semibold">Naya Putri</div>
+                                        <div className="text-[10px] text-cocoa-500">Putri Bapak Bambang &amp; Ibu Sri</div>
+                                    </div>
+                                </div>
+
+                                <div className="phone-reel-slide phone-reel-slide-3 flex flex-col justify-center bg-white px-5 pt-12 pb-7 text-center text-cocoa-900">
+                                    <div className="rounded-2xl bg-crimson-50 p-4 shadow-sm">
+                                        <div className="text-[11px] font-semibold text-crimson-700">Jadwal &amp; Peta Merah</div>
+                                        <div className="mt-1 text-base font-semibold">Akad &amp; Resepsi</div>
+                                        <div className="mt-1 text-[11px] text-cocoa-600">Pendopo Ciumbuleuit, Bandung</div>
+                                        <div className="mt-3 rounded-xl bg-crimson-700/12 px-3 py-5 text-[11px] font-medium text-crimson-800">
+                                            Peta Merah Interaktif
+                                        </div>
+                                        <a
+                                            href={current.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mt-3 block rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white"
+                                        >
+                                            Coba Demo
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -123,13 +121,13 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
 
             <span className="phone-3d-shadow" />
 
-            <div className="mt-8 flex justify-center gap-2">
+            <div className="mt-8 flex flex-wrap justify-center gap-1.5">
                 {slides.map((slide, idx) => (
                     <button
                         key={slide.label}
                         type="button"
                         onClick={() => setActiveSlide(idx)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                        className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition ${
                             activeSlide === idx ? 'bg-crimson-700 text-white shadow-sm' : 'bg-crimson-50 text-cocoa-700'
                         }`}
                     >

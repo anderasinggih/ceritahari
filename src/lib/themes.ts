@@ -1,6 +1,7 @@
 export const THEME_STYLE_TOKENS: Record<string, string> = {
     'theme-crimson-ribbon': 'Merah Pita (Putih & Burgundy)',
-    'theme-newspaper': 'Koran Klasik (Kertas Hangat & Tinta Hitam)',
+    'theme-newspaper': 'Koran Hitam Putih (Kertas Koran & Tinta Hitam)',
+    'theme-photobooth': 'Photobooth Strip (Kertas Foto & Kamera Studio)',
     'theme-boarding': 'Boarding Pass (Putih Tiket & Navy Merah)',
     'theme-editorial-ivory': 'Krem Klasik (Putih & Coklat Kopi)',
     'theme-botanical-sage': 'Zaitun Taman (Putih & Hijau Zaitun)',
@@ -21,7 +22,8 @@ export const THEME_STYLE_TOKENS: Record<string, string> = {
 
 export const LAYOUT_STYLES: Record<string, string> = {
     editorial: 'Editorial Elegan',
-    newspaper: 'Koran Pernikahan (Broadsheet)',
+    newspaper: 'Koran Hitam Putih (Broadsheet)',
+    photobooth: 'Photobooth Strip (4-Frame Film)',
     boarding_pass: 'Tiket Boarding Pass',
     netflix: 'Konsep Cinema (Ala Netflix)',
     spotify: 'Konsep Playlist (Ala Spotify)',
@@ -42,6 +44,7 @@ export const OPENING_VARIANTS: Record<string, string> = {
     petal_veil: 'Sampul Kelopak Bunga Halus',
     cinema_intro: 'Poster Film & Tombol Putar',
     music_card: 'Kartu Album & Pemutar Lagu',
+    camera_shutter: 'Tombol Shutter Kamera & Kilat Flash',
 };
 
 export const OVERLAY_VARIANTS: Record<string, string> = {
@@ -50,6 +53,7 @@ export const OVERLAY_VARIANTS: Record<string, string> = {
     falling_petals: 'Kelopak Bunga Jatuh Halus',
     film_grain: 'Garis Bingkai Sinema',
     equalizer: 'Gelombang Musik Halus',
+    photo_strips: 'Bingkai Film & Stiker Selotip',
 };
 
 export const SLIDE_BG_MODES: Record<string, string> = {
@@ -91,9 +95,10 @@ export const MAP_STYLE_VARIANTS: Record<string, string> = {
     navy: 'Peta Biru Klasik',
     rose: 'Peta Mawar Lembut',
     dark: 'Peta Gelap Elegan',
+    news: 'Peta Monokrom Koran',
 };
 
-export const FRESH_LAYOUTS = ['retro', 'mono', 'red_black', 'rose_garden', 'forest', 'ocean'] as const;
+export const FRESH_LAYOUTS = ['retro', 'mono', 'red_black', 'rose_garden', 'forest', 'ocean', 'photobooth'] as const;
 
 export const SPECIAL_COVER_LAYOUTS = [
     'newspaper',
@@ -122,7 +127,8 @@ export function isDarkStyle(styleToken: string): boolean {
 
 export function conceptLabel(layoutStyle: string): string {
     const labels: Record<string, string> = {
-        newspaper: 'Konsep Koran',
+        newspaper: 'Konsep Koran B&W',
+        photobooth: 'Konsep Photobooth',
         boarding_pass: 'Konsep Boarding Pass',
         netflix: 'Konsep Film',
         spotify: 'Konsep Musik',
@@ -140,11 +146,14 @@ export function conceptLabel(layoutStyle: string): string {
 }
 
 export function photoToneClass(layoutStyle: string): string {
-    if (layoutStyle === 'mono') {
+    if (layoutStyle === 'mono' || layoutStyle === 'newspaper') {
         return 'photo-tone-mono';
     }
     if (layoutStyle === 'retro') {
         return 'photo-tone-retro';
+    }
+    if (layoutStyle === 'photobooth') {
+        return 'photo-tone-photobooth';
     }
     return '';
 }
@@ -156,6 +165,7 @@ export function mapToneClass(variant: string): string {
         rose: 'map-tone-rose',
         dark: 'map-tone-dark',
         warm: 'map-tone-warm',
+        news: 'map-tone-news',
     };
     return map[variant] ?? 'map-tone-crimson';
 }
