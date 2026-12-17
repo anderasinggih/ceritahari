@@ -9,7 +9,7 @@ interface SiteFooterProps {
 
 export function SiteFooter({ footer, chatHref }: SiteFooterProps) {
     return (
-        <footer className="bg-cocoa-950 text-white">
+        <footer className="safe-pb bg-cocoa-950 text-white">
             <div className="h-1 w-full bg-crimson-700" />
             <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                 <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">

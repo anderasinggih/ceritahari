@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface HeroSlide {
     label: string;
@@ -13,10 +13,26 @@ interface HeroSlide {
 
 export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
     const [activeSlide, setActiveSlide] = useState(0);
+    const [reelStep, setReelStep] = useState(0);
+    const [paused, setPaused] = useState(false);
     const current = slides[activeSlide] ?? slides[0];
 
+    useEffect(() => {
+        if (paused) {
+            return;
+        }
+        const id = window.setInterval(() => {
+            setReelStep((prev) => (prev + 1) % 3);
+        }, 4400);
+        return () => window.clearInterval(id);
+    }, [paused, activeSlide]);
+
     return (
-        <div className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5">
+        <div
+            className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+        >
             <div className="phone-ip18-3d">
                 <span className="phone-3d-slice phone-3d-slice-1" aria-hidden="true" />
                 <span className="phone-3d-slice phone-3d-slice-2" aria-hidden="true" />
@@ -53,7 +69,7 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
 
                         {current && (
                             <div key={current.label} className="absolute inset-0 overflow-hidden">
-                                <div className="phone-reel-slide phone-reel-slide-1">
+                                <div className={`phone-reel-slide ${reelStep === 0 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
                                     <img src={current.image} alt={current.label} className="h-full w-full object-cover" />
                                     <div className="inv-cover-scrim absolute inset-0 flex flex-col justify-between px-5 pt-14 pb-7 text-center text-white">
                                         <div>
@@ -80,7 +96,7 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                                     </div>
                                 </div>
 
-                                <div className="phone-reel-slide phone-reel-slide-2 flex flex-col justify-center bg-[#fdf5f6] px-5 pt-12 pb-7 text-center text-cocoa-900">
+                                <div className={`phone-reel-slide flex flex-col justify-center bg-[#fdf5f6] px-5 pt-12 pb-7 text-center text-cocoa-900 ${reelStep === 1 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
                                     <img src={current.image} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
                                     <div className="inv-slide-photo-scrim-light" />
                                     <div className="relative z-10 rounded-2xl bg-white/95 p-4 shadow-md">
@@ -93,7 +109,7 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                                     </div>
                                 </div>
 
-                                <div className="phone-reel-slide phone-reel-slide-3 flex flex-col justify-center bg-white px-5 pt-12 pb-7 text-center text-cocoa-900">
+                                <div className={`phone-reel-slide flex flex-col justify-center bg-white px-5 pt-12 pb-7 text-center text-cocoa-900 ${reelStep === 2 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
                                     <div className="rounded-2xl bg-crimson-50 p-4 shadow-sm">
                                         <div className="text-[11px] font-semibold text-crimson-700">Jadwal &amp; Peta Merah</div>
                                         <div className="mt-1 text-base font-semibold">Akad &amp; Resepsi</div>
@@ -126,7 +142,10 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                     <button
                         key={slide.label}
                         type="button"
-                        onClick={() => setActiveSlide(idx)}
+                        onClick={() => {
+                            setActiveSlide(idx);
+                            setReelStep(0);
+                        }}
                         className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition ${
                             activeSlide === idx ? 'bg-crimson-700 text-white shadow-sm' : 'bg-crimson-50 text-cocoa-700'
                         }`}

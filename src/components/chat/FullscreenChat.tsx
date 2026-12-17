@@ -233,7 +233,7 @@ export function FullscreenChat({
 
     if (mode === 'customer') {
         return (
-            <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
+            <div className="inv-full-h flex w-screen flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
                 <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-4 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
                     <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
@@ -260,8 +260,8 @@ export function FullscreenChat({
     }
 
     return (
-        <div className="grid h-dvh w-screen overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
-            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-dvh min-h-0 flex-col border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
+        <div className="inv-full-h grid w-screen overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
+            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} inv-full-h min-h-0 flex-col border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
                 <header className="safe-pt shrink-0 border-b border-cream-300 px-4 dark:border-zinc-800">
                     <div className="flex h-16 items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -335,7 +335,7 @@ export function FullscreenChat({
                 </div>
             </aside>
 
-            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} h-dvh min-h-0 flex-col bg-[#f7f0f1] dark:bg-[#0b0b0e]`}>
+            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} inv-full-h min-h-0 flex-col bg-[#f7f0f1] dark:bg-[#0b0b0e]`}>
                 {activeConv ? (
                     <>
                         <header className="flex h-16 shrink-0 items-center justify-between border-b border-cream-300 bg-white px-4 dark:border-zinc-800 dark:bg-[#141418]">

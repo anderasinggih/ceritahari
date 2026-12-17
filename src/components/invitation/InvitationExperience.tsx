@@ -78,6 +78,14 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const eventYear = data.eventDate ? data.eventDate.slice(0, 4) : String(new Date().getFullYear());
 
     useEffect(() => {
+        const root = document.documentElement;
+        root.classList.add('inv-theme-root', data.theme.styleToken);
+        return () => {
+            root.classList.remove('inv-theme-root', data.theme.styleToken);
+        };
+    }, [data.theme.styleToken]);
+
+    useEffect(() => {
         const timer = window.setTimeout(() => {
             armedRef.current = true;
         }, 420);
@@ -288,7 +296,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     let firstAttached = false;
 
     return (
-        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage min-h-screen font-sans antialiased`}>
+        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage full-lvh font-sans antialiased`}>
             {data.isPreview && (
                 <div className="safe-pt fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
                     <div className="mx-auto flex max-w-[440px] items-center justify-between gap-2">
@@ -414,7 +422,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                     mode={isVelocity3d ? 'velocity_3d' : 'stage_3d'}
                 />
 
-                <div ref={snapRootRef} className={opened ? 'inv-snap-root no-scrollbar' : 'h-dvh overflow-hidden'}>
+                <div ref={snapRootRef} className={opened ? 'inv-snap-root no-scrollbar' : 'inv-full-h overflow-hidden'}>
                     <section className={`inv-slide relative flex flex-col justify-between overflow-hidden ${data.isPreview ? 'pt-10' : ''}`}>
                         <CoverStage
                             data={data}
