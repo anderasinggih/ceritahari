@@ -51,12 +51,10 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
     const [countdown, setCountdown] = useState({ d: '00', h: '00', m: '00', s: '00' });
 
-    const snapRootRef = useRef<HTMLDivElement | null>(null);
-    const firstSlideRef = useRef<HTMLElement | null>(null);
+    const contentRootRef = useRef<HTMLDivElement | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const busyRef = useRef(false);
     const armedRef = useRef(false);
-    const scrolledAwayRef = useRef(false);
     const touchStartYRef = useRef(0);
 
     const isDark = isDarkStyle(data.theme.styleToken);
@@ -99,19 +97,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     }, []);
 
     useEffect(() => {
-        if (!initialOpened || !firstSlideRef.current) {
-            return;
-        }
-        const target = firstSlideRef.current;
-        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY });
-        const t = window.setTimeout(() => {
-            scrolledAwayRef.current = true;
-        }, 350);
-        return () => window.clearTimeout(t);
-    }, [initialOpened]);
-
-    useEffect(() => {
-        const root = snapRootRef.current;
+        const root = contentRootRef.current;
         if (!opened || !root) {
             return;
         }
@@ -168,7 +154,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             return;
         }
         busyRef.current = true;
-        scrolledAwayRef.current = false;
         if (data.audioUrl && audioRef.current) {
             audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
         } else if (data.youtubeVideoId) {
@@ -179,47 +164,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         window.setTimeout(() => {
             setOpened(true);
             busyRef.current = false;
-            window.setTimeout(() => {
-                firstSlideRef.current?.scrollIntoView({ block: 'start' });
-                window.setTimeout(() => {
-                    scrolledAwayRef.current = true;
-                }, 900);
-            }, 80);
         }, isSpecialCover ? 620 : 980);
     }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened]);
-
-    const handleSnapScroll = useCallback(() => {
-        if (!opened || busyRef.current) {
-            return;
-        }
-        const top = window.scrollY;
-        if (top > 120) {
-            scrolledAwayRef.current = true;
-            return;
-        }
-        if (scrolledAwayRef.current && top <= 14) {
-            scrolledAwayRef.current = false;
-            busyRef.current = true;
-            armedRef.current = false;
-            setEnvStage(1);
-            window.setTimeout(() => {
-                setEnvStage(0);
-                setOpened(false);
-                busyRef.current = false;
-                window.setTimeout(() => {
-                    armedRef.current = true;
-                }, 700);
-            }, 320);
-        }
-    }, [opened]);
-
-    useEffect(() => {
-        if (!opened) {
-            return;
-        }
-        window.addEventListener('scroll', handleSnapScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleSnapScroll);
-    }, [handleSnapScroll, opened]);
 
     const toggleAudio = () => {
         if (data.youtubeVideoId) {
@@ -389,7 +335,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     };
 
     const contentSections = data.sections.filter((s) => s.sectionKey !== 'cover');
-    let firstAttached = false;
 
     return (
         <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage font-sans antialiased`}>
@@ -503,14 +448,14 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 )}
 
                 <VelocityCameraRig
-                    containerRef={snapRootRef}
+                    containerRef={contentRootRef}
                     enabled={opened && is3dWorld}
                     mode={isVelocity3d ? 'velocity_3d' : 'stage_3d'}
                 />
 
                 <div
-                    ref={snapRootRef}
-                    className={opened ? 'inv-snap-root' : 'inv-full-h'}
+                    ref={contentRootRef}
+                    className={opened ? 'inv-content-root' : 'inv-full-h'}
                 >
                     <section className="inv-slide relative flex flex-col justify-between overflow-hidden">
                         <CoverStage
@@ -530,15 +475,13 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                             {contentSections.map((section, idx) => {
                                 const c = section.contentJson || {};
                                 const slideMedia = resolveSlideMedia(c, idx);
-                                const attachFirst = !firstAttached;
                                 const scrimClass = isDark ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light';
                                 const depthClass = is3dWorld ? 'vel3d-depth-bg' : '';
 
                                 if (section.sectionKey === 'quote') {
-                                    firstAttached = true;
                                     if (isNewspaper) {
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
                                                 <div className="relative z-10 space-y-5">
                                                     <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
                                                         <span>Koran Cerita Hari Ini</span>
@@ -585,7 +528,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                         );
                                     }
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -627,7 +570,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'hosts') {
-                                    firstAttached = true;
                                     const hostPhoto1 = c.primary_photo || data.galleries[0]?.imagePath || data.coverUrl;
                                     const hostPhoto2 = c.secondary_photo || data.galleries[1]?.imagePath || slideMedia.photos[0] || data.coverUrl;
                                     const people = [
@@ -640,7 +582,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                                     if (isNewspaper) {
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
                                                 <div className="relative z-10 space-y-4">
                                                     <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
                                                         <span>Koran Cerita Hari Ini</span>
@@ -676,7 +618,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                                     if (isPhotobooth) {
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
                                                 <div className="relative z-10 space-y-5 text-center">
                                                     <div className="pb-receipt-head px-4 py-3">
                                                         <div className="text-[10px] font-bold uppercase tracking-widest opacity-60">Frame 01 • {section.title}</div>
@@ -705,7 +647,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                                     return (
                                         <div key={section.sectionKey}>
-                                            <section ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                            <section className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                                 <SlidePhotoBackdrop
                                                     photos={slideMedia.photos}
                                                     scrimClass={scrimClass}
@@ -788,10 +730,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'events' && data.events.length > 0) {
-                                    firstAttached = true;
                                     if (isNewspaper) {
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
                                                 <div className="relative z-10 space-y-4">
                                                     <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
                                                         <span>Koran Cerita Hari Ini</span>
@@ -837,7 +778,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                         );
                                     }
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -891,10 +832,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'story' && (c.heading || c.body)) {
-                                    firstAttached = true;
                                     if (isNewspaper) {
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
                                                 <div className="relative z-10 space-y-4">
                                                     <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
                                                         <span>Koran Cerita Hari Ini</span>
@@ -925,7 +865,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                         );
                                     }
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -943,12 +883,11 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'gallery' && data.galleries.length > 0) {
-                                    firstAttached = true;
                                     if (isNewspaper) {
                                         const leadPhoto = data.galleries[0];
                                         const restPhotos = data.galleries.slice(1);
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-10">
                                                 <div className="relative z-10 space-y-4">
                                                     <div className="flex items-center justify-between border-y border-black py-1 text-[10px] font-semibold uppercase tracking-wide">
                                                         <span>Koran Cerita Hari Ini</span>
@@ -985,7 +924,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                     if (isPhotobooth) {
                                         const stripPhotos = data.galleries.slice(0, 4);
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-12">
                                                 <div className="relative z-10 space-y-4">
                                                     <div className="flex items-center justify-between gap-2">
                                                         <div>
@@ -1041,7 +980,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                         const prev = (active - 1 + count) % count;
                                         const next = (active + 1) % count;
                                         return (
-                                            <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-14">
+                                            <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-5 py-14">
                                                 <SlidePhotoBackdrop
                                                     photos={slideMedia.photos}
                                                     scrimClass={scrimClass}
@@ -1109,7 +1048,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                     }
 
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -1134,9 +1073,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'gifts' && data.allowDigitalGift && data.gifts.length > 0) {
-                                    firstAttached = true;
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -1175,9 +1113,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'rsvp' && data.allowRsvp) {
-                                    firstAttached = true;
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -1277,9 +1214,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'wishes') {
-                                    firstAttached = true;
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}
@@ -1359,9 +1295,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 if (section.sectionKey === 'closing' && (c.heading || c.body)) {
-                                    firstAttached = true;
                                     return (
-                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                        <section key={section.sectionKey} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
                                             <SlidePhotoBackdrop
                                                 photos={slideMedia.photos}
                                                 scrimClass={scrimClass}

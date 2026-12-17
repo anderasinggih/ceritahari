@@ -598,7 +598,7 @@ export function CoverStage({
                                 Putar Cerita
                             </button>
                         ) : (
-                            <div className="text-center text-xs text-white/75">Auto-scroll aktif</div>
+                            <div className="text-center text-xs text-white/75">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -639,7 +639,7 @@ export function CoverStage({
                             Putar &amp; Buka
                         </button>
                     ) : (
-                        <div className="inv-muted text-center text-xs">Auto-scroll aktif</div>
+                        <div className="inv-muted text-center text-xs">Gulir ke bawah</div>
                     )}
                 </div>
             </div>
@@ -715,7 +715,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                            <div className="inv-muted text-xs">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -751,7 +751,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="inv-muted text-center text-xs">Auto-scroll aktif</div>
+                            <div className="inv-muted text-center text-xs">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -790,7 +790,7 @@ export function CoverStage({
                             Buka Undangan
                         </button>
                     ) : (
-                        <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                        <div className="inv-muted text-xs">Gulir ke bawah</div>
                     )}
                 </div>
             </div>
@@ -821,7 +821,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="text-xs text-white/85">Auto-scroll aktif</div>
+                            <div className="text-xs text-white/85">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -864,7 +864,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="text-xs font-medium text-white">Auto-scroll aktif</div>
+                            <div className="text-xs font-medium text-white">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -924,7 +924,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                            <div className="inv-muted text-xs">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
@@ -958,7 +958,7 @@ export function CoverStage({
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="text-xs opacity-85">Auto-scroll aktif</div>
+                            <div className="text-xs opacity-85">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
