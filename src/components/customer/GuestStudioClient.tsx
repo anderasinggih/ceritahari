@@ -468,12 +468,12 @@ export function GuestStudioClient({
             </div>
 
             {scannerOpen && (
-                <div className="fixed inset-0 z-[70] flex h-dvh w-full flex-col overflow-hidden bg-black text-white">
+                <div className="fixed inset-0 z-[70] flex min-h-lvh w-full flex-col overflow-hidden bg-black text-white">
                     <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
                     <canvas ref={canvasRef} className="hidden" />
                     <div className="absolute inset-0 bg-black/45" />
 
-                    <div className="safe-pt relative z-10 flex items-center justify-between px-4 pt-4">
+                    <div className="safe-pt-header relative z-10 flex items-center justify-between px-4">
                         <button type="button" onClick={stopScanner} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur-sm">
                             Tutup
                         </button>
@@ -501,7 +501,7 @@ export function GuestStudioClient({
                                 submitCheckin(code);
                             }
                         }}
-                        className="safe-pb relative z-10 flex gap-2 px-4 pb-6"
+                        className="safe-pb-composer relative z-10 flex gap-2 px-4"
                     >
                         <input
                             value={manualCode}

@@ -160,7 +160,7 @@ export function FullscreenChat({
     );
 
     const renderMessages = () => (
-        <div ref={scrollerRef} className="chat-wa-wallpaper flex-1 overflow-y-auto px-4 py-5 sm:px-8">
+        <div ref={scrollerRef} className="chat-wa-wallpaper min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 py-5 sm:px-8">
             <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} space-y-2.5`}>
                 {messages.length === 0 && (
                     <div className="mx-auto my-10 max-w-xs rounded-2xl bg-white/95 px-4 py-4 text-center text-xs text-cocoa-500 shadow-sm dark:bg-[#19191f] dark:text-zinc-400">
@@ -179,15 +179,15 @@ export function FullscreenChat({
                                     </span>
                                 </div>
                             )}
-                            <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`flex min-w-0 ${isMine ? 'justify-end' : 'justify-start'}`}>
                                 <div
-                                    className={`max-w-[84%] px-3.5 py-2 text-sm shadow-xs sm:max-w-[68%] ${
+                                    className={`max-w-[82%] min-w-0 px-3.5 py-2 text-sm shadow-xs sm:max-w-[68%] ${
                                         isMine
                                             ? 'rounded-2xl rounded-tr-xs bg-crimson-700 text-white'
                                             : 'rounded-2xl rounded-tl-xs bg-white text-cocoa-900 dark:bg-[#1e1e24] dark:text-zinc-100'
                                     }`}
                                 >
-                                    <div className="whitespace-pre-line break-words leading-relaxed">{msg.body}</div>
+                                    <div className="whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed">{msg.body}</div>
                                     <div
                                         className={`mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums ${
                                             isMine ? 'text-crimson-100/90' : 'text-cocoa-400 dark:text-zinc-500'
@@ -206,8 +206,8 @@ export function FullscreenChat({
     );
 
     const renderComposer = () => (
-        <form onSubmit={handleSend} className="safe-pb shrink-0 border-t border-cream-300 bg-white px-3.5 py-3 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
-            <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} flex items-end gap-2.5`}>
+        <form onSubmit={handleSend} className="safe-pb-composer shrink-0 border-t border-cream-300 bg-white px-3 pt-2.5 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+            <div className={`${mode === 'customer' ? 'mx-auto max-w-3xl' : ''} flex min-w-0 items-end gap-2`}>
                 <textarea
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
@@ -219,7 +219,7 @@ export function FullscreenChat({
                     }}
                     rows={1}
                     placeholder={mode === 'admin' ? 'Ketik balasan...' : 'Ketik pesan...'}
-                    className="max-h-32 flex-1 resize-none rounded-3xl border border-cream-300 bg-[#faf5f6] px-4 py-2.5 text-sm text-cocoa-900 placeholder:text-cocoa-400 focus:border-crimson-600 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-[#1d1d23] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-crimson-500"
+                    className="max-h-32 min-w-0 flex-1 resize-none rounded-3xl border border-cream-300 bg-[#faf5f6] px-4 py-2.5 text-base text-cocoa-900 placeholder:text-cocoa-400 focus:border-crimson-600 focus:bg-white focus:outline-none sm:text-sm dark:border-zinc-700 dark:bg-[#1d1d23] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-crimson-500 dark:focus:bg-[#25252d]"
                 />
                 <button
                     type="submit"
@@ -237,8 +237,8 @@ export function FullscreenChat({
 
     if (mode === 'customer') {
         return (
-            <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
-                <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-4 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
+            <div className="fixed inset-0 flex w-full min-w-0 flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
+                <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-3.5 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
                     <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                         <Link href="/dashboard" aria-label="Kembali ke dashboard" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-cocoa-700 transition hover:bg-crimson-50 hover:text-crimson-700 dark:text-zinc-300 dark:hover:bg-[#232329]">
@@ -264,8 +264,8 @@ export function FullscreenChat({
     }
 
     return (
-        <div className="fixed inset-0 grid overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
-            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-full min-h-0 flex-col border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
+        <div className="fixed inset-0 grid w-full min-w-0 overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
+            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-full min-h-0 min-w-0 w-full flex-col overflow-hidden border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
                 <header className="safe-pt shrink-0 border-b border-cream-300 px-4 dark:border-zinc-800">
                     <div className="flex h-16 items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -293,7 +293,7 @@ export function FullscreenChat({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Cari nama atau nomor..."
-                        className="w-full rounded-full border-0 bg-[#f6eff0] px-4 py-2 text-xs text-cocoa-900 placeholder:text-cocoa-400 focus:ring-2 focus:ring-crimson-600 focus:outline-none dark:bg-[#202026] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                        className="w-full rounded-full border-0 bg-[#f6eff0] px-4 py-2 text-base text-cocoa-900 placeholder:text-cocoa-400 focus:ring-2 focus:ring-crimson-600 focus:outline-none sm:text-xs dark:bg-[#202026] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-[#25252d]"
                     />
                 </div>
 
@@ -339,10 +339,11 @@ export function FullscreenChat({
                 </div>
             </aside>
 
-            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} h-full min-h-0 flex-col bg-[#f7f0f1] dark:bg-[#0b0b0e]`}>
+            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} h-full min-h-0 min-w-0 w-full flex-col overflow-hidden bg-[#f7f0f1] dark:bg-[#0b0b0e]`}>
                 {activeConv ? (
                     <>
-                        <header className="flex h-16 shrink-0 items-center justify-between border-b border-cream-300 bg-white px-4 dark:border-zinc-800 dark:bg-[#141418]">
+                        <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-3.5 sm:px-4 dark:border-zinc-800 dark:bg-[#141418]">
+                            <div className="flex h-16 items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-3">
                                 <button
                                     type="button"
@@ -367,6 +368,7 @@ export function FullscreenChat({
                             <Link href="/admin" className="hidden shrink-0 rounded-full bg-crimson-50 px-3.5 py-1.5 text-xs font-medium text-crimson-700 transition hover:bg-crimson-100 lg:inline-flex dark:bg-[#232329] dark:text-zinc-200 dark:hover:bg-[#2e2e35]">
                                 Dashboard
                             </Link>
+                            </div>
                         </header>
                         {renderMessages()}
                         {renderComposer()}

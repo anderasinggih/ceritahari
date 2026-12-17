@@ -259,7 +259,7 @@ export function DashboardShell({
             </aside>
 
             <div className="flex min-w-0 flex-col">
-                <div className="safe-pt sticky top-0 z-30 px-3 pt-3 sm:px-4 lg:px-8 lg:pt-5">
+                <div className="safe-pt-header sticky top-0 z-30 px-3 sm:px-4 lg:px-8">
                     <header className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-cream-300/90 bg-white/92 px-3 shadow-[0_10px_30px_-16px_rgba(24,24,27,0.28)] backdrop-blur-md sm:px-4 lg:h-16 dark:border-zinc-800/90 dark:bg-[#17171c]/92">
                         <div className="flex min-w-0 items-center gap-2.5">
                             {isEditorRoute && (
@@ -312,7 +312,7 @@ export function DashboardShell({
                     </header>
                 </div>
 
-                <main className="safe-pb mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 pb-28 sm:p-5 lg:p-8 lg:pb-10">
+                <main className="safe-pb-nav mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-5 lg:p-8">
                     {children}
                 </main>
             </div>

@@ -41,6 +41,7 @@ html {
     overflow-x: clip;
     background-color: #ffffff;
     scroll-behavior: smooth;
+    touch-action: manipulation;
 }
 
 body {
@@ -49,6 +50,7 @@ body {
     min-height: 100%;
     max-width: 100%;
     background-color: inherit;
+    touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -106,6 +108,35 @@ html.inv-theme-root body {
 
 .safe-pb {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-pt-header {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 1024px) {
+    .safe-pt-header {
+        padding-top: 1.25rem;
+    }
+}
+
+.safe-pb-nav {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+    .safe-pb-nav {
+        padding-bottom: 2.5rem;
+    }
+}
+
+.safe-pb-composer {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-py-stage {
+    padding-top: calc(3rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
 }
 
 .safe-top-pill {
@@ -291,8 +322,11 @@ html.inv-theme-root body {
 
 @media (max-width: 767px) {
     .ui-input,
-    .ui-file {
-        font-size: 1rem;
+    .ui-file,
+    input,
+    textarea,
+    select {
+        font-size: 16px;
     }
 }
 

@@ -49,7 +49,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="ui-shell-dashboard full-lvh safe-pt safe-pb flex items-center justify-center px-4 py-12">
+        <div className="ui-shell-dashboard full-lvh safe-py-stage flex items-center justify-center px-4">
             <div className="ui-card w-full max-w-md p-7 sm:p-8">
                 <div className="mb-6 text-center">
                     <Link href="/" className="inline-flex">
