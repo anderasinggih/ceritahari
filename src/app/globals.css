@@ -350,10 +350,12 @@ select.ui-input,
 }
 
 .ui-nav-link {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
     border-radius: 0.6rem;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.84rem;
     font-weight: 500;
     color: var(--color-cocoa-700);
     transition: background-color 150ms ease, color 150ms ease;
