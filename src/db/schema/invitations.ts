@@ -35,6 +35,7 @@ export const invitations = mysqlTable(
         eventDate: date('event_date', { mode: 'string' }),
         timezone: varchar('timezone', { length: 48 }).notNull().default('Asia/Jakarta'),
         coverImagePath: varchar('cover_image_path', { length: 255 }),
+        ogCoverPath: varchar('og_cover_path', { length: 255 }),
         coverVideoPath: varchar('cover_video_path', { length: 255 }),
         customMusicPath: varchar('custom_music_path', { length: 255 }),
         youtubeMusicUrl: varchar('youtube_music_url', { length: 255 }),

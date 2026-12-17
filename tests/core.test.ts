@@ -136,7 +136,7 @@ describe('Password hashing', () => {
 });
 
 describe('Media Sharp pipeline & WhatsApp OG cover', () => {
-    it('generates a tall dynamic JPEG OG cover with guest recipient card', async () => {
+    it('generates a full-fit dynamic JPEG OG cover with guest recipient card', async () => {
         const buffer = await renderOgCoverJpeg({
             title: 'Dinda & Raka',
             subtitle: 'Sabtu, 22 November 2026',

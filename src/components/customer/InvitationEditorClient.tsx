@@ -46,6 +46,7 @@ interface EditorProps {
         themeId: number;
         eventDate: string | null;
         coverUrl: string | null;
+        ogCoverUrl: string | null;
         coverVideoUrl?: string | null;
         musicTrackId: number | null;
         youtubeMusicUrl: string | null;
@@ -119,6 +120,7 @@ export function InvitationEditorClient({
     const [themeId, setThemeId] = useState(invitation.themeId);
     const [eventDate, setEventDate] = useState(invitation.eventDate || '');
     const [coverUrl, setCoverUrl] = useState(invitation.coverUrl || '');
+    const [ogCoverUrl, setOgCoverUrl] = useState(invitation.ogCoverUrl || '');
     const [coverVideoUrl, setCoverVideoUrl] = useState(invitation.coverVideoUrl || '');
     const [musicTrackId, setMusicTrackId] = useState(invitation.musicTrackId ? String(invitation.musicTrackId) : '');
     const [youtubeUrl, setYoutubeUrl] = useState(invitation.youtubeMusicUrl || '');
@@ -152,6 +154,7 @@ export function InvitationEditorClient({
     const [errorMsg, setErrorMsg] = useState('');
     const [saving, setSaving] = useState(false);
     const [uploadingVideo, setUploadingVideo] = useState(false);
+    const [uploadingOgCover, setUploadingOgCover] = useState(false);
     const [uploadingBatch, setUploadingBatch] = useState(false);
     const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number; phase: 'compress' | 'upload' } | null>(null);
     const [tipsReady, setTipsReady] = useState(false);
@@ -285,6 +288,50 @@ export function InvitationEditorClient({
         }
         setStatusMsg('Foto sampul diperbarui.');
         router.refresh();
+    };
+
+    const uploadOgCover = async (file: File) => {
+        setErrorMsg('');
+        setStatusMsg('');
+        setUploadingOgCover(true);
+        try {
+            const fd = new FormData();
+            fd.append('og_cover', file);
+            const res = await fetch(`/api/customer/invitations/${invitation.id}`, { method: 'PUT', body: fd });
+            const data = await res.json();
+            if (!res.ok) {
+                setErrorMsg(data.error || 'Gagal mengunggah cover tautan.');
+                return;
+            }
+            if (data.ogCoverPath) {
+                setOgCoverUrl(`/uploads/${data.ogCoverPath}`);
+            }
+            setStatusMsg('Cover tautan WhatsApp diperbarui.');
+            router.refresh();
+        } finally {
+            setUploadingOgCover(false);
+        }
+    };
+
+    const clearOgCover = async () => {
+        setErrorMsg('');
+        setStatusMsg('');
+        setUploadingOgCover(true);
+        try {
+            const fd = new FormData();
+            fd.append('clear_og_cover', '1');
+            const res = await fetch(`/api/customer/invitations/${invitation.id}`, { method: 'PUT', body: fd });
+            const data = await res.json();
+            if (!res.ok) {
+                setErrorMsg(data.error || 'Gagal menghapus cover tautan.');
+                return;
+            }
+            setOgCoverUrl('');
+            setStatusMsg('Cover tautan dikembalikan ke foto sampul.');
+            router.refresh();
+        } finally {
+            setUploadingOgCover(false);
+        }
     };
 
     const uploadCoverVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -907,6 +954,31 @@ export function InvitationEditorClient({
                                     <span>{uploadingVideo ? 'Mengunggah...' : coverVideoUrl ? 'Ganti Video MP4' : 'Unggah Video MP4'}</span>
                                     <input type="file" accept="video/mp4,video/webm" onChange={uploadCoverVideo} disabled={uploadingVideo} className="hidden" />
                                 </label>
+                            </div>
+                        </div>
+
+                        <div className="space-y-3 rounded-2xl border border-cream-300 p-3.5 dark:border-zinc-800">
+                            <div>
+                                <div className="text-xs font-medium">Cover Link WhatsApp (Opsional)</div>
+                                <p className="mt-1 text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                    Foto khusus saat tautan dibagikan di WhatsApp. Rasio crop 1.91:1. Kosongkan untuk memakai foto sampul.
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <div className="h-16 w-28 shrink-0 overflow-hidden rounded-xl bg-cream-200 dark:bg-zinc-800">
+                                    {ogCoverUrl && <img src={ogCoverUrl} alt="Cover tautan" className="h-full w-full object-cover" />}
+                                </div>
+                                <ImageCropperInput
+                                    label=""
+                                    defaultAspect="1200:630"
+                                    onCropped={uploadOgCover}
+                                    buttonLabel={uploadingOgCover ? 'Mengunggah...' : ogCoverUrl ? 'Ganti Cover Tautan' : 'Pilih & Crop Cover'}
+                                />
+                                {ogCoverUrl && (
+                                    <button type="button" onClick={clearOgCover} disabled={uploadingOgCover} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                        Hapus
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>

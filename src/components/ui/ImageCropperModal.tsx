@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+type CropAspect = '9:16' | '3:4' | '4:5' | '1:1' | '16:9' | '1200:630';
+
 interface ImageCropperInputProps {
     label: string;
-    defaultAspect?: '9:16' | '3:4' | '4:5' | '1:1' | '16:9';
+    defaultAspect?: CropAspect;
     onCropped: (file: File) => void;
     buttonLabel?: string;
 }
@@ -15,6 +17,7 @@ const PRESETS = [
     { id: '4:5' as const, label: '4:5 Kartu', w: 4, h: 5 },
     { id: '1:1' as const, label: '1:1 Kotak', w: 1, h: 1 },
     { id: '16:9' as const, label: '16:9 Lebar', w: 16, h: 9 },
+    { id: '1200:630' as const, label: '1.91:1 Cover WhatsApp', w: 1200, h: 630 },
 ];
 
 export function ImageCropperInput({
@@ -29,14 +32,14 @@ export function ImageCropperInput({
     const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
 
     const [open, setOpen] = useState(false);
-    const [aspect, setAspect] = useState<'9:16' | '3:4' | '4:5' | '1:1' | '16:9'>(defaultAspect);
+    const [aspect, setAspect] = useState<CropAspect>(defaultAspect);
     const [zoom, setZoom] = useState(1);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [fileName, setFileName] = useState('photo.jpg');
     const [previewUrl, setPreviewUrl] = useState('');
     const [sizeInfo, setSizeInfo] = useState('');
 
-    const getDims = useCallback((aspectId: typeof aspect) => {
+    const getDims = useCallback((aspectId: CropAspect) => {
         const preset = PRESETS.find((p) => p.id === aspectId) ?? PRESETS[0];
         const base = 300;
         return preset.w >= preset.h
@@ -45,7 +48,7 @@ export function ImageCropperInput({
     }, []);
 
     const clampOffset = useCallback(
-        (raw: { x: number; y: number }, curZoom: number, curAspect: typeof aspect) => {
+        (raw: { x: number; y: number }, curZoom: number, curAspect: CropAspect) => {
             const img = imgRef.current;
             if (!img) {
                 return { x: 0, y: 0 };

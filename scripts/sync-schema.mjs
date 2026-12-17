@@ -87,6 +87,10 @@ async function main() {
             await conn.execute('ALTER TABLE promos ADD COLUMN strike_price BIGINT NULL AFTER max_discount_amount');
         }
 
+        if (!(await columnExists(conn, 'invitations', 'og_cover_path'))) {
+            await conn.execute('ALTER TABLE invitations ADD COLUMN og_cover_path VARCHAR(255) NULL AFTER cover_image_path');
+        }
+
         await conn.execute('ALTER TABLE orders MODIFY COLUMN package_id INT NULL');
         if (!(await columnExists(conn, 'orders', 'selected_options_json'))) {
             await conn.execute('ALTER TABLE orders ADD COLUMN selected_options_json JSON NULL AFTER total_amount');

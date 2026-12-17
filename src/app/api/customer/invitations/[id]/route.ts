@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { invitations, invitationSections } from '@/db/schema';
 import { isReservedSlug, parseYouTubeId, slugify } from '@/lib/format';
 import { jsonError, jsonOk, requireApiUser } from '@/lib/http';
+import { OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { deleteUploadedFile, saveOptimizedImage, saveUploadedFile } from '@/lib/media';
 
 async function loadOwned(invitationId: number, userId: number, isAdmin: boolean) {
@@ -48,6 +49,18 @@ export async function PUT(
             updates.coverImagePath = saved;
         }
 
+        const ogCoverFile = form.get('og_cover');
+        if (ogCoverFile instanceof File && ogCoverFile.size > 0) {
+            const buf = Buffer.from(await ogCoverFile.arrayBuffer());
+            const saved = await saveOptimizedImage(buf, `invitations/${inv.id}/og-cover`, OG_IMAGE_WIDTH, 86);
+            await deleteUploadedFile(inv.ogCoverPath);
+            updates.ogCoverPath = saved;
+        }
+        if (form.get('clear_og_cover') === '1') {
+            await deleteUploadedFile(inv.ogCoverPath);
+            updates.ogCoverPath = null;
+        }
+
         const videoFile = form.get('cover_video');
         if (videoFile instanceof File && videoFile.size > 0) {
             if (videoFile.size > 20 * 1024 * 1024) {
@@ -80,6 +93,7 @@ export async function PUT(
         return jsonOk({
             ok: true,
             coverImagePath: updates.coverImagePath ?? inv.coverImagePath,
+            ogCoverPath: updates.ogCoverPath !== undefined ? updates.ogCoverPath : inv.ogCoverPath,
             coverVideoPath: updates.coverVideoPath ?? inv.coverVideoPath,
             customMusicPath: updates.customMusicPath ?? inv.customMusicPath,
         });

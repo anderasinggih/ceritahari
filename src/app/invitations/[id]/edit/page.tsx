@@ -79,6 +79,7 @@ export default async function EditInvitationPage({
                     themeId: inv.themeId,
                     eventDate: inv.eventDate,
                     coverUrl: mediaUrl(inv.coverImagePath),
+                    ogCoverUrl: mediaUrl(inv.ogCoverPath),
                     coverVideoUrl: mediaUrl(inv.coverVideoPath),
                     musicTrackId: inv.musicTrackId,
                     youtubeMusicUrl: inv.youtubeMusicUrl,

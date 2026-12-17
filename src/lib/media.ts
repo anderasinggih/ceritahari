@@ -117,15 +117,15 @@ export async function renderOgCoverJpeg(input: {
             .jpeg()
             .toBuffer();
         const photo = await sharp(imgPath)
-            .resize(width, safeHeight, { fit: 'cover', position: sharp.strategy.attention })
+            .resize(width, safeHeight, { fit: 'inside', withoutEnlargement: false })
             .jpeg()
-            .toBuffer();
+            .toBuffer({ resolveWithObject: true });
         baseBuffer = await sharp({
             create: { width, height, channels: 3, background: { r: 20, g: 7, b: 10 } },
         })
             .composite([
                 { input: backdrop, top: 0, left: 0 },
-                { input: photo, top: safeTop, left: 0 },
+                { input: photo.data, top: safeTop, left: Math.round((width - photo.info.width) / 2) },
             ])
             .jpeg()
             .toBuffer();
@@ -152,11 +152,11 @@ export async function renderOgCoverJpeg(input: {
                     <stop offset="100%" stop-color="#14070A" stop-opacity="0.18"/>
                 </linearGradient>
                 <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#14070A" stop-opacity="0.86"/>
+                    <stop offset="0%" stop-color="#14070A" stop-opacity="0.52"/>
                     <stop offset="18%" stop-color="#14070A" stop-opacity="0.12"/>
                     <stop offset="50%" stop-color="#14070A" stop-opacity="0"/>
                     <stop offset="82%" stop-color="#14070A" stop-opacity="0.12"/>
-                    <stop offset="100%" stop-color="#14070A" stop-opacity="0.86"/>
+                    <stop offset="100%" stop-color="#14070A" stop-opacity="0.52"/>
                 </linearGradient>
             </defs>
             <rect width="${width}" height="${height}" fill="url(#scrim)"/>
