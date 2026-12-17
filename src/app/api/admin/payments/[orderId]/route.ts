@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
-import { orders } from '@/db/schema';
+import { invitations, orders } from '@/db/schema';
 import { jsonError, jsonOk, requireApiAdmin } from '@/lib/http';
 import { approveOrderAtomically, rejectOrderAtomically } from '@/lib/orders';
-import { recordActivity } from '@/lib/settings';
+import { optionalSetting, recordActivity } from '@/lib/settings';
 
 const patchSchema = z.object({
     action: z.enum(['approve', 'reject', 'update_status', 'soft_delete', 'hard_delete']),
@@ -53,7 +53,10 @@ export async function POST(
         }
 
         if (action === 'soft_delete') {
-            await db.update(orders).set({ status: 'rejected', rejectionReason: parsed.data.reason || 'Dibatalkan oleh admin' }).where(eq(orders.id, id));
+            await db.transaction(async (tx) => {
+                await tx.update(orders).set({ status: 'rejected', rejectionReason: parsed.data.reason || 'Dibatalkan oleh admin' }).where(eq(orders.id, id));
+                await tx.update(invitations).set({ status: 'pending_payment' }).where(eq(invitations.id, order.invitationId));
+            });
             await recordActivity({ actorUserId: auth.user.id, module: 'orders', action: 'soft_delete', entityType: 'order', entityId: String(id), summary: `Menandai pesanan ${order.orderCode} sebagai dibatalkan` });
             return jsonOk({ ok: true, message: 'Transaksi ditandai dibatalkan.' });
         }
@@ -69,10 +72,44 @@ export async function POST(
             if (!status) {
                 return jsonError('Status wajib dipilih.', 422);
             }
-            await db.update(orders).set({
-                status,
-                rejectionReason: parsed.data.note ? parsed.data.note : status === 'rejected' ? order.rejectionReason : order.rejectionReason,
-            }).where(eq(orders.id, id));
+            if (status === 'paid') {
+                if (order.status === 'pending_verification' || order.status === 'unpaid') {
+                    await approveOrderAtomically(id, auth.user.id);
+                } else {
+                    const activeDaysRaw = await optionalSetting('invitation_active_days');
+                    const activeDays = activeDaysRaw !== null && activeDaysRaw !== '' ? parseInt(activeDaysRaw, 10) : 365;
+                    const now = new Date();
+                    const expiresAt = Number.isFinite(activeDays) && activeDays > 0
+                        ? new Date(now.getTime() + activeDays * 24 * 60 * 60 * 1000)
+                        : null;
+                    await db.transaction(async (tx) => {
+                        await tx.update(orders).set({
+                            status: 'paid',
+                            paidAt: order.paidAt ?? now,
+                            verifiedBy: auth.user.id,
+                            rejectionReason: parsed.data.note ? parsed.data.note : null,
+                        }).where(eq(orders.id, id));
+                        await tx.update(invitations).set({
+                            status: 'active',
+                            packageId: null,
+                            publishedAt: now,
+                            expiresAt,
+                        }).where(eq(invitations.id, order.invitationId));
+                    });
+                    await recordActivity({ actorUserId: auth.user.id, module: 'orders', action: 'update_status', entityType: 'order', entityId: String(id), summary: `Mengaktifkan pesanan ${order.orderCode} menjadi Lunas` });
+                }
+                return jsonOk({ ok: true, message: 'Pembayaran lunas dan undangan aktif.' });
+            }
+
+            await db.transaction(async (tx) => {
+                await tx.update(orders).set({
+                    status,
+                    rejectionReason: parsed.data.note ? parsed.data.note : order.rejectionReason,
+                }).where(eq(orders.id, id));
+                if (order.status === 'paid') {
+                    await tx.update(invitations).set({ status: 'pending_payment' }).where(eq(invitations.id, order.invitationId));
+                }
+            });
             await recordActivity({ actorUserId: auth.user.id, module: 'orders', action: 'update_status', entityType: 'order', entityId: String(id), summary: `Mengubah status pesanan ${order.orderCode} menjadi ${status}` });
             return jsonOk({ ok: true, message: 'Status transaksi diperbarui.' });
         }

@@ -107,28 +107,28 @@ export default async function AdminDashboardPage() {
                 </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                <Link href="/admin/payments" className="ui-card ui-hover-lift block p-4 sm:p-5">
-                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">Perlu Validasi</div>
-                    <div className="mt-2 text-2xl font-semibold text-crimson-700 tabular-nums dark:text-crimson-400">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+                <Link href="/admin/payments" className="ui-card ui-hover-lift block p-3.5 sm:p-5">
+                    <div className="text-[11px] text-cocoa-500 sm:text-xs dark:text-zinc-400">Perlu Validasi</div>
+                    <div className="mt-1.5 text-xl font-semibold text-crimson-700 tabular-nums sm:text-2xl dark:text-crimson-400">
                         {badges.pendingPaymentsCount}
                     </div>
                 </Link>
-                <div className="ui-card p-4 sm:p-5">
-                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">Total Pemasukan</div>
-                    <div className="mt-2 truncate text-xl font-semibold tabular-nums sm:text-2xl">
+                <div className="ui-card p-3.5 sm:p-5">
+                    <div className="text-[11px] text-cocoa-500 sm:text-xs dark:text-zinc-400">Total Pemasukan</div>
+                    <div className="mt-1.5 truncate text-base font-semibold tabular-nums sm:text-2xl">
                         {formatRupiah(Number(paidMonthRow[0]?.total ?? 0))}
                     </div>
                 </div>
-                <Link href="/admin/invitations" className="ui-card ui-hover-lift block p-4 sm:p-5">
-                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">Undangan Aktif</div>
-                    <div className="mt-2 text-2xl font-semibold tabular-nums">
+                <Link href="/admin/invitations" className="ui-card ui-hover-lift block p-3.5 sm:p-5">
+                    <div className="text-[11px] text-cocoa-500 sm:text-xs dark:text-zinc-400">Undangan Aktif</div>
+                    <div className="mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
                         {Number(activeInvRow[0]?.total ?? 0)}
                     </div>
                 </Link>
-                <Link href="/admin/crm" className="ui-card ui-hover-lift block p-4 sm:p-5">
-                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">CRM Pelanggan</div>
-                    <div className="mt-2 text-2xl font-semibold tabular-nums">
+                <Link href="/admin/crm" className="ui-card ui-hover-lift block p-3.5 sm:p-5">
+                    <div className="text-[11px] text-cocoa-500 sm:text-xs dark:text-zinc-400">CRM Pelanggan</div>
+                    <div className="mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
                         {Number(customerRow[0]?.total ?? 0)}
                     </div>
                 </Link>

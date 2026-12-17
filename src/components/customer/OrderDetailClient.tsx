@@ -221,7 +221,7 @@ export function OrderDetailClient({
                         </div>
                     )}
                     <div className="flex justify-between">
-                        <span className="text-cocoa-500 dark:text-zinc-400">Harga paket</span>
+                        <span className="text-cocoa-500 dark:text-zinc-400">Harga tema &amp; opsi</span>
                         <span className="tabular-nums">{formatRupiah(order.baseAmount)}</span>
                     </div>
                     {order.discountAmount > 0 && (
@@ -262,7 +262,7 @@ export function OrderDetailClient({
                     {order.proofSubmittedFormatted && (
                         <div className="flex justify-between"><span>Bukti dikirim</span><span className="tabular-nums">{order.proofSubmittedFormatted}</span></div>
                     )}
-                    <div className="flex justify-between"><span>Harga paket</span><span className="tabular-nums">{formatRupiah(order.baseAmount)}</span></div>
+                    <div className="flex justify-between"><span>Harga tema &amp; opsi</span><span className="tabular-nums">{formatRupiah(order.baseAmount)}</span></div>
                     {order.discountAmount > 0 && (
                         <div className="flex justify-between text-emerald-700"><span>Diskon{order.promoCode ? ` (${order.promoCode})` : ''}</span><span className="tabular-nums">-{formatRupiah(order.discountAmount)}</span></div>
                     )}
@@ -293,6 +293,15 @@ export function OrderDetailClient({
                 )}
                 {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">{msg}</div>}
                 {err && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{err}</div>}
+
+                {(order.status === 'rejected' || order.status === 'expired') && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-cream-200/80 px-4 py-3 text-xs dark:bg-zinc-900">
+                        <span className="text-cocoa-700 dark:text-zinc-300">Ingin ubah pilihan atau buat kode QRIS baru?</span>
+                        <Link href={`/orders/create/${order.invitationId}`} className="font-semibold text-crimson-700 underline dark:text-crimson-400">
+                            Buat QRIS Baru
+                        </Link>
+                    </div>
+                )}
 
                 <form onSubmit={submitProof} className="space-y-3">
                     <div>

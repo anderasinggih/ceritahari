@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { guests, invitations } from '@/db/schema';
-import { formatDateId } from '@/lib/format';
+import { formatDateId, resolvePublicAppUrl } from '@/lib/format';
 import { hashVisitor, isInvitationActive, loadPublicInvitationView } from '@/lib/invitations';
 import { requireSetting } from '@/lib/settings';
 import { InvitationExperience } from '@/components/invitation/InvitationExperience';
@@ -39,7 +39,7 @@ export async function generateMetadata({
         guestName = gRows[0]?.name || '';
     }
 
-    const appUrl = (process.env.APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+    const appUrl = resolvePublicAppUrl(await headers());
     const ogQuery = new URLSearchParams({ slug });
     if (sp.g) ogQuery.set('g', sp.g);
     if (guestName) ogQuery.set('to', guestName);

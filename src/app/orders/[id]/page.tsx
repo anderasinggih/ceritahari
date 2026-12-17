@@ -1,9 +1,10 @@
+import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { chatConversations, invitations, orders, paymentConfirmations, promos, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
-import { formatDateTimeId } from '@/lib/format';
+import { formatDateTimeId, resolvePublicAppUrl } from '@/lib/format';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { OrderDetailClient } from '@/components/customer/OrderDetailClient';
 
@@ -47,7 +48,7 @@ export default async function OrderDetailPage({
     const themeName = themeRows[0]?.name || 'Tema';
     const optsLabel = formatSelectedOptions(order.selectedOptionsJson);
 
-    const appUrl = (process.env.APP_URL || 'https://ceritahariini.my.id').replace(/[/]+$/, '');
+    const appUrl = resolvePublicAppUrl(await headers());
 
     return (
         <DashboardShell title={`Pembayaran ${order.orderCode}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>

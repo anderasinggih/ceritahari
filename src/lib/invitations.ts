@@ -160,9 +160,9 @@ export async function loadPublicInvitationView(input: {
             ? mediaUrl(track.filePath)
             : null;
 
-    const coverUrl = inv.coverImagePath
-        ? mediaUrl(inv.coverImagePath)
-        : mediaUrl(theme.previewImagePath);
+    const coverUrl = allowPhotoDisplay
+        ? (inv.coverImagePath ? mediaUrl(inv.coverImagePath) : mediaUrl(theme.previewImagePath))
+        : null;
 
     const galleryViews = allowPhotoDisplay
         ? galleryRows.map((g) => ({
@@ -181,13 +181,20 @@ export async function loadPublicInvitationView(input: {
     const enabledSections = sectionRows.filter((s) => s.isEnabled);
     const hasWishesRow = sectionRows.some((s) => s.sectionKey === 'wishes');
     const rsvpSec = enabledSections.find((s) => s.sectionKey === 'rsvp');
-    const orderedSections = enabledSections.map((s) => ({
-        sectionKey: s.sectionKey,
-        title: s.title,
-        isEnabled: s.isEnabled,
-        sortOrder: s.sortOrder,
-        contentJson: s.contentJson ?? {},
-    }));
+    const orderedSections = enabledSections.map((s) => {
+        const rawContent = { ...(s.contentJson ?? {}) };
+        if (!allowPhotoDisplay) {
+            delete rawContent.primary_photo;
+            delete rawContent.secondary_photo;
+        }
+        return {
+            sectionKey: s.sectionKey,
+            title: s.title,
+            isEnabled: s.isEnabled,
+            sortOrder: s.sortOrder,
+            contentJson: rawContent,
+        };
+    });
     if (!hasWishesRow && rsvpSec) {
         orderedSections.push({
             sectionKey: 'wishes',

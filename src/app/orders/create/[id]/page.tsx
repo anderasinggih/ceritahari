@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, themes } from '@/db/schema';
+import { chatConversations, invitations, orders, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { mediaUrl } from '@/lib/format';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
@@ -18,8 +18,9 @@ export default async function CreateOrderPage({
     const { id } = await params;
     const invId = parseInt(id, 10);
 
-    const [invRows, convRows] = await Promise.all([
+    const [invRows, orderRows, convRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.id, invId)).limit(1),
+        db.select().from(orders).where(eq(orders.invitationId, invId)).orderBy(desc(orders.id)).limit(1),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
@@ -27,15 +28,26 @@ export default async function CreateOrderPage({
     if (!inv) notFound();
     if (inv.userId !== user.id) redirect('/dashboard');
 
+    const existingOrder = orderRows[0];
+    if (existingOrder && (existingOrder.status === 'paid' || existingOrder.status === 'pending_verification')) {
+        redirect(`/orders/${existingOrder.id}`);
+    }
+
     const themeRows = await db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1);
     const theme = themeRows[0];
     if (!theme) notFound();
+
+    const prevOpts = existingOrder?.selectedOptionsJson ?? null;
+    const initialIncludePhoto = prevOpts ? (prevOpts.includes('dengan_foto') || prevOpts.includes('foto')) : true;
+    const initialIncludeVideo = prevOpts ? prevOpts.includes('video') : false;
 
     return (
         <DashboardShell title="Pembayaran Undangan" area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <OrderCreateClient
                 invitationId={inv.id}
                 invitationTitle={inv.title}
+                initialIncludePhoto={initialIncludePhoto}
+                initialIncludeVideo={initialIncludeVideo}
                 theme={{
                     name: theme.name,
                     basePrice: theme.basePrice,

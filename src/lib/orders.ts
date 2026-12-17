@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { invitations, orders, promos, themes } from '@/db/schema';
 import { convertStaticToDynamicQris } from './qris';
-import { optionalSetting, recordActivity, requireSetting } from './settings';
+import { optionalSetting, recordActivity } from './settings';
 
 export interface ThemeOrderSelection {
     includePhoto: boolean;
@@ -107,7 +107,10 @@ export async function createOrderWithDynamicQris(input: {
         discountAmount = promo.discountAmount;
     }
 
-    const qrisStatic = await requireSetting('qris_static_payload');
+    const qrisStatic = await optionalSetting('qris_static_payload');
+    if (!qrisStatic) {
+        throw new Error('Pembayaran QRIS sedang dalam pemeliharaan. Hubungi admin lewat menu Chat untuk bantuan.');
+    }
     const uniqueEnabled = (await optionalSetting('qris_unique_code_enabled')) !== '0';
     const minUnique = parseInt((await optionalSetting('qris_unique_code_min')) || '11', 10);
     const maxUnique = parseInt((await optionalSetting('qris_unique_code_max')) || '299', 10);
@@ -123,9 +126,10 @@ export async function createOrderWithDynamicQris(input: {
     if (input.includeVideo) selectedOptions.push('video');
 
     const existing = await db.select().from(orders).where(eq(orders.invitationId, inv.id)).limit(1);
+    const previousOrder = existing[0] ?? null;
     let orderId: number;
-    if (existing[0] && (existing[0].status === 'unpaid' || existing[0].status === 'rejected' || existing[0].status === 'expired')) {
-        orderId = existing[0].id;
+    if (previousOrder && (previousOrder.status === 'unpaid' || previousOrder.status === 'rejected' || previousOrder.status === 'expired')) {
+        orderId = previousOrder.id;
         await db.update(orders).set({
             packageId: null,
             promoId,
@@ -144,7 +148,18 @@ export async function createOrderWithDynamicQris(input: {
         await db.update(invitations)
             .set({ status: 'pending_payment', packageId: null })
             .where(eq(invitations.id, inv.id));
-    } else if (existing[0]) {
+
+        if (previousOrder.promoId && previousOrder.promoId !== promoId) {
+            await db.update(promos)
+                .set({ usedCount: sql`greatest(0, ${promos.usedCount} - 1)` })
+                .where(eq(promos.id, previousOrder.promoId));
+        }
+        if (promoId && previousOrder.promoId !== promoId) {
+            await db.update(promos)
+                .set({ usedCount: sql`${promos.usedCount} + 1` })
+                .where(eq(promos.id, promoId));
+        }
+    } else if (previousOrder) {
         throw new Error('Pesanan untuk undangan ini sudah ada. Lanjutkan dari halaman pesanan.');
     } else {
         const [res] = await db.insert(orders).values({
@@ -166,12 +181,12 @@ export async function createOrderWithDynamicQris(input: {
         await db.update(invitations)
             .set({ status: 'pending_payment', packageId: null })
             .where(eq(invitations.id, inv.id));
-    }
 
-    if (promoId) {
-        await db.update(promos)
-            .set({ usedCount: sql`${promos.usedCount} + 1` })
-            .where(eq(promos.id, promoId));
+        if (promoId) {
+            await db.update(promos)
+                .set({ usedCount: sql`${promos.usedCount} + 1` })
+                .where(eq(promos.id, promoId));
+        }
     }
 
     await recordActivity({
@@ -180,7 +195,7 @@ export async function createOrderWithDynamicQris(input: {
         action: 'create',
         entityType: 'order',
         entityId: String(orderId),
-        summary: `Membuat pesanan ${existing[0]?.orderCode || orderCode} (${theme.name}) untuk undangan ${inv.title}`,
+        summary: `Membuat pesanan ${previousOrder?.orderCode || orderCode} (${theme.name}) untuk undangan ${inv.title}`,
     });
 
     return orderId;

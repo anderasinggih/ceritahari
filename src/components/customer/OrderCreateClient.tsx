@@ -8,6 +8,8 @@ import { formatRupiah } from '@/lib/format';
 interface OrderCreateClientProps {
     invitationId: number;
     invitationTitle: string;
+    initialIncludePhoto?: boolean;
+    initialIncludeVideo?: boolean;
     theme: {
         name: string;
         basePrice: number;
@@ -18,10 +20,16 @@ interface OrderCreateClientProps {
     };
 }
 
-export function OrderCreateClient({ invitationId, invitationTitle, theme }: OrderCreateClientProps) {
+export function OrderCreateClient({
+    invitationId,
+    invitationTitle,
+    initialIncludePhoto = true,
+    initialIncludeVideo = false,
+    theme,
+}: OrderCreateClientProps) {
     const router = useRouter();
-    const [includePhoto, setIncludePhoto] = useState(true);
-    const [includeVideo, setIncludeVideo] = useState(false);
+    const [includePhoto, setIncludePhoto] = useState(initialIncludePhoto);
+    const [includeVideo, setIncludeVideo] = useState(initialIncludeVideo);
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     const [promoNote, setPromoNote] = useState('');

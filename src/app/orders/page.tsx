@@ -56,27 +56,30 @@ export default async function CustomerOrdersPage() {
                             const themeName = inv ? themeMap.get(inv.themeId) : null;
                             const optsLabel = formatSelectedOptions(o.selectedOptionsJson);
                             return (
-                                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-                                    <div className="min-w-0 space-y-1">
-                                        <div className="font-semibold tabular-nums">{o.orderCode}</div>
-                                        <div className="text-xs text-cocoa-600 dark:text-zinc-300">
-                                            {inv?.title || 'Undangan'} • Tema {themeName || '-'} ({optsLabel})
+                                <Link
+                                    key={o.id}
+                                    href={`/orders/${o.id}`}
+                                    className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm transition hover:bg-cream-100/70 sm:px-5 sm:py-4 dark:hover:bg-zinc-900/60"
+                                >
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                        <div className="flex items-center gap-2">
+                                            <span className="truncate text-xs font-semibold tabular-nums sm:text-sm">{o.orderCode}</span>
+                                            <span className="shrink-0 rounded-full bg-crimson-50 px-2 py-0.5 text-[10px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
+                                                {statusLabelMap[o.status] ?? o.status}
+                                            </span>
                                         </div>
-                                        <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                            Dibuat: {formatDateTimeId(o.createdAt)}
-                                            {o.paidAt ? ` • Lunas: ${formatDateTimeId(o.paidAt)}` : ''}
+                                        <div className="truncate text-xs text-cocoa-600 dark:text-zinc-300">
+                                            {inv?.title || 'Undangan'} · Tema {themeName || '-'} ({optsLabel})
+                                        </div>
+                                        <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                            {o.paidAt ? `Lunas ${formatDateTimeId(o.paidAt)}` : formatDateTimeId(o.createdAt)}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-semibold tabular-nums">{formatRupiah(o.totalAmount)}</span>
-                                        <span className="rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
-                                            {statusLabelMap[o.status] ?? o.status}
-                                        </span>
-                                        <Link href={`/orders/${o.id}`} className="ui-btn ui-btn-secondary ui-btn-sm">
-                                            Detail
-                                        </Link>
+                                    <div className="shrink-0 text-right">
+                                        <div className="text-xs font-semibold tabular-nums sm:text-sm">{formatRupiah(o.totalAmount)}</div>
+                                        <span className="text-[11px] font-medium text-crimson-700 dark:text-crimson-400">Lihat →</span>
                                     </div>
-                                </div>
+                                </Link>
                             );
                         })}
                     </div>

@@ -1,9 +1,10 @@
+import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { chatConversations, guests, invitations, wishes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
-import { formatShortTime, toWhatsappIntl } from '@/lib/format';
+import { formatShortTime, resolvePublicAppUrl, toWhatsappIntl } from '@/lib/format';
 import { requireSetting } from '@/lib/settings';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { GuestStudioClient } from '@/components/customer/GuestStudioClient';
@@ -35,7 +36,7 @@ export default async function GuestsPage({
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
-    const appUrl = (process.env.APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+    const appUrl = resolvePublicAppUrl(await headers());
     const mappedGuests = guestRows.map((g) => {
         const shareUrl = `${appUrl}/${inv.slug}?to=${encodeURIComponent(g.name)}&g=${encodeURIComponent(g.slugToken)}`;
         const msg = waTemplate

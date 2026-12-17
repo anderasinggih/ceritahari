@@ -356,36 +356,33 @@ export default async function LandingPage() {
                     </div>
                 </section>
 
-                <section id="ulasan" className="apple-band bg-white">
-                    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
-                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Cerita dari mereka yang sudah memakai</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Pengalaman nyata dari pemilik acara yang membagikan undangan ke keluarga dan tamu mereka.</p>
-                        </div>
+                {reviewRows.length > 0 && (
+                    <section id="ulasan" className="apple-band bg-white">
+                        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                            <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
+                                <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Cerita dari mereka yang sudah memakai</h2>
+                                <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Pengalaman nyata dari pemilik acara yang membagikan undangan ke keluarga dan tamu mereka.</p>
+                            </div>
 
-                        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                            {reviewRows.slice(0, 6).map((review, idx) => (
-                                <div key={review.id} data-lp-reveal="1" className={`ui-card ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} flex h-full flex-col p-6`}>
-                                    <div className="flex items-center gap-1 text-amber-500" aria-label={`Rating ${review.rating} dari 5`}>
-                                        {Array.from({ length: 5 }).map((_, idx) => (
-                                            <span key={idx} className={idx < review.rating ? '' : 'text-cream-400'}>★</span>
-                                        ))}
+                            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                                {reviewRows.slice(0, 6).map((review, idx) => (
+                                    <div key={review.id} data-lp-reveal="1" className={`ui-card ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} flex h-full flex-col p-6`}>
+                                        <div className="flex items-center gap-1 text-amber-500" aria-label={`Rating ${review.rating} dari 5`}>
+                                            {Array.from({ length: 5 }).map((_, starIdx) => (
+                                                <span key={starIdx} className={starIdx < review.rating ? '' : 'text-cream-400'}>★</span>
+                                            ))}
+                                        </div>
+                                        <p className="mt-4 flex-1 text-sm leading-relaxed text-cocoa-700">“{review.message}”</p>
+                                        <div className="mt-5 border-t border-cream-300 pt-4">
+                                            <div className="text-sm font-semibold text-cocoa-900">{review.authorName}</div>
+                                            {review.authorRole && <div className="mt-0.5 text-xs text-cocoa-500">{review.authorRole}</div>}
+                                        </div>
                                     </div>
-                                    <p className="mt-4 flex-1 text-sm leading-relaxed text-cocoa-700">“{review.message}”</p>
-                                    <div className="mt-5 border-t border-cream-300 pt-4">
-                                        <div className="text-sm font-semibold text-cocoa-900">{review.authorName}</div>
-                                        {review.authorRole && <div className="mt-0.5 text-xs text-cocoa-500">{review.authorRole}</div>}
-                                    </div>
-                                </div>
-                            ))}
-                            {reviewRows.length === 0 && (
-                                <div className="ui-card p-6 md:col-span-2 lg:col-span-3">
-                                    <p className="text-sm leading-relaxed text-cocoa-600">Belum ada ulasan yang ditampilkan. Tambahkan ulasan dari panel admin untuk menampilkan pengalaman pelanggan di sini.</p>
-                                </div>
-                            )}
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                )}
 
                 <section id="harga" className="apple-band bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">

@@ -174,3 +174,18 @@ export function escapeCsvCell(value: string | number | null | undefined): string
     }
     return str;
 }
+
+export function resolvePublicAppUrl(headerStore?: { get(name: string): string | null }): string {
+    const envUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    if (headerStore) {
+        const rawHost = (headerStore.get('x-forwarded-host') || headerStore.get('host') || '').split(',')[0].trim();
+        if (rawHost && !rawHost.startsWith('localhost') && !rawHost.startsWith('127.0.0.1')) {
+            const proto = (headerStore.get('x-forwarded-proto') || 'https').split(',')[0].trim();
+            return `${proto}://${rawHost}`;
+        }
+        if (rawHost && !envUrl) {
+            return `http://${rawHost}`;
+        }
+    }
+    return envUrl || 'https://ceritahariini.my.id';
+}
