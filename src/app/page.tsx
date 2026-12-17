@@ -1,0 +1,409 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { asc, desc, eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { eventTypes, musicTracks, packages, promos, themes } from '@/db/schema';
+import { getCurrentUser } from '@/lib/auth';
+import { cardPreviewForEventCode } from '@/lib/demo-content';
+import { formatRupiah, mediaUrl, parseYouTubeId } from '@/lib/format';
+import { buildFooterFromMap, getAllSettingsMap, pickOptionalSetting, pickRequiredSetting } from '@/lib/settings';
+import { Ribbon } from '@/components/ui/Ribbon';
+import { SiteFooter } from '@/components/ui/SiteFooter';
+import { AppleStoryStage } from '@/components/landing/AppleStoryStage';
+import { HeroPhoneMockup } from '@/components/landing/HeroPhoneMockup';
+import { FaqAccordion, LandingMusicButton, PromoRibbonBar } from '@/components/landing/LandingExtras';
+import { ThemeCatalogGrid, type ThemeCardItem } from '@/components/landing/ThemeCatalogGrid';
+import { LandingNav } from '@/components/landing/LandingNav';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+    const map = await getAllSettingsMap();
+    const siteName = pickRequiredSetting(map, 'site_name');
+    const siteTagline = pickRequiredSetting(map, 'site_tagline');
+    const appUrl = (process.env.APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+
+    return {
+        title: `${siteTagline} | ${siteName}`,
+        description: pickRequiredSetting(map, 'hero_subheadline'),
+        openGraph: {
+            title: `${siteName} | ${siteTagline}`,
+            description: pickRequiredSetting(map, 'hero_subheadline'),
+            url: appUrl,
+            siteName,
+            type: 'website',
+            images: [{ url: `${appUrl}/api/og`, width: 1200, height: 630, alt: siteName }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${siteName} | ${siteTagline}`,
+            description: pickRequiredSetting(map, 'hero_subheadline'),
+            images: [`${appUrl}/api/og`],
+        },
+    };
+}
+
+export default async function LandingPage() {
+    const [settingsMap, user, etRows, themeRows, pkgRows, promoRows] = await Promise.all([
+        getAllSettingsMap(),
+        getCurrentUser(),
+        db.select().from(eventTypes).where(eq(eventTypes.isActive, true)).orderBy(asc(eventTypes.sortOrder)),
+        db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
+        db.select().from(packages).where(eq(packages.isActive, true)).orderBy(asc(packages.sortOrder)),
+        db.select().from(promos).where(eq(promos.isActive, true)).orderBy(desc(promos.discountValue)),
+    ]);
+
+    const now = Date.now();
+    const activePromos = promoRows.filter((p) => {
+        if (p.startsAt && p.startsAt.getTime() > now) return false;
+        if (p.endsAt && p.endsAt.getTime() < now) return false;
+        if (p.usageLimit !== null && p.usedCount >= p.usageLimit) return false;
+        return true;
+    });
+
+    const siteName = pickRequiredSetting(settingsMap, 'site_name');
+    const heroHeadline = pickRequiredSetting(settingsMap, 'hero_headline');
+    const heroSubheadline = pickRequiredSetting(settingsMap, 'hero_subheadline');
+    const footer = buildFooterFromMap(settingsMap);
+
+    let landingAudioUrl: string | null = null;
+    let landingYoutubeId: string | null = null;
+    const landingYoutubeStart = parseInt(pickOptionalSetting(settingsMap, 'landing_youtube_start_seconds') || '0', 10) || 0;
+
+    if (pickOptionalSetting(settingsMap, 'landing_music_enabled') === '1') {
+        const ytRaw = pickOptionalSetting(settingsMap, 'landing_youtube_url');
+        if (ytRaw) {
+            try {
+                landingYoutubeId = parseYouTubeId(ytRaw);
+            } catch {
+                landingYoutubeId = null;
+            }
+        }
+        if (!landingYoutubeId) {
+            const trackId = parseInt(pickOptionalSetting(settingsMap, 'landing_music_track_id') || '0', 10);
+            if (trackId > 0) {
+                const tracks = await db.select().from(musicTracks).where(eq(musicTracks.id, trackId)).limit(1);
+                if (tracks[0]?.isActive) {
+                    landingAudioUrl = mediaUrl(tracks[0].filePath);
+                }
+            }
+        }
+    }
+
+    const etMap = new Map(etRows.map((et) => [et.id, et]));
+    const featuredTheme = themeRows.find((t) => t.code === 'crimson-ribbon') ?? themeRows[0];
+    const koranTheme = themeRows.find((t) => t.code === 'koran-pernikahan');
+    const boardingTheme = themeRows.find((t) => t.code === 'boarding-pass');
+    const nikahflixTheme = themeRows.find((t) => t.code === 'nikahflix');
+    const spotifyTheme = themeRows.find((t) => t.code === 'playlist-cinta');
+
+    const themeCards: ThemeCardItem[] = themeRows.map((t) => {
+        const et = t.eventTypeId ? etMap.get(t.eventTypeId) : null;
+        const preview = cardPreviewForEventCode(et?.code);
+        return {
+            id: t.id,
+            name: t.name,
+            slug: t.slug,
+            eventTypeId: t.eventTypeId,
+            eventTypeName: et?.name ?? 'Semua Acara',
+            styleToken: t.styleToken,
+            layoutStyle: t.layoutStyle,
+            tierLevel: t.tierLevel,
+            previewUrl: mediaUrl(t.previewImagePath),
+            previewTitle: preview.title,
+            previewSubtitle: preview.subtitle,
+            previewBadge: preview.badge,
+        };
+    });
+
+    const heroSlides = [
+        {
+            label: 'Pita Merah',
+            title: 'Raka & Naya',
+            sub: 'Sabtu, 14 November di Bandung',
+            eventLabel: 'Akad & Resepsi',
+            image: '/images/demo/couple-editorial-1.jpg',
+            url: featuredTheme ? `/demo/${featuredTheme.slug}` : '#tema',
+        },
+        {
+            label: 'Koran',
+            title: 'Kabar Bahagia',
+            sub: 'Raka & Naya Resmi Menikah',
+            eventLabel: 'Edisi Khusus',
+            image: mediaUrl(koranTheme?.previewImagePath) || '/images/demo/wedding-espresso.jpg',
+            url: koranTheme ? `/demo/${koranTheme.slug}` : '#tema',
+        },
+        {
+            label: 'Nikahflix',
+            title: 'Raka & Naya',
+            sub: 'Tayang Perdana di Bandung',
+            eventLabel: '99% Cocok | HD',
+            image: mediaUrl(nikahflixTheme?.previewImagePath) || '/images/demo/wedding-cinema.jpg',
+            url: nikahflixTheme ? `/demo/${nikahflixTheme.slug}` : '#tema',
+        },
+    ];
+
+    const authHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : null;
+    const createUrl = user ? '/invitations/create' : '/register';
+    const chatHref = user ? (user.role === 'admin' ? '/admin/chat' : '/chat') : '/login';
+
+    return (
+        <div className="ui-shell-public min-h-screen">
+            <LandingNav authHref={authHref} />
+
+            <main>
+                <section className="apple-band relative overflow-hidden bg-white">
+                    <div className="landing-hero-backdrop pointer-events-none absolute inset-0" />
+
+                    <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
+                        <div className="lg:col-span-7">
+                            <Ribbon variant="bow_top" brand className="-ml-2 mb-3" />
+
+                            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-cocoa-900 sm:text-5xl sm:leading-[1.14]">
+                                {heroHeadline}
+                            </h1>
+                            <p className="mt-4 max-w-xl text-sm leading-relaxed text-cocoa-600 sm:text-base">
+                                {heroSubheadline}
+                            </p>
+
+                            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-md w-full sm:w-auto">
+                                    Buat Gratis
+                                </Link>
+                                <a href="#tema" className="ui-btn ui-btn-secondary ui-btn-md w-full sm:w-auto">
+                                    Lihat Tema
+                                </a>
+                            </div>
+
+                            <div className="mt-10 grid grid-cols-3 gap-4 pt-2 text-xs text-cocoa-600 sm:max-w-lg">
+                                <div>
+                                    <div className="font-semibold text-crimson-700">Nama Tiap Tamu</div>
+                                    <div className="mt-0.5">Sapa keluarga dan teman dengan nama mereka sendiri</div>
+                                </div>
+                                <div>
+                                    <div className="font-semibold text-crimson-700">Arah Lokasi</div>
+                                    <div className="mt-0.5">Ketuk peta untuk langsung buka rute ke gedung</div>
+                                </div>
+                                <div>
+                                    <div className="font-semibold text-crimson-700">Coba Gratis</div>
+                                    <div className="mt-0.5">Susun sampai pas, bayar QRIS saat siap dikirim</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <HeroPhoneMockup slides={heroSlides} />
+                    </div>
+                </section>
+
+                <AppleStoryStage
+                    demoUrl={featuredTheme ? `/demo/${featuredTheme.slug}` : '#tema'}
+                    createUrl={createUrl}
+                />
+
+                <PromoRibbonBar
+                    promos={activePromos.map((p) => ({
+                        id: p.id,
+                        code: p.code,
+                        name: p.name,
+                        discountType: p.discountType,
+                        discountValue: p.discountValue,
+                    }))}
+                />
+
+                <section id="konsep" className="apple-band bg-cream-200">
+                    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                        <div className="max-w-2xl">
+                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
+                                Pilih gaya yang pas untuk acaramu
+                            </h2>
+                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">
+                                Setiap tema punya suasana pembuka, susunan foto, dan tampilan jadwal yang berbeda.
+                            </p>
+                        </div>
+
+                        <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="ui-card flex flex-col justify-between p-6">
+                                <div>
+                                    <div className="text-xs font-semibold text-crimson-700">Amplop Pita</div>
+                                    <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Pita Merah</h3>
+                                    <p className="mt-2 text-xs leading-relaxed text-cocoa-600">
+                                        Segel lilin terbuka saat digulir, kartu undangan meluncur keluar, dilanjutkan galeri foto dan jadwal.
+                                    </p>
+                                </div>
+                                {featuredTheme && (
+                                    <a href={`/demo/${featuredTheme.slug}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">
+                                        Lihat Demo
+                                    </a>
+                                )}
+                            </div>
+
+                            <div className="ui-card flex flex-col justify-between p-6">
+                                <div>
+                                    <div className="text-xs font-semibold text-crimson-700">Surat Kabar</div>
+                                    <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Edisi Khusus</h3>
+                                    <p className="mt-2 text-xs leading-relaxed text-cocoa-600">
+                                        Tajuk koran klasik, kisah cinta dua kolom berita, dan kotak jadwal bergaya pengumuman cetak.
+                                    </p>
+                                </div>
+                                {koranTheme && (
+                                    <a href={`/demo/${koranTheme.slug}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">
+                                        Lihat Demo
+                                    </a>
+                                )}
+                            </div>
+
+                            <div className="ui-card flex flex-col justify-between p-6">
+                                <div>
+                                    <div className="text-xs font-semibold text-crimson-700">Tiket Pesawat</div>
+                                    <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Tiket Bahagia</h3>
+                                    <p className="mt-2 text-xs leading-relaxed text-cocoa-600">
+                                        Pesawat melintas ke kanan di jalur rute, sobek tiket dengan geseran jari, dilengkapi foto polaroid.
+                                    </p>
+                                </div>
+                                {boardingTheme && (
+                                    <a href={`/demo/${boardingTheme.slug}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs font-semibold text-crimson-700 underline underline-offset-4">
+                                        Lihat Demo
+                                    </a>
+                                )}
+                            </div>
+
+                            <div className="ui-card flex flex-col justify-between p-6">
+                                <div>
+                                    <div className="text-xs font-semibold text-crimson-700">Sinema &amp; Musik</div>
+                                    <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Nikahflix &amp; Playlist</h3>
+                                    <p className="mt-2 text-xs leading-relaxed text-cocoa-600">
+                                        Poster film berisi rangkaian acara atau tampilan album lagu lengkap dengan daftar momen.
+                                    </p>
+                                </div>
+                                <div className="mt-4 flex gap-4 text-xs font-semibold text-crimson-700">
+                                    {nikahflixTheme && (
+                                        <a href={`/demo/${nikahflixTheme.slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                                            Nikahflix
+                                        </a>
+                                    )}
+                                    {spotifyTheme && (
+                                        <a href={`/demo/${spotifyTheme.slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                                            Playlist
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <ThemeCatalogGrid
+                    themes={themeCards}
+                    eventTypes={etRows.map((et) => ({ id: et.id, name: et.name }))}
+                    createUrl={createUrl}
+                />
+
+                <section id="fitur" className="apple-band bg-cream-200">
+                    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                        <div className="max-w-2xl">
+                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
+                                Semua kebutuhan acaramu di satu tempat
+                            </h2>
+                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">
+                                Dari daftar tamu, arah lokasi, sampai ucapan doa yang bisa dibaca kembali kapan saja.
+                            </p>
+                        </div>
+
+                        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {[
+                                { title: 'Ubah Langsung di Layar', body: 'Ganti nama mempelai, jam akad, atau sambutan cukup dengan mengetuk tulisannya langsung di layar.' },
+                                { title: 'Peta Lokasi & Kalender', body: 'Tamu langsung tahu rute menuju lokasi lewat Google Maps dan bisa menyimpan tanggal acara di kalender HP.' },
+                                { title: 'Lagu Pilihan dari YouTube', body: 'Tempel tautan lagu favorit kalian dari YouTube dan atur detik mulainya. Hanya lagunya yang mengalun pelan.' },
+                                { title: 'QR Check-in Tamu di Lokasi', body: 'Setiap tamu punya tiket QR berlogo pita. Panitia tinggal pindai lewat kamera HP saat tamu tiba.' },
+                                { title: 'Ucapan, Doa & Kehadiran', body: 'Tamu dapat mengirim doa, memberi reaksi, dan mengonfirmasi jumlah yang hadir. Rekapnya siap diunduh.' },
+                                { title: 'Preview Link WhatsApp', body: 'Saat tautan dikirim ke WhatsApp, foto sampul dan nama penerima langsung tampil rapi di pratinjau pesan.' },
+                            ].map((item) => (
+                                <div key={item.title} className="ui-card ui-hover-lift p-6">
+                                    <h3 className="text-base font-semibold text-cocoa-900">{item.title}</h3>
+                                    <p className="mt-1.5 text-sm leading-relaxed text-cocoa-600">{item.body}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section id="paket" className="apple-band bg-white">
+                    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                            <div>
+                                <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Pilihan paket</h2>
+                                <p className="mt-2 text-sm text-cocoa-600">Bayar sekali untuk satu acara, tanpa langganan bulanan.</p>
+                            </div>
+                            <Ribbon variant="wax_seal" brand />
+                        </div>
+
+                        <div className="mt-10 grid gap-7 lg:grid-cols-3">
+                            {pkgRows.map((pkg) => (
+                                <div
+                                    key={pkg.id}
+                                    className={`relative flex flex-col justify-between rounded-2xl p-7 transition ${
+                                        pkg.isFeatured ? 'ui-elevated-lg bg-crimson-50 ring-2 ring-crimson-700' : 'ui-elevated bg-white'
+                                    }`}
+                                >
+                                    {pkg.isFeatured && (
+                                        <span className="ribbon-bookmark-flag absolute top-0 right-6 h-10 w-6" />
+                                    )}
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="text-lg font-semibold text-cocoa-900">{pkg.name}</h3>
+                                            {pkg.isFeatured && (
+                                                <span className="rounded-full bg-crimson-700 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                                                    Populer
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="mt-2 text-sm text-cocoa-600">{pkg.tagline}</p>
+
+                                        <div className="mt-6 border-y border-cream-300 py-4">
+                                            <div className="text-3xl font-semibold tracking-tight text-cocoa-900 tabular-nums">
+                                                {formatRupiah(pkg.price)}
+                                            </div>
+                                            <div className="mt-1 text-xs text-cocoa-500">
+                                                Masa aktif {pkg.activeDays ? `${pkg.activeDays} hari` : 'selamanya'}
+                                            </div>
+                                        </div>
+
+                                        <ul className="mt-5 space-y-2.5 text-sm text-cocoa-700">
+                                            <li>Tamu: {pkg.maxGuests ? `${new Intl.NumberFormat('id-ID').format(pkg.maxGuests)} tamu` : 'Tanpa batas'}</li>
+                                            <li>Galeri maks {pkg.maxGalleryPhotos} foto</li>
+                                            <li>Tema: {(pkg.allowedThemeTiersJson ?? []).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}</li>
+                                            <li className={pkg.allowRsvp ? '' : 'text-cocoa-400 line-through'}>RSVP, Ucapan &amp; Reaksi</li>
+                                            <li className={pkg.allowYoutubeMusic ? '' : 'text-cocoa-400 line-through'}>Musik YouTube (Audio Saja)</li>
+                                            <li className={pkg.allowDigitalGift ? '' : 'text-cocoa-400 line-through'}>Amplop Digital &amp; QRIS</li>
+                                            <li className={pkg.allowCustomMusic ? '' : 'text-cocoa-400 line-through'}>Unggah Musik Sendiri</li>
+                                            <li className={pkg.allowCoverVideo ? '' : 'text-cocoa-400 line-through'}>Video Sampul Looping</li>
+                                            <li className={pkg.allowQrCheckin ? '' : 'text-cocoa-400 line-through'}>QR Check-in Tamu di Lokasi</li>
+                                            <li className={pkg.removeBranding ? '' : 'text-cocoa-400 line-through'}>Tanpa Watermark {siteName}</li>
+                                        </ul>
+                                    </div>
+
+                                    <Link
+                                        href={createUrl}
+                                        className={`ui-btn ui-btn-md mt-8 w-full ${pkg.isFeatured ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
+                                    >
+                                        Pilih {pkg.name}
+                                    </Link>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <FaqAccordion />
+            </main>
+
+            <LandingMusicButton
+                audioUrl={landingAudioUrl}
+                youtubeId={landingYoutubeId}
+                startSeconds={landingYoutubeStart}
+            />
+
+            <SiteFooter footer={footer} chatHref={chatHref} />
+        </div>
+    );
+}

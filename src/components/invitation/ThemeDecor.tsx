@@ -1,0 +1,129 @@
+interface ThemeDecorProps {
+    layoutStyle: string;
+    overlayVariant: string;
+    openingVariant: string;
+    opened: boolean;
+    envStage: number;
+    isSpecialCover: boolean;
+}
+
+export function ThemeDecor({
+    layoutStyle,
+    overlayVariant,
+    openingVariant,
+    opened,
+    envStage,
+    isSpecialCover,
+}: ThemeDecorProps) {
+    return (
+        <>
+            {opened && (
+                <>
+                    <div className="inv-tilt-blur-edges" aria-hidden="true" />
+                    <div className="inv-light-leak" aria-hidden="true" />
+                </>
+            )}
+
+            {opened && (overlayVariant === 'satin_ribbon' || layoutStyle === 'editorial' || layoutStyle === 'tasyakuran') && (
+                <>
+                    <svg className="inv-corner-tl ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                        <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" className="ribbon-fill" opacity="0.22" />
+                        <path d="M4 18 C22 18, 36 32, 36 58" strokeWidth="1.6" strokeLinecap="round" />
+                        <path d="M18 4 C20 22, 34 36, 60 36" strokeWidth="1.4" strokeLinecap="round" />
+                    </svg>
+                    <svg className="inv-corner-br ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                        <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" className="ribbon-fill" opacity="0.22" />
+                        <path d="M4 18 C22 18, 36 32, 36 58" strokeWidth="1.6" strokeLinecap="round" />
+                        <path d="M18 4 C20 22, 34 36, 60 36" strokeWidth="1.4" strokeLinecap="round" />
+                    </svg>
+                </>
+            )}
+
+            {opened && overlayVariant === 'falling_petals' && (
+                <div className="petal-field" aria-hidden="true">
+                    <span className="petal-piece petal-1" />
+                    <span className="petal-piece petal-2" />
+                    <span className="petal-piece petal-3" />
+                    <span className="petal-piece petal-4" />
+                    <span className="petal-piece petal-5" />
+                </div>
+            )}
+
+            {openingVariant === 'ribbon_curtain' && !isSpecialCover && (
+                <>
+                    <div className={`curtain-panel curtain-left ${envStage >= 1 ? 'curtain-left-open' : ''}`} />
+                    <div className={`curtain-panel curtain-right ${envStage >= 1 ? 'curtain-right-open' : ''}`} />
+                </>
+            )}
+
+            {opened && layoutStyle === 'retro' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="retro-edge retro-edge-top" />
+                    <span className="retro-edge retro-edge-bottom" />
+                    <span className="retro-scan" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'mono' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="mono-grain" />
+                    <span className="mono-frame" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'red_black' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="rb-corner-tr" />
+                    <span className="rb-corner-bl" />
+                    <span className="rb-sweep" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'rose_garden' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                    <span className="rose-petal" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'forest' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="forest-beam" />
+                    <svg className="forest-leaf forest-leaf-left" viewBox="0 0 160 160" fill="none">
+                        <path d="M0 0C40 20 70 50 120 140" stroke="#2f6b3f" strokeWidth="2.5" strokeLinecap="round" />
+                        <path d="M30 22C50 6 78 12 84 34C62 44 40 38 30 22Z" fill="#2f6b3f" opacity="0.85" />
+                        <path d="M52 52C76 38 104 48 106 72C82 80 60 72 52 52Z" fill="#3f8a52" opacity="0.85" />
+                    </svg>
+                    <svg className="forest-leaf forest-leaf-right scale-x-[-1]" viewBox="0 0 160 160" fill="none">
+                        <path d="M0 0C40 20 70 50 120 140" stroke="#2f6b3f" strokeWidth="2.5" strokeLinecap="round" />
+                        <path d="M30 22C50 6 78 12 84 34C62 44 40 38 30 22Z" fill="#3f8a52" opacity="0.85" />
+                        <path d="M52 52C76 38 104 48 106 72C82 80 60 72 52 52Z" fill="#2f6b3f" opacity="0.85" />
+                    </svg>
+                    <span className="forest-firefly" />
+                    <span className="forest-firefly" />
+                    <span className="forest-firefly" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'ocean' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="ocean-bubble" />
+                    <span className="ocean-bubble" />
+                    <span className="ocean-bubble" />
+                    <span className="ocean-bubble" />
+                    <svg className="ocean-wave ocean-wave-back" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                        <path d="M0 60C150 20 450 100 600 60C750 20 1050 100 1200 60L1200 120L0 120Z" fill="#7cc6e0" fillOpacity="0.45" />
+                    </svg>
+                    <svg className="ocean-wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                        <path d="M0 70C150 30 450 110 600 70C750 30 1050 110 1200 70L1200 120L0 120Z" fill="#0a7ea4" fillOpacity="0.4" />
+                    </svg>
+                </div>
+            )}
+        </>
+    );
+}

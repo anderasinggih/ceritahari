@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import sharp from 'sharp';
+import { convertStaticToDynamicQris, parseQrisTlv, qrisCrc16, validateStaticQris } from '@/lib/qris';
+import {
+    escapeCsvCell,
+    formatRupiah,
+    isIndonesianPhone,
+    isReservedSlug,
+    parseMapCoordinates,
+    parseYouTubeId,
+    slugify,
+    toWhatsappIntl,
+} from '@/lib/format';
+import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
+import { hashPassword, verifyPassword } from '@/lib/auth';
+import { deleteUploadedFile, renderOgCoverJpeg, saveOptimizedImage } from '@/lib/media';
+
+function buildSampleStaticQris(): string {
+    const body =
+        '000201' +
+        '010211' +
+        '26140010ID.CO.QRIS' +
+        '52045499' +
+        '5303360' +
+        '5802ID' +
+        '5915Cerita Hari Ini' +
+        '6007Jakarta' +
+        '6304';
+    return body + qrisCrc16(body);
+}
+
+describe('QRIS EMVCo engine', () => {
+    it('validates static QRIS and converts to dynamic QRIS with amount and valid CRC16', () => {
+        const staticPayload = buildSampleStaticQris();
+        const summary = validateStaticQris(staticPayload);
+
+        expect(summary.merchantName).toBe('Cerita Hari Ini');
+        expect(summary.merchantCity).toBe('Jakarta');
+        expect(summary.pointOfInitiation).toBe('11');
+
+        const dynamicPayload = convertStaticToDynamicQris(staticPayload, 149000);
+        const items = parseQrisTlv(dynamicPayload);
+        const map = new Map(items.map((item) => [item.tag, item.value]));
+
+        expect(map.get('01')).toBe('12');
+        expect(map.get('54')).toBe('149000');
+        expect(map.get('63')).toBe(qrisCrc16(dynamicPayload.slice(0, -4)));
+        expect(() => validateStaticQris(dynamicPayload)).not.toThrow();
+    });
+
+    it('rejects corrupted CRC16 or invalid amount', () => {
+        const staticPayload = buildSampleStaticQris();
+        const corrupted = staticPayload.slice(0, -4) + 'FFFF';
+
+        expect(() => validateStaticQris(corrupted)).toThrow();
+        expect(() => convertStaticToDynamicQris(staticPayload, 0)).toThrow();
+        expect(() => convertStaticToDynamicQris(staticPayload, -5000)).toThrow();
+    });
+});
+
+describe('Domain formatting and parsing helpers', () => {
+    it('validates Indonesian phone numbers and converts to WhatsApp international format', () => {
+        expect(isIndonesianPhone('081234567890')).toBe(true);
+        expect(isIndonesianPhone('6281234567890')).toBe(false);
+        expect(isIndonesianPhone('08123')).toBe(false);
+        expect(toWhatsappIntl('0812-3456-7890')).toBe('6281234567890');
+    });
+
+    it('parses YouTube IDs across standard, short, embed, and shorts URLs', () => {
+        expect(parseYouTubeId('dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+        expect(parseYouTubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+        expect(parseYouTubeId('https://youtu.be/dQw4w9WgXcQ?t=42')).toBe('dQw4w9WgXcQ');
+        expect(parseYouTubeId('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+        expect(() => parseYouTubeId('https://example.com/not-youtube')).toThrow();
+    });
+
+    it('parses Google Maps coordinates and slugs cleanly', () => {
+        expect(parseMapCoordinates('https://maps.google.com/?q=-6.2088,106.8456')).toEqual({
+            lat: -6.2088,
+            lng: 106.8456,
+        });
+        expect(parseMapCoordinates('-7.7956, 110.3695')).toEqual({
+            lat: -7.7956,
+            lng: 110.3695,
+        });
+        expect(slugify('Dinda & Raka 2026!')).toBe('dinda-raka-2026');
+        expect(isReservedSlug('admin')).toBe(true);
+        expect(isReservedSlug('dinda-raka')).toBe(false);
+        expect(formatRupiah(149000)).toBe('Rp 149.000');
+        expect(escapeCsvCell('A, "B"')).toBe('"A, ""B"""');
+    });
+});
+
+describe('Footer settings builder', () => {
+    it('builds clickable WhatsApp/email/phone links without exposing raw numbers as labels', () => {
+        expect(isValidFooterMenuLine('Tema | /#tema')).toBe(true);
+        expect(isValidFooterMenuLine('InvalidLineWithoutPipe')).toBe(false);
+        expect(isValidFooterMenuLine('Bad | javascript:alert(1)')).toBe(false);
+
+        const footer = buildFooterFromMap({
+            site_name: 'Cerita Hari Ini',
+            footer_note: 'Undangan online rapi.',
+            footer_menu_links: 'Tema | /#tema\nPaket | /#paket',
+            admin_whatsapp: '081234567890',
+            contact_whatsapp_message: 'Halo admin',
+            support_email: 'halo@ceritahariini.my.id',
+            contact_phone: '081234567890',
+            social_instagram: '@ceritahariini.id',
+            office_address: 'Jl. Kemang Raya No. 12, Jakarta',
+            office_hours: 'Senin - Minggu, 09.00 - 21.00 WIB',
+            footer_copyright: '© {year} {site_name}.',
+        });
+
+        expect(footer.menuLinks).toHaveLength(2);
+        expect(footer.contacts[0]).toEqual({
+            type: 'whatsapp',
+            label: 'Chat WhatsApp',
+            href: 'https://wa.me/6281234567890?text=Halo%20admin',
+            external: true,
+        });
+        expect(footer.contacts[0].label).not.toContain('0812');
+        expect(footer.socials[0].href).toBe('https://instagram.com/ceritahariini.id');
+        expect(footer.copyright).toContain('Cerita Hari Ini');
+    });
+});
+
+describe('Password hashing', () => {
+    it('hashes and verifies passwords with scrypt timing-safe check', () => {
+        const hashed = hashPassword('AdminCeritaHari123!');
+        expect(hashed).toContain(':');
+        expect(verifyPassword('AdminCeritaHari123!', hashed)).toBe(true);
+        expect(verifyPassword('WrongPassword!', hashed)).toBe(false);
+    });
+});
+
+describe('Media Sharp pipeline & WhatsApp OG cover', () => {
+    it('generates a 1200x630 dynamic JPEG OG cover with guest recipient card', async () => {
+        const buffer = await renderOgCoverJpeg({
+            title: 'Dinda & Raka',
+            subtitle: 'Sabtu, 22 November 2026',
+            eventLabel: 'Pernikahan',
+            guestName: 'Budi Santoso',
+            siteName: 'Cerita Hari Ini',
+            imagePath: '/images/demo/wedding-crimson.jpg',
+        });
+
+        const meta = await sharp(buffer).metadata();
+        expect(meta.format).toBe('jpeg');
+        expect(meta.width).toBe(1200);
+        expect(meta.height).toBe(630);
+    });
+
+    it('compresses and resizes uploaded images cleanly', async () => {
+        const largePng = await sharp({
+            create: { width: 2200, height: 1500, channels: 3, background: { r: 133, g: 27, b: 43 } },
+        })
+            .png()
+            .toBuffer();
+
+        const relPath = await saveOptimizedImage(largePng, 'test-tmp', 1000, 80);
+        expect(relPath.startsWith('test-tmp/')).toBe(true);
+        expect(relPath.endsWith('.jpg')).toBe(true);
+        await deleteUploadedFile(relPath);
+    });
+});

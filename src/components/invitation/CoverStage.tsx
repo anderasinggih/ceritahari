@@ -1,0 +1,710 @@
+'use client';
+
+import { useRef } from 'react';
+import type { PublicInvitationViewModel } from '@/lib/demo-content';
+import { Ribbon } from '@/components/ui/Ribbon';
+
+interface CoverStageProps {
+    data: PublicInvitationViewModel;
+    coverHeading: string;
+    coverSubheading: string;
+    coverBody: string;
+    eventYear: string;
+    opened: boolean;
+    envStage: number;
+    onOpen: () => void;
+}
+
+function CoverMedia({
+    url,
+    video,
+    alt,
+    className,
+}: {
+    url: string | null;
+    video: string | null;
+    alt: string;
+    className: string;
+}) {
+    if (video) {
+        return (
+            <video autoPlay muted loop playsInline className={className}>
+                <source src={video} />
+            </video>
+        );
+    }
+    if (url) {
+        return <img src={url} alt={alt} className={className} />;
+    }
+    return null;
+}
+
+export function CoverStage({
+    data,
+    coverHeading,
+    coverSubheading,
+    coverBody,
+    eventYear,
+    opened,
+    envStage,
+    onOpen,
+}: CoverStageProps) {
+    const { layoutStyle, openingVariant, ribbonVariant } = data.theme;
+    const { coverUrl, coverVideoUrl, guestName, eventTypeName } = data;
+
+    const ticketTopRef = useRef<HTMLDivElement | null>(null);
+    const stubRef = useRef<HTMLDivElement | null>(null);
+    const ripRef = useRef<HTMLSpanElement | null>(null);
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    const handleRef = useRef<HTMLButtonElement | null>(null);
+    const labelRef = useRef<HTMLSpanElement | null>(null);
+    const tearState = useRef<{
+        anims: Animation[];
+        ready: boolean;
+        dragging: boolean;
+        moved: boolean;
+        startX: number;
+        base: number;
+        max: number;
+        done: boolean;
+    }>({ anims: [], ready: false, dragging: false, moved: false, startX: 0, base: 0, max: 1, done: false });
+
+    const setupTear = () => {
+        const st = tearState.current;
+        if (st.ready || !stubRef.current || !trackRef.current || !handleRef.current || !ripRef.current || !labelRef.current || !ticketTopRef.current) {
+            return;
+        }
+        st.max = Math.max(1, trackRef.current.clientWidth - handleRef.current.offsetWidth - 8);
+        const make = (el: HTMLElement, frames: Keyframe[]) => {
+            const anim = el.animate(frames, { duration: 1000, fill: 'both', easing: 'linear' });
+            anim.pause();
+            anim.currentTime = 0;
+            return anim;
+        };
+        st.anims = [
+            make(handleRef.current, [{ transform: 'translateX(0px)' }, { transform: `translateX(${st.max}px)` }]),
+            make(ripRef.current, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }]),
+            make(labelRef.current, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 0, offset: 1 }]),
+            make(stubRef.current, [
+                { transform: 'translateY(0px) rotate(0deg)', opacity: 1, offset: 0 },
+                { transform: 'translateY(0px) rotate(0deg)', opacity: 1, offset: 0.4 },
+                { transform: 'translateY(52px) rotate(-5deg)', opacity: 0.3, offset: 1 },
+            ]),
+            make(ticketTopRef.current, [{ transform: 'translateY(0px)' }, { transform: 'translateY(-12px)' }]),
+        ];
+        st.ready = true;
+    };
+
+    const getTearProgress = () => {
+        const st = tearState.current;
+        return st.anims.length > 0 ? Number(st.anims[0].currentTime || 0) / 1000 : 0;
+    };
+
+    const setTearProgress = (val: number) => {
+        const clamped = Math.min(1, Math.max(0, val));
+        tearState.current.anims.forEach((a) => {
+            a.currentTime = clamped * 1000;
+        });
+    };
+
+    const completeTear = () => {
+        const st = tearState.current;
+        if (st.done || opened) {
+            return;
+        }
+        setupTear();
+        if (!st.ready) {
+            onOpen();
+            return;
+        }
+        st.done = true;
+        const remaining = (1 - getTearProgress()) * 1000;
+        st.anims.forEach((a) => {
+            a.playbackRate = 1;
+            a.play();
+        });
+        window.setTimeout(() => onOpen(), Math.max(120, remaining));
+    };
+
+    if (layoutStyle === 'boarding_pass') {
+        return (
+            <>
+                {coverUrl && (
+                    <>
+                        <img src={coverUrl} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
+                        <div className="inv-slide-photo-scrim-light" />
+                        <div className="inv-slide-feather-bottom" />
+                    </>
+                )}
+                <div className="relative z-10 flex min-h-dvh flex-col justify-center px-5 py-10">
+                    <div className="ticket-card">
+                        <div ref={ticketTopRef} className="ticket-top-half">
+                            <div className="bg-crimson-700 px-5 py-3.5 text-white">
+                                <div className="flex items-center justify-between text-xs font-medium">
+                                    <span>Boarding Pass</span>
+                                    <span>{eventTypeName}</span>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4 p-5">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="inv-muted text-[11px]">Dari</div>
+                                        <div className="text-2xl font-bold tracking-tight">CINTA</div>
+                                    </div>
+                                    <div className="plane-route-track">
+                                        <div className="plane-route-line" />
+                                        <span className={`plane-icon-fly ${envStage >= 1 ? 'plane-icon-takeoff' : ''}`}>
+                                            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="inv-muted text-[11px]">Tujuan</div>
+                                        <div className="text-2xl font-bold tracking-tight">SAH</div>
+                                    </div>
+                                </div>
+
+                                {coverUrl && (
+                                    <div className="overflow-hidden rounded-xl">
+                                        <img src={coverUrl} alt={data.title} className="h-44 w-full object-cover" />
+                                    </div>
+                                )}
+
+                                <div>
+                                    <div className="inv-muted text-[11px]">Acara</div>
+                                    <h1 className="text-2xl font-bold tracking-tight">{coverHeading}</h1>
+                                    {coverSubheading && <p className="inv-muted mt-0.5 text-xs">{coverSubheading}</p>}
+                                </div>
+
+                                <div className="inv-tint grid grid-cols-2 gap-3 rounded-xl p-3 text-xs">
+                                    <div>
+                                        <div className="inv-muted text-[10px]">Nama Tamu</div>
+                                        <div className="mt-0.5 font-semibold">{guestName || 'Tamu Undangan'}</div>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="inv-muted text-[10px]">Akses</div>
+                                        <div className="inv-accent-text mt-0.5 font-semibold">Tamu Spesial</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div ref={stubRef} className="ticket-stub-half ticket-tear px-5 py-4">
+                            <span ref={ripRef} className="ticket-rip" />
+                            <div className="ticket-barcode" />
+                            <div className="mt-4">
+                                {!opened ? (
+                                    <div ref={trackRef} className="ticket-swipe-track">
+                                        <span ref={labelRef} className="ticket-swipe-label">
+                                            Geser ke kanan untuk menyobek tiket
+                                        </span>
+                                        <button
+                                            ref={handleRef}
+                                            type="button"
+                                            aria-label="Geser ke kanan untuk menyobek tiket"
+                                            className="ticket-swipe-handle"
+                                            onPointerDown={(e) => {
+                                                const st = tearState.current;
+                                                if (opened || st.done) return;
+                                                setupTear();
+                                                if (!st.ready) return;
+                                                st.anims.forEach((a) => a.pause());
+                                                st.dragging = true;
+                                                st.moved = false;
+                                                st.startX = e.clientX;
+                                                st.base = getTearProgress();
+                                                e.currentTarget.setPointerCapture(e.pointerId);
+                                            }}
+                                            onPointerMove={(e) => {
+                                                const st = tearState.current;
+                                                if (!st.dragging) return;
+                                                const dx = e.clientX - st.startX;
+                                                if (Math.abs(dx) > 3) st.moved = true;
+                                                setTearProgress(st.base + dx / st.max);
+                                            }}
+                                            onPointerUp={(e) => {
+                                                const st = tearState.current;
+                                                if (!st.dragging) return;
+                                                st.dragging = false;
+                                                try {
+                                                    e.currentTarget.releasePointerCapture(e.pointerId);
+                                                } catch {
+                                                    st.dragging = false;
+                                                }
+                                                if (!st.moved || getTearProgress() >= 0.78) {
+                                                    completeTear();
+                                                    return;
+                                                }
+                                                st.anims.forEach((a) => {
+                                                    a.playbackRate = -1.8;
+                                                    a.play();
+                                                });
+                                            }}
+                                            onPointerCancel={() => {
+                                                const st = tearState.current;
+                                                if (!st.dragging) return;
+                                                st.dragging = false;
+                                                st.anims.forEach((a) => {
+                                                    a.playbackRate = -1.8;
+                                                    a.play();
+                                                });
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault();
+                                                    completeTear();
+                                                }
+                                            }}
+                                        >
+                                            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="inv-muted text-center text-xs">Geser ke bawah untuk jadwal</div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
+    if (layoutStyle === 'newspaper') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-8">
+                <div className="text-center">
+                    <div className="inv-muted flex items-center justify-between text-[11px] font-medium">
+                        <span>Edisi Khusus</span>
+                        <span>No. 01/{eventYear}</span>
+                    </div>
+                    <div className="news-rule-double my-3 py-2 text-2xl font-bold tracking-tight">Kabar Bahagia</div>
+                    <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="inv-muted mt-1 text-xs">{coverSubheading}</p>}
+                    <div className="mt-4 overflow-hidden border inv-border">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-60 w-full object-cover grayscale" />
+                    </div>
+                    {coverBody && <p className="inv-muted mt-3 text-xs leading-relaxed">{coverBody}</p>}
+                    {guestName && (
+                        <div className="inv-tint mt-4 border inv-border px-4 py-2.5 text-xs">
+                            <span className="inv-muted">Kepada Yth. </span>
+                            <strong>{guestName}</strong>
+                        </div>
+                    )}
+                </div>
+                <div className="pt-6 text-center">
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="inv-accent-btn w-full py-3 text-sm font-semibold">
+                            Baca Edisi Lengkap
+                        </button>
+                    ) : (
+                        <div className="inv-muted text-xs">Geser ke bawah untuk membaca edisi lengkap</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'netflix') {
+        const reel = data.slidePhotoPool;
+        return (
+            <>
+                {coverVideoUrl ? (
+                    <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover">
+                        <source src={coverVideoUrl} />
+                    </video>
+                ) : (
+                    <>
+                        {reel[0] && <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-1" />}
+                        {reel[1] && <img src={reel[1]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-2" />}
+                        {reel[2] && <img src={reel[2]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-3" />}
+                    </>
+                )}
+                <div className="inv-cover-scrim absolute inset-0" />
+                <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10 text-white">
+                    <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold tracking-tight text-[#e50914]">NIKAHFLIX</span>
+                        <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-medium">HD</span>
+                    </div>
+                    <div className="space-y-3">
+                        <div className="text-xs font-semibold text-[#46d369]">99% Cocok | {eventYear}</div>
+                        <h1 className="text-4xl font-bold leading-tight tracking-tight">{coverHeading}</h1>
+                        {coverSubheading && <p className="text-xs text-white/85">{coverSubheading}</p>}
+                        {guestName && (
+                            <div className="rounded-xl bg-white/10 px-4 py-3 text-xs backdrop-blur-sm">
+                                <div className="text-white/70">Tamu Kehormatan</div>
+                                <div className="mt-0.5 text-sm font-semibold">{guestName}</div>
+                            </div>
+                        )}
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn mt-2 w-full rounded-lg py-3 text-sm font-semibold">
+                                Putar Cerita
+                            </button>
+                        ) : (
+                            <div className="text-center text-xs text-white/75">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+            </>
+        );
+    }
+
+    if (layoutStyle === 'spotify') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10">
+                <div className="flex items-center justify-between text-xs inv-muted">
+                    <span>Memutar Playlist</span>
+                    <span>{eventTypeName}</span>
+                </div>
+                <div className="my-auto py-6 text-center">
+                    <div className="mx-auto aspect-square w-64 overflow-hidden rounded-2xl shadow-2xl">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                    </div>
+                    <h1 className="mt-6 text-3xl font-bold tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="inv-muted mt-1 text-xs">{coverSubheading}</p>}
+                    <div className="mt-5 flex items-center justify-center gap-1.5">
+                        <span className="eq-bar h-3" />
+                        <span className="eq-bar h-5" />
+                        <span className="eq-bar h-4" />
+                        <span className="eq-bar h-6" />
+                        <span className="eq-bar h-3" />
+                    </div>
+                    {guestName && (
+                        <div className="inv-surface mt-5 rounded-xl px-4 py-3 text-xs">
+                            <span className="inv-muted">Didedikasikan untuk </span>
+                            <strong>{guestName}</strong>
+                        </div>
+                    )}
+                </div>
+                <div>
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="inv-accent-btn w-full rounded-full py-3.5 text-sm font-semibold">
+                            Putar &amp; Buka
+                        </button>
+                    ) : (
+                        <div className="inv-muted text-center text-xs">Auto-scroll aktif</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'retro') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col justify-center px-6 py-12">
+                <div className="retro-cassette">
+                    <div className="retro-stripes"><span /><span /><span /></div>
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span>{eventTypeName}</span>
+                        <span className="tabular-nums">{eventYear}</span>
+                    </div>
+                    <div className="retro-window mt-3">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-52 w-full object-cover" />
+                    </div>
+                    <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="inv-muted mt-1 text-xs font-medium">{coverSubheading}</p>}
+                    <div className="mt-4 flex items-center justify-between">
+                        <span className="retro-reel" />
+                        <div className="mx-3 h-3 flex-1 rounded-full border-2 border-current opacity-70" />
+                        <span className="retro-reel" />
+                    </div>
+                    {guestName && (
+                        <div className="mt-4 rounded-lg border-2 border-dashed border-current px-3 py-2 text-xs">
+                            <span className="inv-muted">Untuk </span>
+                            <strong>{guestName}</strong>
+                        </div>
+                    )}
+                </div>
+                <div className="mt-7 text-center">
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full border-2 border-[#2b2d42] px-8 py-3 text-sm font-semibold shadow-[4px_4px_0_#2b2d42]">
+                            Putar Kaset
+                        </button>
+                    ) : (
+                        <div className="inv-muted text-xs">Kaset sedang diputar</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'mono') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10">
+                <div className="flex items-center justify-between text-xs font-medium">
+                    <span>{eventTypeName}</span>
+                    <span className="tabular-nums">{eventYear}</span>
+                </div>
+                <div>
+                    <div className="mono-photo-frame mx-auto w-4/5 -rotate-2">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-72 w-full object-cover" />
+                    </div>
+                    <h1 className="mt-8 text-5xl font-semibold leading-[0.95] tracking-tighter">{coverHeading}</h1>
+                    {coverSubheading && <p className="inv-muted mt-3 text-xs font-medium">{coverSubheading}</p>}
+                </div>
+                <div>
+                    <div className="h-px w-full bg-current" />
+                    <div className="mt-4 flex items-end justify-between gap-4">
+                        <div className="min-w-0">
+                            {guestName && (
+                                <>
+                                    <div className="inv-muted text-[11px]">Kepada Yth.</div>
+                                    <div className="truncate text-sm font-semibold">{guestName}</div>
+                                </>
+                            )}
+                        </div>
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn shrink-0 rounded-none px-6 py-3 text-sm font-medium">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'red_black') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col">
+                <div className="relative h-[58dvh] w-full">
+                    <div className="rb-photo-cut absolute inset-0 overflow-hidden">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/30" />
+                    </div>
+                    <div className="rb-red-band" />
+                    <div className="absolute top-6 left-6 text-xs font-semibold text-white">{eventTypeName}</div>
+                </div>
+                <div className="flex flex-1 flex-col justify-between px-6 pt-2 pb-9">
+                    <div>
+                        <h1 className="text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
+                        {coverSubheading && <p className="inv-accent-text mt-1.5 text-sm font-medium">{coverSubheading}</p>}
+                        {guestName && (
+                            <div className="mt-4 border-l-4 border-[#e11d2e] pl-3">
+                                <div className="inv-muted text-[11px]">Kepada Yth.</div>
+                                <div className="text-base font-semibold">{guestName}</div>
+                            </div>
+                        )}
+                    </div>
+                    <div className="pt-6">
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn w-full rounded-sm py-3.5 text-sm font-semibold">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="inv-muted text-center text-xs">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'rose_garden') {
+        return (
+            <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-8 text-center">
+                <svg className="rose-sway h-16 w-56" viewBox="0 0 240 76" fill="none" aria-hidden="true">
+                    <path d="M10 44C40 30 70 54 120 40C170 54 200 30 230 44" stroke="#3f8a52" strokeWidth="2.4" strokeLinecap="round" />
+                    <circle cx="120" cy="34" r="22" className="ribbon-fill" />
+                    <circle cx="62" cy="46" r="15" className="ribbon-fill" opacity="0.92" />
+                    <circle cx="178" cy="46" r="15" className="ribbon-fill" opacity="0.92" />
+                </svg>
+                <div className="rose-sway relative mt-3">
+                    <div className="rose-arch mx-auto h-72 w-56">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                    </div>
+                </div>
+                <div className="mt-6 space-y-1.5">
+                    <div className="inv-accent-text text-xs font-semibold">{eventTypeName}</div>
+                    <h1 className="text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="inv-muted text-xs font-medium">{coverSubheading}</p>}
+                </div>
+                {guestName && (
+                    <div className="inv-surface mt-4 rounded-full px-5 py-2 text-xs shadow-md">
+                        <span className="inv-muted">Untuk </span>
+                        <strong>{guestName}</strong>
+                    </div>
+                )}
+                <div className="mt-5">
+                    {!opened ? (
+                        <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">
+                            Buka Undangan
+                        </button>
+                    ) : (
+                        <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (layoutStyle === 'forest') {
+        return (
+            <>
+                <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80" />
+                <div className="forest-beam" />
+                <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-7 pb-32 text-center text-white">
+                    <div className="rounded-full bg-white/15 px-4 py-1 text-xs font-medium backdrop-blur-sm">{eventTypeName}</div>
+                    <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="mt-2 text-sm text-white/90">{coverSubheading}</p>}
+                    {guestName && (
+                        <div className="mt-5 rounded-2xl bg-black/25 px-5 py-3 backdrop-blur-sm">
+                            <div className="text-[11px] text-white/80">Kepada Yth.</div>
+                            <div className="text-base font-semibold">{guestName}</div>
+                        </div>
+                    )}
+                    <div className="mt-6">
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="text-xs text-white/85">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+                <svg className="absolute inset-x-0 bottom-0 z-[5] h-32 w-full" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 70Q110 20 220 60T440 50V120H0Z" fill="#3f8a52" />
+                    <path d="M0 90Q130 40 250 85T440 75V120H0Z" fill="#2f6b3f" />
+                    <path d="M0 105Q120 70 240 100T440 95V120H0Z" fill="#1f4d2c" />
+                </svg>
+            </>
+        );
+    }
+
+    if (layoutStyle === 'ocean') {
+        return (
+            <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#d8f0fa] via-[#9fd5ea] to-[#0a7ea4]" />
+                <span className="ocean-bubble" />
+                <span className="ocean-bubble" />
+                <span className="ocean-bubble" />
+                <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-14 pb-28 text-center">
+                    <div className="h-56 w-56 overflow-hidden rounded-full shadow-2xl ring-8 ring-white">
+                        <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
+                    </div>
+                    <div className="mt-7 space-y-1.5">
+                        <div className="text-xs font-semibold text-[#075a77]">{eventTypeName}</div>
+                        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-[#0c2a3d]">{coverHeading}</h1>
+                        {coverSubheading && <p className="text-xs font-medium text-[#0c2a3d]/80">{coverSubheading}</p>}
+                    </div>
+                    {guestName && (
+                        <div className="mt-4 rounded-2xl bg-white/85 px-5 py-2.5 text-[#0c2a3d] shadow-md">
+                            <div className="text-[11px] text-[#4a6b80]">Kepada Yth.</div>
+                            <div className="text-sm font-semibold">{guestName}</div>
+                        </div>
+                    )}
+                    <div className="mt-5">
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full px-8 py-3 text-sm font-medium shadow-xl">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="text-xs font-medium text-white">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+                <svg className="ocean-wave ocean-wave-cover ocean-wave-back" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 60C150 20 450 100 600 60C750 20 1050 100 1200 60L1200 120L0 120Z" fill="#ffffff" fillOpacity="0.5" />
+                </svg>
+                <svg className="ocean-wave ocean-wave-cover" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 70C150 30 450 110 600 70C750 30 1050 110 1200 70L1200 120L0 120Z" fill="#ffffff" />
+                </svg>
+            </>
+        );
+    }
+
+    if (openingVariant === 'envelope' && !coverVideoUrl) {
+        return (
+            <>
+                {coverUrl && (
+                    <>
+                        <img src={coverUrl} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
+                        <div className="inv-slide-photo-scrim-light" />
+                        <div className="inv-slide-feather-bottom" />
+                    </>
+                )}
+                <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-10 text-center">
+                    <Ribbon variant={ribbonVariant} className="mb-3" />
+                    <div className="env-stage w-full max-w-[340px]">
+                        <div className="env-body">
+                            <div className={`env-flap ${envStage >= 1 ? 'env-flap-open' : ''}`} />
+                            <div className={`env-card ${envStage >= 2 ? 'env-card-out' : ''}`}>
+                                {coverUrl && (
+                                    <div className="mx-auto mb-3 h-28 w-24 overflow-hidden rounded-t-full shadow-md">
+                                        <img src={coverUrl} alt={data.title} className="h-full w-full object-cover" />
+                                    </div>
+                                )}
+                                <div className="inv-accent-text text-[11px] font-semibold">{eventTypeName}</div>
+                                <h1 className="mt-1 text-2xl font-semibold tracking-tight">{coverHeading}</h1>
+                                {coverSubheading && <p className="inv-muted mt-1 text-[11px]">{coverSubheading}</p>}
+                                {guestName && (
+                                    <div className="inv-tint mt-3 rounded-xl px-3 py-2 text-xs">
+                                        <div className="inv-muted text-[10px]">Kepada Yth.</div>
+                                        <div className="font-semibold">{guestName}</div>
+                                    </div>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={onOpen}
+                                aria-label="Buka amplop undangan"
+                                className={`env-seal ${envStage >= 1 ? 'env-seal-fade' : ''}`}
+                            >
+                                CH
+                            </button>
+                        </div>
+                    </div>
+                    <div className="mt-8">
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn rounded-full px-7 py-3 text-sm font-medium shadow-xl">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="inv-muted text-xs">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <>
+            <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
+            <div className="inv-cover-scrim absolute inset-0" />
+            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-12 text-center text-white">
+                <div className="flex justify-center">
+                    <span className="rounded-full bg-black/35 px-4 py-1 text-xs font-medium backdrop-blur-sm">{eventTypeName}</span>
+                </div>
+                <div className="space-y-3">
+                    <h1 className="text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
+                    {coverSubheading && <p className="text-sm opacity-90">{coverSubheading}</p>}
+                    {guestName && (
+                        <div className="mx-auto mt-4 max-w-xs rounded-2xl bg-white/95 px-5 py-4 text-cocoa-900 shadow-xl">
+                            <div className="text-xs text-cocoa-500">Kepada Yth.</div>
+                            <div className="mt-0.5 text-base font-semibold">{guestName}</div>
+                        </div>
+                    )}
+                    {coverBody && <p className="mx-auto max-w-xs text-xs leading-relaxed opacity-90">{coverBody}</p>}
+                    <div className="pt-2">
+                        {!opened ? (
+                            <button type="button" onClick={onOpen} className="inv-accent-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-medium shadow-xl">
+                                Buka Undangan
+                            </button>
+                        ) : (
+                            <div className="text-xs opacity-85">Auto-scroll aktif</div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}

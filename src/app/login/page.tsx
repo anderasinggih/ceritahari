@@ -1,0 +1,75 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+
+export default function LoginPage() {
+    const router = useRouter();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setBusy(true);
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || 'Gagal masuk.');
+                return;
+            }
+            router.push(data.redirectTo || '/dashboard');
+            router.refresh();
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div className="ui-shell-dashboard flex min-h-screen items-center justify-center px-4 py-12">
+            <div className="ui-card w-full max-w-md p-7 sm:p-8">
+                <div className="mb-6 text-center">
+                    <Link href="/" className="inline-flex">
+                        <BrandLogo variant="crimson" size="md" />
+                    </Link>
+                    <h1 className="mt-4 text-xl font-semibold text-cocoa-900">Masuk ke Akun</h1>
+                    <p className="mt-1 text-xs text-cocoa-500">Kelola undangan, daftar tamu, dan pesananmu.</p>
+                </div>
+
+                {error && (
+                    <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{error}</div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                        <label htmlFor="email" className="ui-label">Email</label>
+                        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="ui-input mt-1.5" placeholder="nama@email.com" />
+                    </div>
+                    <div>
+                        <label htmlFor="password" className="ui-label">Kata Sandi</label>
+                        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="ui-input mt-1.5" placeholder="Kata sandi" />
+                    </div>
+                    <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md w-full">
+                        {busy ? 'Memproses...' : 'Masuk'}
+                    </button>
+                </form>
+
+                <p className="mt-6 text-center text-xs text-cocoa-500">
+                    Belum punya akun?{' '}
+                    <Link href="/register" className="font-semibold text-crimson-700 underline underline-offset-4">
+                        Daftar Gratis
+                    </Link>
+                </p>
+            </div>
+        </div>
+    );
+}

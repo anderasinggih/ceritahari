@@ -1,0 +1,76 @@
+import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { db } from '@/db';
+import { guests, invitations, packages, wishes } from '@/db/schema';
+import { jsonError, jsonOk } from '@/lib/http';
+import { isInvitationActive } from '@/lib/invitations';
+import { ALLOWED_EMOJIS } from '@/lib/themes';
+
+const wishSchema = z.object({
+    guestToken: z.string().max(140).optional().nullable(),
+    senderName: z.string().trim().min(1, 'Nama wajib diisi.').max(120),
+    message: z.string().trim().min(3, 'Ucapan minimal 3 karakter.').max(800),
+});
+
+export async function POST(
+    request: Request,
+    context: { params: Promise<{ slug: string }> },
+) {
+    const { slug } = await context.params;
+    const invRows = await db.select().from(invitations).where(eq(invitations.slug, slug)).limit(1);
+    const inv = invRows[0];
+    if (!inv || !isInvitationActive(inv)) {
+        return jsonError('Undangan tidak ditemukan atau tidak aktif.', 404);
+    }
+
+    const pkgRows = inv.packageId
+        ? await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1)
+        : [];
+    if (pkgRows[0] && !pkgRows[0].allowRsvp) {
+        return jsonError('Buku ucapan tidak aktif pada undangan ini.', 403);
+    }
+
+    const body = await request.json().catch(() => null);
+    const parsed = wishSchema.safeParse(body);
+    if (!parsed.success) {
+        return jsonError(parsed.error.issues[0]?.message || 'Ucapan tidak valid.', 422);
+    }
+
+    let guestId: number | null = null;
+    if (parsed.data.guestToken) {
+        const gRows = await db
+            .select({ id: guests.id })
+            .from(guests)
+            .where(and(eq(guests.invitationId, inv.id), eq(guests.slugToken, parsed.data.guestToken.trim())))
+            .limit(1);
+        guestId = gRows[0]?.id ?? null;
+    }
+
+    const [res] = await db.insert(wishes).values({
+        invitationId: inv.id,
+        guestId,
+        senderName: parsed.data.senderName,
+        message: parsed.data.message,
+        isApproved: true,
+    });
+
+    const reactionCounts: Record<string, number> = {};
+    for (const k of Object.keys(ALLOWED_EMOJIS)) {
+        reactionCounts[k] = 0;
+    }
+
+    return jsonOk(
+        {
+            message: 'Ucapan Anda berhasil dikirim.',
+            wish: {
+                id: res.insertId,
+                senderName: parsed.data.senderName,
+                message: parsed.data.message,
+                createdAt: 'Baru saja',
+                reactionCounts,
+                activeEmojis: [],
+            },
+        },
+        201,
+    );
+}
