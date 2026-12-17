@@ -1,4 +1,6 @@
 require('dotenv/config');
+process.env.UV_THREADPOOL_SIZE = process.env.UV_THREADPOOL_SIZE || '2';
+process.env.VIPS_CONCURRENCY = process.env.VIPS_CONCURRENCY || '1';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

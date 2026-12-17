@@ -19,7 +19,7 @@ export function getPool(): mysql.Pool {
     }
     const pool = mysql.createPool({
         uri: url,
-        connectionLimit: 10,
+        connectionLimit: 5,
         waitForConnections: true,
         queueLimit: 0,
     });

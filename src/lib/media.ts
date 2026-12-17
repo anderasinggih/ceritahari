@@ -3,6 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
+sharp.concurrency(1);
+sharp.cache(false);
+
 const UPLOADS_ROOT = path.resolve(process.cwd(), 'public', 'uploads');
 
 function escapeXml(input: string): string {
