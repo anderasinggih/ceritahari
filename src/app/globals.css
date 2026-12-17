@@ -38,7 +38,7 @@ body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
     background-color: #ffffff;
 }
 
@@ -71,12 +71,12 @@ html.inv-theme-root body {
 
 .full-lvh {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
 }
 
 .inv-full-h {
     height: 100vh;
-    height: 100lvh;
+    height: 100dvh;
 }
 
 .safe-pt {
@@ -91,8 +91,12 @@ html.inv-theme-root body {
     top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
 }
 
+.safe-bottom-dock {
+    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
 .safe-bottom-fab {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.65rem);
 }
 
 .tabular-nums {
@@ -619,7 +623,7 @@ select.ui-input,
 }
 
 .inv-stage {
-    background-color: #faf0f2;
+    background-color: var(--inv-bg);
 }
 
 .inv-sheet {
@@ -1007,31 +1011,9 @@ select.ui-input,
     background: linear-gradient(100deg, rgba(31, 14, 19, 0.76) 0%, rgba(62, 16, 26, 0.44) 48%, rgba(31, 14, 19, 0.16) 100%);
 }
 
-.apple-feather-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 72px;
-    background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
-    pointer-events: none;
-    z-index: 12;
-}
-
-.apple-feather-bottom {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 84px;
-    background: linear-gradient(0deg, #fdf6f7 0%, rgba(253, 246, 247, 0) 100%);
-    pointer-events: none;
-    z-index: 12;
-}
-
 .inv-snap-root {
     height: 100vh;
-    height: 100lvh;
+    height: 100dvh;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
@@ -1040,7 +1022,7 @@ select.ui-input,
 
 .inv-slide {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }
@@ -1296,28 +1278,6 @@ select.ui-input,
     inset: 0;
     background: linear-gradient(180deg, rgba(13, 13, 13, 0.56) 0%, rgba(13, 13, 13, 0.34) 50%, rgba(13, 13, 13, 0.62) 100%);
     pointer-events: none;
-}
-
-.inv-slide-feather-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 118px;
-    background: linear-gradient(180deg, var(--inv-bg) 0%, transparent 100%);
-    pointer-events: none;
-    z-index: 5;
-}
-
-.inv-slide-feather-bottom {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 118px;
-    background: linear-gradient(0deg, var(--inv-bg) 0%, transparent 100%);
-    pointer-events: none;
-    z-index: 5;
 }
 
 .inv-light-leak {

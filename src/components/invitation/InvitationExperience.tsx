@@ -503,7 +503,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                     onScroll={handleSnapScroll}
                     className={opened ? 'inv-snap-root no-scrollbar' : 'inv-full-h overflow-hidden'}
                 >
-                    <section className={`inv-slide relative flex flex-col justify-between overflow-hidden ${data.isPreview ? 'pt-10' : ''}`}>
+                    <section className="inv-slide relative flex flex-col justify-between overflow-hidden">
                         <CoverStage
                             data={data}
                             coverHeading={coverHeading}
@@ -763,8 +763,6 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 <section className="inv-slide relative flex flex-col justify-end overflow-hidden">
                                                     <img src={interludeA.imagePath} alt={interludeA.caption || data.title} loading="lazy" className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
                                                     <div className="inv-cover-scrim absolute inset-0" />
-                                                    <div className="inv-slide-feather-top" />
-                                                    <div className="inv-slide-feather-bottom" />
                                                     <div className="relative z-10 flex items-end justify-between gap-4 px-6 pb-16 text-white">
                                                         <div>
                                                             <div className="text-xs font-medium text-white/80">{interludeA.caption || data.eventTypeName}</div>

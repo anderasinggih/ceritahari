@@ -68,8 +68,6 @@ export function SlidePhotoBackdrop({
                 })}
             </div>
             <div className={scrimClass} />
-            {featherTop && <div className="inv-slide-feather-top" />}
-            {featherBottom && <div className="inv-slide-feather-bottom" />}
         </>
     );
 }

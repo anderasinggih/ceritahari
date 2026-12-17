@@ -307,7 +307,7 @@ export function DashboardShell({
                     </div>
                 </header>
 
-                <main className={`safe-pb flex-1 p-4 lg:p-8 ${!isEditorRoute ? 'pb-28 lg:pb-8' : 'pb-6 lg:pb-8'}`}>
+                <main className={`safe-pb flex-1 p-4 lg:p-8 ${!isEditorRoute ? 'pb-24 lg:pb-8' : 'pb-24 lg:pb-8'}`}>
                     {children}
                 </main>
             </div>
@@ -318,7 +318,7 @@ export function DashboardShell({
                     onClick={() => setMobileNavOpen(false)}
                 >
                     <div
-                        className="w-full max-w-md max-h-[80lvh] overflow-y-auto rounded-3xl border border-cream-300 bg-white p-4 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.38)] dark:border-zinc-700 dark:bg-[#1a1a20]"
+                        className="w-full max-w-md max-h-[80dvh] overflow-y-auto rounded-3xl border border-cream-300 bg-white p-4 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.38)] dark:border-zinc-700 dark:bg-[#1a1a20]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="mb-3 flex items-center justify-between border-b border-cream-300 pb-2.5 dark:border-zinc-800">
@@ -428,7 +428,7 @@ export function DashboardShell({
             )}
 
             {!isEditorRoute && (
-                <nav className="safe-bottom-fab fixed inset-x-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]">
+                <nav className="safe-bottom-dock fixed inset-x-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]">
                     {area === 'admin' ? (
                         <>
                             <Link

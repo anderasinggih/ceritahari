@@ -1132,7 +1132,7 @@ export function InvitationEditorClient({
                 </div>
             )}
 
-            <div className="safe-bottom-fab fixed inset-x-3 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] lg:left-[248px] lg:max-w-xl dark:border-zinc-700/80 dark:bg-[#1a1a20]">
+            <div className="safe-bottom-dock fixed inset-x-3 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] lg:left-[248px] lg:max-w-xl dark:border-zinc-700/80 dark:bg-[#1a1a20]">
                 <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm flex-1 rounded-full">
                     <Save className="h-3.5 w-3.5" />
                     <span>{saving ? 'Menyimpan...' : 'Simpan'}</span>

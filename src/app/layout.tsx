@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="id" className={`${poppins.variable} landing-snap-html`} suppressHydrationWarning>
-            <body className="min-h-screen font-sans antialiased selection:bg-crimson-700 selection:text-white">
+            <body className="full-lvh font-sans antialiased selection:bg-crimson-700 selection:text-white">
                 <PwaRegistrar />
                 {children}
             </body>

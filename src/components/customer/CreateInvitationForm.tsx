@@ -130,20 +130,18 @@ export function CreateInvitationForm({ eventTypes, themes }: CreateInvitationFor
                 </div>
             </div>
 
-            <div className="safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-cream-300 bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md lg:left-[232px] lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
-                <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-cocoa-900 dark:text-zinc-100">
-                            {title.trim() || 'Isi judul acara dulu'}
-                        </div>
-                        <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                            Tema: {selectedTheme?.name || '-'}
-                        </div>
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-cocoa-900 dark:text-zinc-100">
+                        {title.trim() || 'Isi judul acara dulu'}
                     </div>
-                    <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md shrink-0">
-                        {busy ? 'Membuat...' : 'Lanjut Edit →'}
-                    </button>
+                    <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
+                        Tema: {selectedTheme?.name || '-'}
+                    </div>
                 </div>
+                <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md shrink-0">
+                    {busy ? 'Membuat...' : 'Lanjut Edit →'}
+                </button>
             </div>
         </form>
     );

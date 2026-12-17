@@ -81,8 +81,8 @@ export function AppleStoryStage({ demoUrl, createUrl }: AppleStoryStageProps) {
     };
 
     return (
-        <section id="cerita" ref={trackRef} className="apple-band relative min-h-[260lvh] bg-cocoa-950 text-white">
-            <div className="sticky top-0 flex h-lvh items-center overflow-hidden">
+        <section id="cerita" ref={trackRef} className="apple-band relative min-h-[260dvh] bg-cocoa-950 text-white">
+            <div className="sticky top-0 flex h-dvh items-center overflow-hidden">
                 {BEATS.map((beat, idx) => (
                     <img
                         key={beat.photo}
@@ -96,8 +96,6 @@ export function AppleStoryStage({ demoUrl, createUrl }: AppleStoryStageProps) {
                 ))}
 
                 <div className="apple-story-scrim absolute inset-0" />
-                <div className="apple-feather-top" />
-                <div className="apple-feather-bottom" />
 
                 <div className="relative z-20 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
                     <div className="max-w-xl">

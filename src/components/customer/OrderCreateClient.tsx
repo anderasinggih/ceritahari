@@ -116,20 +116,18 @@ export function OrderCreateClient({ invitationId, invitationTitle, packages }: O
                 )}
             </div>
 
-            <div className="safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-cream-300 bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md lg:left-[232px] lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
-                <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                            Paket {selectedPkg?.name || '-'}
-                        </div>
-                        <div className="text-sm font-semibold text-cocoa-900 tabular-nums dark:text-zinc-100">
-                            {selectedPkg ? formatRupiah(Math.max(0, selectedPkg.price - discount)) : '-'}
-                        </div>
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0">
+                    <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
+                        Paket {selectedPkg?.name || '-'}
                     </div>
-                    <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md shrink-0">
-                        {busy ? 'Menyiapkan QRIS...' : 'Lanjut Bayar QRIS →'}
-                    </button>
+                    <div className="text-sm font-semibold text-cocoa-900 tabular-nums dark:text-zinc-100">
+                        {selectedPkg ? formatRupiah(Math.max(0, selectedPkg.price - discount)) : '-'}
+                    </div>
                 </div>
+                <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md shrink-0">
+                    {busy ? 'Menyiapkan QRIS...' : 'Lanjut Bayar QRIS →'}
+                </button>
             </div>
         </form>
     );
