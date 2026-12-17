@@ -18,10 +18,7 @@ export function ThemeDecor({
     return (
         <>
             {opened && layoutStyle !== 'newspaper' && (
-                <>
-                    <div className="inv-tilt-blur-edges" aria-hidden="true" />
-                    <div className="inv-light-leak" aria-hidden="true" />
-                </>
+                <div className="inv-light-leak" aria-hidden="true" />
             )}
 
             {opened && (overlayVariant === 'satin_ribbon' || layoutStyle === 'editorial' || layoutStyle === 'tasyakuran') && (

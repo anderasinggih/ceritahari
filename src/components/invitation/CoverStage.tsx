@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PublicInvitationViewModel } from '@/lib/demo-content';
 import { Ribbon } from '@/components/ui/Ribbon';
 
@@ -81,6 +81,19 @@ export function CoverStage({
         max: number;
         done: boolean;
     }>({ anims: [], ready: false, dragging: false, moved: false, startX: 0, base: 0, max: 1, done: false });
+
+    useEffect(() => {
+        if (!opened) {
+            setPbStep('idle');
+            const st = tearState.current;
+            st.done = false;
+            st.dragging = false;
+            st.anims.forEach((a) => {
+                a.pause();
+                a.currentTime = 0;
+            });
+        }
+    }, [opened]);
 
     const setupTear = () => {
         const st = tearState.current;
@@ -356,8 +369,8 @@ export function CoverStage({
                 )}
                 <div className="vel3d-cover-vignette" aria-hidden="true" />
 
-                <div className="relative z-10 flex items-center justify-between text-[11px] font-medium text-white/80">
-                    <span className="rounded-full bg-white/12 px-3 py-1 backdrop-blur-sm">{eventTypeName}</span>
+                <div className="relative z-10 flex items-center justify-between text-[11px] font-medium text-white/85">
+                    <span className="rounded-full bg-black/50 px-3 py-1">{eventTypeName}</span>
                     <span className="tabular-nums">{eventYear}</span>
                 </div>
 
@@ -570,8 +583,8 @@ export function CoverStage({
                         <h1 className="text-4xl font-bold leading-tight tracking-tight">{coverHeading}</h1>
                         {coverSubheading && <p className="text-xs text-white/85">{coverSubheading}</p>}
                         {guestName && (
-                            <div className="rounded-xl bg-white/10 px-4 py-3 text-xs backdrop-blur-sm">
-                                <div className="text-white/70">Tamu Kehormatan</div>
+                            <div className="rounded-xl bg-black/55 px-4 py-3 text-xs">
+                                <div className="text-white/75">Tamu Kehormatan</div>
                                 <div className="mt-0.5 text-sm font-semibold">{guestName}</div>
                             </div>
                         )}
@@ -786,11 +799,11 @@ export function CoverStage({
                 <div className="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80" />
                 <div className="forest-beam" />
                 <div className="relative z-10 flex min-h-lvh flex-col items-center justify-center px-7 pb-32 text-center text-white">
-                    <div className="rounded-full bg-white/15 px-4 py-1 text-xs font-medium backdrop-blur-sm">{eventTypeName}</div>
+                    <div className="rounded-full bg-black/45 px-4 py-1 text-xs font-medium">{eventTypeName}</div>
                     <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
                     {coverSubheading && <p className="mt-2 text-sm text-white/90">{coverSubheading}</p>}
                     {guestName && (
-                        <div className="mt-5 rounded-2xl bg-black/25 px-5 py-3 backdrop-blur-sm">
+                        <div className="mt-5 rounded-2xl bg-black/50 px-5 py-3">
                             <div className="text-[11px] text-white/80">Kepada Yth.</div>
                             <div className="text-base font-semibold">{guestName}</div>
                         </div>
@@ -917,7 +930,7 @@ export function CoverStage({
             <div className="inv-cover-scrim absolute inset-0" />
             <div className="safe-pt safe-pb relative z-10 flex min-h-lvh flex-col justify-between px-6 py-12 text-center text-white">
                 <div className="flex justify-center">
-                    <span className="rounded-full bg-black/35 px-4 py-1 text-xs font-medium backdrop-blur-sm">{eventTypeName}</span>
+                    <span className="rounded-full bg-black/50 px-4 py-1 text-xs font-medium">{eventTypeName}</span>
                 </div>
                 <div className="space-y-3">
                     <h1 className="text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>

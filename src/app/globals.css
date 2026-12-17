@@ -1320,20 +1320,6 @@ select.ui-input,
     z-index: 5;
 }
 
-.inv-tilt-blur-edges {
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 22;
-    max-width: 440px;
-    margin: 0 auto;
-    box-shadow: inset 0 0 38px 10px rgba(133, 27, 43, 0.14);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
-    mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, transparent 66%, black 100%);
-    -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, transparent 66%, black 100%);
-}
-
 .inv-light-leak {
     pointer-events: none;
     position: fixed;
@@ -1931,28 +1917,25 @@ select.ui-input,
 .apple-stage-copy {
     position: absolute;
     inset: 0;
-    will-change: opacity, transform, filter;
-    transition: opacity 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 880ms cubic-bezier(0.22, 1, 0.36, 1), filter 760ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .apple-stage-copy-active {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0);
     pointer-events: auto;
 }
 
 .apple-stage-copy-above {
     opacity: 0;
     transform: translate3d(0, -24px, 0);
-    filter: blur(4px);
     pointer-events: none;
 }
 
 .apple-stage-copy-below {
     opacity: 0;
     transform: translate3d(0, 26px, 0);
-    filter: blur(4px);
     pointer-events: none;
 }
 
@@ -2261,9 +2244,8 @@ select.ui-input,
     left: 22%;
     width: 90px;
     height: 130%;
-    background: linear-gradient(180deg, rgba(255, 246, 200, 0.5), transparent 70%);
+    background: linear-gradient(180deg, rgba(255, 246, 200, 0.24), transparent 68%);
     transform: rotate(18deg);
-    filter: blur(10px);
     animation: beamDrift 9s ease-in-out infinite;
 }
 
@@ -3278,7 +3260,8 @@ select.ui-input,
     inset: -10px;
     overflow: hidden;
     border-radius: 1rem;
-    filter: blur(2px);
+    opacity: 0.45;
+    filter: brightness(0.65);
     transform: translateZ(-36px) scale(1.08);
 }
 
@@ -3420,11 +3403,10 @@ select.ui-input,
     left: -18px;
     border-radius: 1.15rem;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    background-color: rgba(16, 16, 22, 0.84);
+    background-color: rgba(16, 16, 22, 0.94);
     padding: 14px 16px;
     text-align: center;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65);
     transform: translateZ(46px);
 }
 
@@ -3434,11 +3416,12 @@ select.ui-input,
 
 .vel3d-cover-bg {
     position: absolute;
-    inset: -12%;
-    height: 124%;
-    width: 124%;
+    inset: 0;
+    height: 100%;
+    width: 100%;
     object-fit: cover;
-    filter: blur(18px) brightness(0.38) contrast(1.12);
+    opacity: 0.42;
+    filter: brightness(0.55) contrast(1.05);
     pointer-events: none;
 }
 

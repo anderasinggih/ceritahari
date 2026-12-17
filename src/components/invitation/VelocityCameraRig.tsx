@@ -8,58 +8,32 @@ interface VelocityCameraRigProps {
     mode: 'velocity_3d' | 'stage_3d';
 }
 
-const VELOCITY_PRESETS: Keyframe[][] = [
-    [
-        { transform: 'perspective(1050px) translate3d(-44px, 56px, -210px) rotateX(22deg) rotateY(-34deg) rotateZ(-7deg) scale(0.86)', opacity: 0.32, offset: 0 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.42 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.58 },
-        { transform: 'perspective(1050px) translate3d(38px, -46px, 120px) rotateX(-18deg) rotateY(28deg) rotateZ(5deg) scale(1.06)', opacity: 0.25, offset: 1 },
-    ],
-    [
-        { transform: 'perspective(1050px) translate3d(40px, 68px, -220px) rotateX(34deg) rotateY(20deg) rotateZ(5deg) scale(0.84)', opacity: 0.32, offset: 0 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.42 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.58 },
-        { transform: 'perspective(1050px) translate3d(-42px, -44px, 110px) rotateX(-24deg) rotateY(-30deg) rotateZ(-5deg) scale(1.05)', opacity: 0.25, offset: 1 },
-    ],
-    [
-        { transform: 'perspective(1050px) translate3d(52px, 44px, -190px) rotateX(-14deg) rotateY(36deg) rotateZ(6deg) scale(0.86)', opacity: 0.32, offset: 0 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.42 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.58 },
-        { transform: 'perspective(1050px) translate3d(-34px, -48px, 130px) rotateX(20deg) rotateY(-24deg) rotateZ(-4deg) scale(1.06)', opacity: 0.25, offset: 1 },
-    ],
-    [
-        { transform: 'perspective(1050px) translate3d(-32px, 74px, -200px) rotateX(-30deg) rotateY(-20deg) rotateZ(-4deg) scale(0.85)', opacity: 0.32, offset: 0 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.42 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.58 },
-        { transform: 'perspective(1050px) translate3d(32px, -44px, 95px) rotateX(26deg) rotateY(22deg) rotateZ(4deg) scale(1.04)', opacity: 0.25, offset: 1 },
-    ],
-    [
-        { transform: 'perspective(1050px) translate3d(0px, 48px, -260px) rotateX(18deg) rotateY(28deg) rotateZ(-6deg) scale(0.78)', opacity: 0.28, offset: 0 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.42 },
-        { transform: 'perspective(1050px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)', opacity: 1, offset: 0.58 },
-        { transform: 'perspective(1050px) translate3d(0px, -40px, 140px) rotateX(-16deg) rotateY(-28deg) rotateZ(6deg) scale(1.08)', opacity: 0.25, offset: 1 },
-    ],
+const CONTENT_SETTLE_FRAMES: Keyframe[] = [
+    { transform: 'translate3d(0px, 20px, 0px) scale(0.985)', opacity: 0.72, offset: 0 },
+    { transform: 'translate3d(0px, 0px, 0px) scale(1)', opacity: 1, offset: 0.38 },
+    { transform: 'translate3d(0px, 0px, 0px) scale(1)', opacity: 1, offset: 0.62 },
+    { transform: 'translate3d(0px, -16px, 0px) scale(0.985)', opacity: 0.72, offset: 1 },
 ];
 
-const STAGE_PRESETS: Keyframe[][] = [
+const VISUAL_3D_PRESETS: Keyframe[][] = [
     [
-        { transform: 'perspective(1100px) translate3d(-18px, 34px, -110px) rotateX(12deg) rotateY(-18deg) scale(0.92)', opacity: 0.5, offset: 0 },
-        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', opacity: 1, offset: 0.45 },
-        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', opacity: 1, offset: 0.55 },
-        { transform: 'perspective(1100px) translate3d(18px, -30px, -90px) rotateX(-10deg) rotateY(16deg) scale(0.94)', opacity: 0.5, offset: 1 },
+        { transform: 'perspective(1100px) translate3d(-18px, 14px, -70px) rotateX(10deg) rotateY(-18deg) scale(0.94)', offset: 0 },
+        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', offset: 0.45 },
+        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', offset: 0.55 },
+        { transform: 'perspective(1100px) translate3d(18px, -14px, -50px) rotateX(-8deg) rotateY(16deg) scale(0.96)', offset: 1 },
     ],
     [
-        { transform: 'perspective(1100px) translate3d(20px, 34px, -110px) rotateX(14deg) rotateY(18deg) scale(0.92)', opacity: 0.5, offset: 0 },
-        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', opacity: 1, offset: 0.45 },
-        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', opacity: 1, offset: 0.55 },
-        { transform: 'perspective(1100px) translate3d(-20px, -30px, -90px) rotateX(-10deg) rotateY(-16deg) scale(0.94)', opacity: 0.5, offset: 1 },
+        { transform: 'perspective(1100px) translate3d(18px, 14px, -70px) rotateX(-10deg) rotateY(18deg) scale(0.94)', offset: 0 },
+        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', offset: 0.45 },
+        { transform: 'perspective(1100px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)', offset: 0.55 },
+        { transform: 'perspective(1100px) translate3d(-18px, -14px, -50px) rotateX(8deg) rotateY(-16deg) scale(0.96)', offset: 1 },
     ],
 ];
 
 const BG_PARALLAX_FRAMES: Keyframe[] = [
-    { transform: 'translate3d(0px, -34px, -80px) scale(1.22)', offset: 0 },
-    { transform: 'translate3d(0px, 0px, -60px) scale(1.14)', offset: 0.5 },
-    { transform: 'translate3d(0px, 34px, -80px) scale(1.22)', offset: 1 },
+    { transform: 'perspective(1100px) translate3d(0px, -28px, -90px) rotateX(6deg) scale(1.18)', offset: 0 },
+    { transform: 'perspective(1100px) translate3d(0px, 0px, -40px) rotateX(0deg) scale(1.1)', offset: 0.5 },
+    { transform: 'perspective(1100px) translate3d(0px, 28px, -90px) rotateX(-6deg) scale(1.18)', offset: 1 },
 ];
 
 export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCameraRigProps) {
@@ -72,7 +46,6 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
             return;
         }
 
-        const presets = mode === 'velocity_3d' ? VELOCITY_PRESETS : STAGE_PRESETS;
         const scenes = Array.from(root.querySelectorAll<HTMLElement>('.vel3d-scene'));
         if (scenes.length === 0) {
             return;
@@ -82,12 +55,12 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
             slide: HTMLElement;
             sceneAnim: Animation;
             bgAnim: Animation | null;
+            visualAnims: Animation[];
         }> = [];
 
         scenes.forEach((scene, idx) => {
             const slide = scene.closest<HTMLElement>('.inv-slide') ?? scene;
-            const camIdx = Number(scene.dataset.cam ?? idx) % presets.length;
-            const sceneAnim = scene.animate(presets[camIdx], {
+            const sceneAnim = scene.animate(CONTENT_SETTLE_FRAMES, {
                 duration: 1000,
                 fill: 'both',
                 easing: 'linear',
@@ -106,7 +79,21 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
                 bgAnim.pause();
                 bgAnim.currentTime = 500;
             }
-            bound.push({ slide, sceneAnim, bgAnim });
+
+            const visuals = Array.from(slide.querySelectorAll<HTMLElement>('.stage3d-deck, .host-photo'));
+            const visualAnims = visuals.map((el, vIdx) => {
+                const preset = VISUAL_3D_PRESETS[(idx + vIdx) % VISUAL_3D_PRESETS.length];
+                const anim = el.animate(preset, {
+                    duration: 1000,
+                    fill: 'both',
+                    easing: 'linear',
+                });
+                anim.pause();
+                anim.currentTime = 500;
+                return anim;
+            });
+
+            bound.push({ slide, sceneAnim, bgAnim, visualAnims });
         });
 
         let rafId = 0;
@@ -121,7 +108,7 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
             const delta = currentScroll - lastScroll;
             lastScroll = currentScroll;
             smoothVel = smoothVel * 0.78 + delta * 0.22;
-            const velKick = mode === 'velocity_3d' ? Math.max(-0.08, Math.min(0.08, smoothVel * 0.0018)) : 0;
+            const velKick = mode === 'velocity_3d' ? Math.max(-0.05, Math.min(0.05, smoothVel * 0.0014)) : 0;
 
             for (const item of bound) {
                 const rect = item.slide.getBoundingClientRect();
@@ -131,6 +118,9 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
                 item.sceneAnim.currentTime = clamped * 1000;
                 if (item.bgAnim) {
                     item.bgAnim.currentTime = clamped * 1000;
+                }
+                for (const vAnim of item.visualAnims) {
+                    vAnim.currentTime = clamped * 1000;
                 }
             }
 
@@ -158,6 +148,7 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
             bound.forEach((item) => {
                 item.sceneAnim.cancel();
                 item.bgAnim?.cancel();
+                item.visualAnims.forEach((a) => a.cancel());
             });
         };
     }, [containerRef, enabled, mode]);

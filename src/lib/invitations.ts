@@ -61,7 +61,7 @@ export async function loadPublicInvitationView(input: {
             db
                 .select()
                 .from(invitationSections)
-                .where(and(eq(invitationSections.invitationId, inv.id), eq(invitationSections.isEnabled, true)))
+                .where(eq(invitationSections.invitationId, inv.id))
                 .orderBy(asc(invitationSections.sortOrder)),
             db.select().from(invitationEvents).where(eq(invitationEvents.invitationId, inv.id)).orderBy(asc(invitationEvents.sortOrder)),
             db.select().from(invitationGalleries).where(eq(invitationGalleries.invitationId, inv.id)).orderBy(asc(invitationGalleries.sortOrder)),
@@ -93,6 +93,19 @@ export async function loadPublicInvitationView(input: {
         guestRow = gRows[0] ?? null;
     }
 
+    const wishedRows = guestRow
+        ? await db
+              .select({ id: wishes.id })
+              .from(wishes)
+              .where(and(eq(wishes.invitationId, inv.id), eq(wishes.guestId, guestRow.id)))
+              .limit(1)
+        : await db
+              .select({ id: wishes.id })
+              .from(wishes)
+              .where(and(eq(wishes.invitationId, inv.id), eq(wishes.visitorHash, input.visitorHash)))
+              .limit(1);
+    const hasWished = wishedRows.length > 0;
+
     const wishIds = wishRows.map((w) => w.id);
     const reactions = wishIds.length > 0
         ? await db.select().from(wishReactions).where(inArray(wishReactions.wishId, wishIds))
@@ -120,9 +133,18 @@ export async function loadPublicInvitationView(input: {
     }
 
     let youtubeVideoId: string | null = null;
+    let youtubeStartSeconds = inv.youtubeMusicStartSeconds;
+
     if (inv.youtubeMusicUrl && inv.youtubeMusicUrl.trim() !== '') {
         try {
             youtubeVideoId = parseYouTubeId(inv.youtubeMusicUrl);
+        } catch {
+            youtubeVideoId = null;
+        }
+    } else if (!inv.customMusicPath && track && track.isActive && track.youtubeUrl) {
+        try {
+            youtubeVideoId = parseYouTubeId(track.youtubeUrl);
+            youtubeStartSeconds = track.startSeconds || 0;
         } catch {
             youtubeVideoId = null;
         }
@@ -132,7 +154,7 @@ export async function loadPublicInvitationView(input: {
         ? null
         : inv.customMusicPath
           ? mediaUrl(inv.customMusicPath)
-          : track && track.isActive
+          : track && track.isActive && track.filePath
             ? mediaUrl(track.filePath)
             : null;
 
@@ -150,7 +172,25 @@ export async function loadPublicInvitationView(input: {
         new Set([coverUrl, ...galleryViews.map((g) => g.imagePath)].filter((u): u is string => Boolean(u))),
     );
 
-    const orderedSections = [...sectionRows];
+    const enabledSections = sectionRows.filter((s) => s.isEnabled);
+    const hasWishesRow = sectionRows.some((s) => s.sectionKey === 'wishes');
+    const rsvpSec = enabledSections.find((s) => s.sectionKey === 'rsvp');
+    const orderedSections = enabledSections.map((s) => ({
+        sectionKey: s.sectionKey,
+        title: s.title,
+        isEnabled: s.isEnabled,
+        sortOrder: s.sortOrder,
+        contentJson: s.contentJson ?? {},
+    }));
+    if (!hasWishesRow && rsvpSec) {
+        orderedSections.push({
+            sectionKey: 'wishes',
+            title: 'Ucapan & Doa',
+            isEnabled: true,
+            sortOrder: rsvpSec.sortOrder + 1,
+            contentJson: { heading: 'Ucapan & Doa' },
+        });
+    }
     if (theme.sectionOrderJson && theme.sectionOrderJson.length > 0) {
         const orderMap = new Map(theme.sectionOrderJson.map((k, idx) => [k, idx]));
         orderedSections.sort(
@@ -187,7 +227,7 @@ export async function loadPublicInvitationView(input: {
         coverVideoUrl: mediaUrl(inv.coverVideoPath),
         audioUrl,
         youtubeVideoId,
-        youtubeStartSeconds: inv.youtubeMusicStartSeconds,
+        youtubeStartSeconds,
         slidePhotoPool,
         sections: orderedSections.map((s) => ({
             sectionKey: s.sectionKey,
@@ -233,6 +273,7 @@ export async function loadPublicInvitationView(input: {
                 activeEmojis: bucket?.active ?? [],
             };
         }),
+        hasWished,
         guest: guestRow
             ? {
                   slugToken: guestRow.slugToken,

@@ -146,7 +146,7 @@ export function GallerySlideshow({ photos, layoutStyle, onOpenLightbox }: Galler
                                         type="button"
                                         onClick={() => setActiveIdx((prev) => (prev - 1 + total) % total)}
                                         aria-label="Foto sebelumnya"
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition hover:bg-white/35"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75"
                                     >
                                         ←
                                     </button>
@@ -154,7 +154,7 @@ export function GallerySlideshow({ photos, layoutStyle, onOpenLightbox }: Galler
                                         type="button"
                                         onClick={() => setActiveIdx((prev) => (prev + 1) % total)}
                                         aria-label="Foto berikutnya"
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition hover:bg-white/35"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75"
                                     >
                                         →
                                     </button>

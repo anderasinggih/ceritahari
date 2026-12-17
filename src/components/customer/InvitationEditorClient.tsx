@@ -259,6 +259,7 @@ export function InvitationEditorClient({
     const hostsSec = sections.find((s) => s.sectionKey === 'hosts');
     const quoteSec = sections.find((s) => s.sectionKey === 'quote');
     const storySec = sections.find((s) => s.sectionKey === 'story');
+    const wishesSec = sections.find((s) => s.sectionKey === 'wishes');
     const closingSec = sections.find((s) => s.sectionKey === 'closing');
 
     const tabOrder: Array<{ id: 'canvas' | 'media' | 'events' | 'gifts' | 'settings'; label: string }> = [
@@ -301,21 +302,10 @@ export function InvitationEditorClient({
                     ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                     <Link href={`/invitations/${invitation.id}/guests`} className="ui-btn ui-btn-secondary ui-btn-sm">
                         Tamu &amp; QR
                     </Link>
-                    <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
-                        Pratinjau
-                    </a>
-                    {invitation.status !== 'active' && (
-                        <Link href={`/orders/create/${invitation.id}`} className="ui-btn ui-btn-secondary ui-btn-sm">
-                            Aktifkan
-                        </Link>
-                    )}
-                    <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm">
-                        {saving ? 'Menyimpan...' : 'Simpan'}
-                    </button>
                 </div>
             </div>
 
@@ -422,6 +412,18 @@ export function InvitationEditorClient({
                                             rows={3}
                                             placeholder="Tulis cerita singkat..."
                                             className="inv-muted w-full resize-none bg-transparent text-xs outline-none"
+                                        />
+                                    </div>
+                                )}
+
+                                {wishesSec && (
+                                    <div className="inv-surface space-y-2 rounded-2xl p-4 text-center shadow-sm">
+                                        <div className="inv-accent-text text-[11px] font-semibold">Bagian Ucapan</div>
+                                        <input
+                                            value={wishesSec.contentJson?.heading ?? ''}
+                                            onChange={(e) => updateSectionField('wishes', 'heading', e.target.value)}
+                                            placeholder="Judul bagian ucapan & doa"
+                                            className="w-full bg-transparent text-center text-base font-semibold outline-none"
                                         />
                                     </div>
                                 )}
@@ -785,7 +787,7 @@ export function InvitationEditorClient({
                 </div>
             )}
 
-            <div className="safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-cream-300 bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md lg:left-[232px] lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
+            <div className="safe-pb fixed inset-x-0 bottom-0 z-40 border-t border-cream-300 bg-white px-4 py-3 shadow-2xl lg:left-[232px] lg:px-8 dark:border-zinc-800 dark:bg-[#141418]">
                 <div className="flex items-center justify-between gap-2.5">
                     <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-secondary ui-btn-sm">
                         {saving ? 'Menyimpan...' : 'Simpan'}

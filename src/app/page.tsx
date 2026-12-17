@@ -68,7 +68,7 @@ export default async function LandingPage() {
 
     let landingAudioUrl: string | null = null;
     let landingYoutubeId: string | null = null;
-    const landingYoutubeStart = parseInt(pickOptionalSetting(settingsMap, 'landing_youtube_start_seconds') || '0', 10) || 0;
+    let landingYoutubeStart = parseInt(pickOptionalSetting(settingsMap, 'landing_youtube_start_seconds') || '0', 10) || 0;
 
     if (pickOptionalSetting(settingsMap, 'landing_music_enabled') === '1') {
         const ytRaw = pickOptionalSetting(settingsMap, 'landing_youtube_url');
@@ -84,7 +84,16 @@ export default async function LandingPage() {
             if (trackId > 0) {
                 const tracks = await db.select().from(musicTracks).where(eq(musicTracks.id, trackId)).limit(1);
                 if (tracks[0]?.isActive) {
-                    landingAudioUrl = mediaUrl(tracks[0].filePath);
+                    if (tracks[0].youtubeUrl) {
+                        try {
+                            landingYoutubeId = parseYouTubeId(tracks[0].youtubeUrl);
+                            landingYoutubeStart = tracks[0].startSeconds || landingYoutubeStart;
+                        } catch {
+                            landingYoutubeId = null;
+                        }
+                    } else if (tracks[0].filePath) {
+                        landingAudioUrl = mediaUrl(tracks[0].filePath);
+                    }
                 }
             }
         }

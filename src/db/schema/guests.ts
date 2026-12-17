@@ -49,12 +49,17 @@ export const wishes = mysqlTable(
             .notNull()
             .references(() => invitations.id, { onDelete: 'cascade' }),
         guestId: int('guest_id').references(() => guests.id, { onDelete: 'set null' }),
+        visitorHash: varchar('visitor_hash', { length: 64 }),
         senderName: varchar('sender_name', { length: 120 }).notNull(),
         message: text('message').notNull(),
         isApproved: boolean('is_approved').notNull().default(true),
         createdAt: timestamp('created_at').notNull().defaultNow(),
     },
-    (t) => [index('wishes_inv_approved_idx').on(t.invitationId, t.isApproved)],
+    (t) => [
+        index('wishes_inv_approved_idx').on(t.invitationId, t.isApproved),
+        index('wishes_inv_visitor_idx').on(t.invitationId, t.visitorHash),
+        index('wishes_inv_guest_idx').on(t.invitationId, t.guestId),
+    ],
 );
 
 export const wishReactions = mysqlTable(

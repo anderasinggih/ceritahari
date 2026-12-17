@@ -13,6 +13,7 @@ import {
 } from '@/lib/format';
 import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
 import { hashPassword, verifyPassword } from '@/lib/auth';
+import { buildDemoInvitation } from '@/lib/demo-content';
 import { deleteUploadedFile, renderOgCoverJpeg, saveOptimizedImage } from '@/lib/media';
 
 function buildSampleStaticQris(): string {
@@ -161,5 +162,41 @@ describe('Media Sharp pipeline & WhatsApp OG cover', () => {
         expect(relPath.startsWith('test-tmp/')).toBe(true);
         expect(relPath.endsWith('.jpg')).toBe(true);
         await deleteUploadedFile(relPath);
+    });
+});
+
+describe('Demo invitation sections separation', () => {
+    it('separates rsvp and wishes sections across all event types', () => {
+        const baseTheme = {
+            id: 1,
+            name: 'Pita Merah',
+            slug: 'pita-merah',
+            styleToken: 'theme-crimson-ribbon',
+            layoutStyle: 'editorial',
+            openingVariant: 'envelope',
+            overlayVariant: 'satin_ribbon',
+            sectionOrderJson: null,
+            slideBgMode: 'photo_alternate',
+            ribbonVariant: 'bow_top',
+            coverLayout: 'full_bleed',
+            cardElevation: 'deep',
+            animationVariant: 'fade_up',
+            mapStyleVariant: 'crimson',
+            previewImagePath: null,
+        };
+
+        for (const [code, name] of [
+            ['wedding', 'Pernikahan'],
+            ['birthday', 'Ulang Tahun'],
+            ['aqiqah', 'Aqiqah & Khitanan'],
+            ['general', 'Acara Umum'],
+        ] as const) {
+            const vm = buildDemoInvitation(baseTheme, { code, name }, 'Cerita Hari Ini', null);
+            const keys = vm.sections.map((s) => s.sectionKey);
+            expect(keys).toContain('rsvp');
+            expect(keys).toContain('wishes');
+            expect(keys.indexOf('wishes')).toBeGreaterThan(keys.indexOf('rsvp'));
+            expect(vm.hasWished).toBe(false);
+        }
     });
 });

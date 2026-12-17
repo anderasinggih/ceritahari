@@ -145,7 +145,7 @@ export async function PUT(
             if (!sec || typeof sec.sectionKey !== 'string') {
                 continue;
             }
-            await db
+            const [res] = await db
                 .update(invitationSections)
                 .set({
                     title: typeof sec.title === 'string' && sec.title.trim() !== '' ? sec.title.trim() : undefined,
@@ -154,6 +154,17 @@ export async function PUT(
                     contentJson: sec.contentJson && typeof sec.contentJson === 'object' ? sec.contentJson : undefined,
                 })
                 .where(and(eq(invitationSections.invitationId, inv.id), eq(invitationSections.sectionKey, sec.sectionKey)));
+
+            if (res.affectedRows === 0) {
+                await db.insert(invitationSections).values({
+                    invitationId: inv.id,
+                    sectionKey: sec.sectionKey,
+                    title: typeof sec.title === 'string' && sec.title.trim() !== '' ? sec.title.trim() : 'Ucapan & Doa',
+                    isEnabled: typeof sec.isEnabled === 'boolean' ? sec.isEnabled : true,
+                    sortOrder: typeof sec.sortOrder === 'number' ? sec.sortOrder : 9,
+                    contentJson: sec.contentJson && typeof sec.contentJson === 'object' ? sec.contentJson : {},
+                });
+            }
         }
     }
 

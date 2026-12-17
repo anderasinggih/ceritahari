@@ -48,6 +48,29 @@ export default async function EditInvitationPage({
         inv.packageId ? db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1) : Promise.resolve([]),
     ]);
 
+    const editorSections = secRows.map((s) => ({
+        sectionKey: s.sectionKey,
+        title: s.title,
+        isEnabled: s.isEnabled,
+        sortOrder: s.sortOrder,
+        contentJson: s.contentJson ?? {},
+    }));
+    if (!editorSections.some((s) => s.sectionKey === 'wishes')) {
+        const rsvpIdx = editorSections.findIndex((s) => s.sectionKey === 'rsvp');
+        const wishesSpec = {
+            sectionKey: 'wishes',
+            title: 'Ucapan & Doa',
+            isEnabled: true,
+            sortOrder: rsvpIdx >= 0 ? editorSections[rsvpIdx].sortOrder + 1 : editorSections.length + 1,
+            contentJson: { heading: 'Ucapan & Doa' },
+        };
+        if (rsvpIdx >= 0) {
+            editorSections.splice(rsvpIdx + 1, 0, wishesSpec);
+        } else {
+            editorSections.push(wishesSpec);
+        }
+    }
+
     return (
         <DashboardShell title={`Editor | ${inv.title}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <InvitationEditorClient
@@ -64,13 +87,7 @@ export default async function EditInvitationPage({
                     status: inv.status,
                     maxGalleryPhotos: pkgRows[0]?.maxGalleryPhotos ?? null,
                 }}
-                sections={secRows.map((s) => ({
-                    sectionKey: s.sectionKey,
-                    title: s.title,
-                    isEnabled: s.isEnabled,
-                    sortOrder: s.sortOrder,
-                    contentJson: s.contentJson ?? {},
-                }))}
+                sections={editorSections}
                 events={evRows.map((e) => ({
                     id: e.id,
                     name: e.name,

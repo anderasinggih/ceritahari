@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { musicTracks } from '@/db/schema';
+import { parseYouTubeId } from '@/lib/format';
 import { jsonError, jsonOk, requireApiAdmin } from '@/lib/http';
 import { deleteUploadedFile, saveUploadedFile } from '@/lib/media';
 import { recordActivity } from '@/lib/settings';
@@ -11,26 +12,60 @@ export async function POST(request: Request) {
         return auth.response;
     }
 
-    const form = await request.formData();
-    const title = String(form.get('title') || '').trim();
-    const artist = String(form.get('artist') || '').trim();
-    const file = form.get('audio_file');
+    const contentType = request.headers.get('content-type') || '';
+    let title = '';
+    let artist = '';
+    let youtubeRaw = '';
+    let startSeconds = 0;
+    let filePath: string | null = null;
 
-    if (!title || !artist || !(file instanceof File) || file.size === 0) {
-        return jsonError('Judul lagu, nama artis, dan file audio wajib diisi.', 422);
-    }
-    if (file.size > 12 * 1024 * 1024) {
-        return jsonError('Ukuran file audio maksimal 12 MB.', 422);
+    if (contentType.includes('multipart/form-data')) {
+        const form = await request.formData();
+        title = String(form.get('title') || '').trim();
+        artist = String(form.get('artist') || '').trim();
+        youtubeRaw = String(form.get('youtube_url') || '').trim();
+        startSeconds = Math.max(0, parseInt(String(form.get('start_seconds') || '0'), 10) || 0);
+        const file = form.get('audio_file');
+        if (file instanceof File && file.size > 0) {
+            if (file.size > 12 * 1024 * 1024) {
+                return jsonError('Ukuran file audio maksimal 12 MB.', 422);
+            }
+            const ext = file.name.split('.').pop() || 'mp3';
+            const buf = Buffer.from(await file.arrayBuffer());
+            filePath = await saveUploadedFile(buf, 'music', ext);
+        }
+    } else {
+        const body = await request.json().catch(() => null);
+        title = String(body?.title || '').trim();
+        artist = String(body?.artist || '').trim();
+        youtubeRaw = String(body?.youtubeUrl || '').trim();
+        startSeconds = Math.max(0, parseInt(String(body?.startSeconds || '0'), 10) || 0);
     }
 
-    const ext = file.name.split('.').pop() || 'mp3';
-    const buf = Buffer.from(await file.arrayBuffer());
-    const filePath = await saveUploadedFile(buf, 'music', ext);
+    if (!title || !artist) {
+        return jsonError('Judul lagu dan nama artis wajib diisi.', 422);
+    }
+
+    let youtubeUrl: string | null = null;
+    if (youtubeRaw) {
+        try {
+            parseYouTubeId(youtubeRaw);
+            youtubeUrl = youtubeRaw;
+        } catch (err) {
+            return jsonError(err instanceof Error ? err.message : 'Link YouTube tidak valid.', 422);
+        }
+    }
+
+    if (!youtubeUrl && !filePath) {
+        return jsonError('Masukkan link YouTube atau unggah file audio.', 422);
+    }
 
     const [res] = await db.insert(musicTracks).values({
         title,
         artist,
         filePath,
+        youtubeUrl,
+        startSeconds,
         isActive: true,
         sortOrder: 0,
     });
@@ -41,7 +76,7 @@ export async function POST(request: Request) {
         action: 'create',
         entityType: 'music_track',
         entityId: String(res.insertId),
-        summary: `Mengunggah musik ${title} (${artist})`,
+        summary: `Menambah musik ${title} (${artist})`,
     });
 
     return jsonOk({ id: res.insertId }, 201);

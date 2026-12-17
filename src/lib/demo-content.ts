@@ -77,6 +77,7 @@ export interface PublicInvitationViewModel {
     galleries: InvitationGalleryView[];
     gifts: InvitationGiftView[];
     wishes: InvitationWishView[];
+    hasWished: boolean;
     guest: {
         slugToken: string;
         name: string;
@@ -163,8 +164,9 @@ export function buildDemoInvitation(
             { sectionKey: 'hosts', title: 'Yang Berulang Tahun', isEnabled: true, sortOrder: 2, contentJson: { heading: 'Babak Baru Usia 25', body: 'Tidak terasa sudah sampai di tahun ke-25. Senang sekali bisa merayakannya bareng orang-orang tersayang.', primary_name: 'Nadia Putri', primary_detail: 'Dress code: Santai bernuansa krem atau merah marun', secondary_name: '', secondary_detail: '' } },
             { sectionKey: 'events', title: 'Waktu & Lokasi', isEnabled: true, sortOrder: 3, contentJson: { heading: 'Jadwal Acara' } },
             { sectionKey: 'gallery', title: 'Galeri', isEnabled: true, sortOrder: 4, contentJson: { heading: 'Momen Pilihan' } },
-            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Kabari Kalau Bisa Datang' } },
-            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Sampai Ketemu di Sana', body: 'Kehadiran kalian jadi kado paling menyenangkan di ulang tahun kali ini.' } },
+            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Konfirmasi Kehadiran' } },
+            { sectionKey: 'wishes', title: 'Ucapan & Doa', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Kirim Ucapan Ulang Tahun' } },
+            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 7, contentJson: { heading: 'Sampai Ketemu di Sana', body: 'Kehadiran kalian jadi kado paling menyenangkan di ulang tahun kali ini.' } },
         ];
         events = [
             { id: 1, name: 'Makan Malam & Potong Kue', eventDate: isoDate, startTime: '18:30', endTime: '21:30', venueName: 'Rumah Kaca Bistro', venueAddress: 'Jl. Riau No. 88, Bandung Wetan, Bandung', mapUrl: 'https://maps.google.com/?q=-6.9061230,107.6191230', latitude: -6.906123, longitude: 107.619123 },
@@ -184,8 +186,9 @@ export function buildDemoInvitation(
             { sectionKey: 'quote', title: 'Doa Anak Shalih', isEnabled: true, sortOrder: 2, contentJson: { heading: 'Doa untuk Putra Kami', subheading: 'Doa Aqiqah & Syukuran', body: 'Semoga Allah memberkahi anak ini, menjadikannya anak yang shalih, berbakti kepada orang tua, sehat selalu, dan bermanfaat bagi sesama.' } },
             { sectionKey: 'hosts', title: 'Keluarga', isEnabled: true, sortOrder: 3, contentJson: { heading: 'Putra Kami', body: 'Atas karunia dan amanah yang diberikan Allah SWT, kami menyelenggarakan tasyakuran untuk:', primary_name: 'Muhammad Al-Fatih', primary_detail: 'Putra pertama dari Bapak Fajar Pratama & Ibu Rina Lestari', secondary_name: '', secondary_detail: '' } },
             { sectionKey: 'events', title: 'Jadwal Acara', isEnabled: true, sortOrder: 4, contentJson: { heading: 'Waktu & Tempat' } },
-            { sectionKey: 'rsvp', title: 'Konfirmasi & Doa', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Kirim Doa untuk Al-Fatih' } },
-            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Wassalamualaikum Wr. Wb.', body: 'Kehadiran serta doa dari Bapak/Ibu/Saudara/i menjadi kebahagiaan besar bagi keluarga kami.' } },
+            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Konfirmasi Kehadiran' } },
+            { sectionKey: 'wishes', title: 'Ucapan & Doa', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Kirim Doa untuk Al-Fatih' } },
+            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 7, contentJson: { heading: 'Wassalamualaikum Wr. Wb.', body: 'Kehadiran serta doa dari Bapak/Ibu/Saudara/i menjadi kebahagiaan besar bagi keluarga kami.' } },
         ];
         events = [
             { id: 1, name: 'Tasyakuran & Doa Bersama', eventDate: isoDate, startTime: '09:30', endTime: '12:30', venueName: 'Kediaman Keluarga Fajar Pratama', venueAddress: 'Jl. Setiabudi Indah Blok C No. 14, Bandung', mapUrl: 'https://maps.google.com/?q=-6.8632110,107.5939420', latitude: -6.863211, longitude: 107.593942 },
@@ -201,8 +204,9 @@ export function buildDemoInvitation(
             { sectionKey: 'hosts', title: 'Penyelenggara', isEnabled: true, sortOrder: 2, contentJson: { heading: 'Tuan Rumah', body: 'Acara ramah tamah tahunan ini diselenggarakan bersama oleh:', primary_name: 'Keluarga Besar H. Darmawan', primary_detail: 'Bandung, Jawa Barat', secondary_name: '', secondary_detail: '' } },
             { sectionKey: 'events', title: 'Agenda & Lokasi', isEnabled: true, sortOrder: 3, contentJson: { heading: 'Detail Agenda' } },
             { sectionKey: 'gallery', title: 'Galeri', isEnabled: true, sortOrder: 4, contentJson: { heading: 'Dokumentasi' } },
-            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Konfirmasi & Pesan' } },
-            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Terima Kasih', body: 'Besar harapan kami seluruh keluarga dapat meluangkan waktu untuk hadir dan bersilaturahmi.' } },
+            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Konfirmasi Kehadiran' } },
+            { sectionKey: 'wishes', title: 'Ucapan & Pesan', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Kirim Pesan Silaturahmi' } },
+            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 7, contentJson: { heading: 'Terima Kasih', body: 'Besar harapan kami seluruh keluarga dapat meluangkan waktu untuk hadir dan bersilaturahmi.' } },
         ];
         events = [
             { id: 1, name: 'Ramah Tamah & Makan Siang', eventDate: isoDate, startTime: '10:00', endTime: '14:30', venueName: 'Paviliun Dago Atas', venueAddress: 'Jl. Ir. H. Juanda No. 210, Coblong, Bandung', mapUrl: 'https://maps.google.com/?q=-6.8732110,107.6214320', latitude: -6.873211, longitude: 107.621432 },
@@ -223,8 +227,9 @@ export function buildDemoInvitation(
             { sectionKey: 'story', title: 'Kisah Kami', isEnabled: true, sortOrder: 5, contentJson: { heading: 'Dari Pertemuan Pertama', subheading: '2021 sampai 2026', body: 'Pertama kali bertemu di acara kampus di Bandung pada tahun 2021. Obrolan ringan perlahan tumbuh menjadi rasa saling percaya.\n\nSetelah melewati banyak cerita bersama keluarga kedua belah pihak, kami mantap melangkah ke babak baru kehidupan berdua.' } },
             { sectionKey: 'gallery', title: 'Galeri Foto', isEnabled: true, sortOrder: 6, contentJson: { heading: 'Galeri' } },
             { sectionKey: 'gifts', title: 'Tanda Kasih', isEnabled: true, sortOrder: 7, contentJson: { body: 'Kehadiran dan doa restu Anda sudah cukup bagi kami. Apabila ingin menyampaikan tanda kasih, dapat melalui rekening berikut.' } },
-            { sectionKey: 'rsvp', title: 'Konfirmasi & Ucapan', isEnabled: true, sortOrder: 8, contentJson: { heading: 'Ucapan & Doa' } },
-            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 9, contentJson: { heading: 'Terima Kasih', body: 'Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.' } },
+            { sectionKey: 'rsvp', title: 'Konfirmasi Kehadiran', isEnabled: true, sortOrder: 8, contentJson: { heading: 'Konfirmasi Kehadiran' } },
+            { sectionKey: 'wishes', title: 'Ucapan & Doa', isEnabled: true, sortOrder: 9, contentJson: { heading: 'Ucapan & Doa Restu' } },
+            { sectionKey: 'closing', title: 'Penutup', isEnabled: true, sortOrder: 10, contentJson: { heading: 'Terima Kasih', body: 'Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.' } },
         ];
         events = [
             { id: 1, name: 'Akad Nikah', eventDate: isoDate, startTime: '08:30', endTime: '10:00', venueName: 'Pendopo Ciumbuleuit', venueAddress: 'Jl. Ciumbuleuit No. 42, Cidadap, Bandung', mapUrl: 'https://maps.google.com/?q=-6.8794123,107.6048912', latitude: -6.8794123, longitude: 107.6048912 },
@@ -273,6 +278,7 @@ export function buildDemoInvitation(
         galleries,
         gifts,
         wishes,
+        hasWished: false,
         guest: null,
         guestName: guestNameOverride || 'Budi Santoso',
         isPreview: true,

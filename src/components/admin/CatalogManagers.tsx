@@ -360,32 +360,73 @@ export function ThemesManager({
 export function MusicTracksManager({
     items,
 }: {
-    items: Array<{ id: number; title: string; artist: string; isActive: boolean }>;
+    items: Array<{
+        id: number;
+        title: string;
+        artist: string;
+        filePath: string | null;
+        youtubeUrl: string | null;
+        startSeconds: number;
+        isActive: boolean;
+    }>;
 }) {
     const router = useRouter();
+    const [mode, setMode] = useState<'embed' | 'file'>('embed');
     const [title, setTitle] = useState('');
     const [artist, setArtist] = useState('');
+    const [youtubeUrl, setYoutubeUrl] = useState('');
+    const [startSeconds, setStartSeconds] = useState('0');
     const [file, setFile] = useState<File | null>(null);
+    const [saving, setSaving] = useState(false);
     const [err, setErr] = useState('');
 
-    const upload = async (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!file) return;
         setErr('');
-        const fd = new FormData();
-        fd.append('title', title);
-        fd.append('artist', artist);
-        fd.append('audio_file', file);
-        const res = await fetch('/api/admin/music-tracks', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) {
-            setErr(data.error || 'Gagal mengunggah musik.');
+        if (mode === 'embed' && !youtubeUrl.trim()) {
+            setErr('Masukkan tautan YouTube.');
             return;
         }
-        setTitle('');
-        setArtist('');
-        setFile(null);
-        router.refresh();
+        if (mode === 'file' && !file) {
+            setErr('Pilih file audio terlebih dahulu.');
+            return;
+        }
+
+        setSaving(true);
+        try {
+            let res: Response;
+            if (mode === 'embed') {
+                res = await fetch('/api/admin/music-tracks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title,
+                        artist,
+                        youtubeUrl,
+                        startSeconds: parseInt(startSeconds, 10) || 0,
+                    }),
+                });
+            } else {
+                const fd = new FormData();
+                fd.append('title', title);
+                fd.append('artist', artist);
+                if (file) fd.append('audio_file', file);
+                res = await fetch('/api/admin/music-tracks', { method: 'POST', body: fd });
+            }
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal menyimpan musik.');
+                return;
+            }
+            setTitle('');
+            setArtist('');
+            setYoutubeUrl('');
+            setStartSeconds('0');
+            setFile(null);
+            router.refresh();
+        } finally {
+            setSaving(false);
+        }
     };
 
     const toggle = async (id: number) => {
@@ -404,25 +445,95 @@ export function MusicTracksManager({
 
     return (
         <div className="grid gap-6 lg:grid-cols-12">
-            <form onSubmit={upload} className="ui-card space-y-3 p-5 lg:col-span-4">
-                <h2 className="text-sm font-semibold">Unggah Musik Latar</h2>
+            <form onSubmit={submit} className="ui-card space-y-3.5 p-5 lg:col-span-4">
+                <h2 className="text-sm font-semibold">Tambah Musik Latar</h2>
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-crimson-50 p-1 dark:bg-zinc-900">
+                    <button
+                        type="button"
+                        onClick={() => setMode('embed')}
+                        className={`rounded-lg py-1.5 text-xs font-medium transition ${
+                            mode === 'embed' ? 'bg-crimson-700 text-white shadow-sm' : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        Embed URL
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setMode('file')}
+                        className={`rounded-lg py-1.5 text-xs font-medium transition ${
+                            mode === 'file' ? 'bg-crimson-700 text-white shadow-sm' : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        Unggah MP3
+                    </button>
+                </div>
                 {err && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{err}</div>}
-                <input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Judul lagu" className="ui-input" />
-                <input value={artist} onChange={(e) => setArtist(e.target.value)} required placeholder="Nama penyanyi / musisi" className="ui-input" />
-                <input type="file" accept="audio/*" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="ui-file" />
-                <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Unggah</button>
+                <div>
+                    <label className="ui-label">Judul Lagu</label>
+                    <input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Misal: Akad" className="ui-input mt-1" />
+                </div>
+                <div>
+                    <label className="ui-label">Artis / Musisi</label>
+                    <input value={artist} onChange={(e) => setArtist(e.target.value)} required placeholder="Misal: Payung Teduh" className="ui-input mt-1" />
+                </div>
+                {mode === 'embed' ? (
+                    <>
+                        <div>
+                            <label className="ui-label">Link Embed / YouTube</label>
+                            <input
+                                value={youtubeUrl}
+                                onChange={(e) => setYoutubeUrl(e.target.value)}
+                                required
+                                placeholder="https://youtu.be/..."
+                                className="ui-input mt-1"
+                            />
+                        </div>
+                        <div>
+                            <label className="ui-label">Mulai di Detik ke</label>
+                            <input
+                                type="number"
+                                min={0}
+                                value={startSeconds}
+                                onChange={(e) => setStartSeconds(e.target.value)}
+                                className="ui-input mt-1"
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <div>
+                        <label className="ui-label">File Audio (Maks 12 MB)</label>
+                        <input type="file" accept="audio/*" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="ui-file mt-1" />
+                    </div>
+                )}
+                <button type="submit" disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm w-full">
+                    {saving ? 'Menyimpan...' : 'Simpan Musik'}
+                </button>
             </form>
+
             <div className="ui-card divide-y divide-cream-300 lg:col-span-8 dark:divide-zinc-800">
                 {items.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-cocoa-500">Belum ada musik diunggah.</div>
+                    <div className="p-8 text-center text-xs text-cocoa-500">Belum ada musik tersimpan.</div>
                 ) : (
                     items.map((m) => (
-                        <div key={m.id} className="flex items-center justify-between gap-4 p-5 text-sm">
-                            <div>
-                                <div className="font-semibold">{m.title}</div>
-                                <div className="text-xs text-cocoa-500">{m.artist}</div>
+                        <div key={m.id} className="flex flex-wrap items-center justify-between gap-4 p-5 text-sm">
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-semibold">{m.title}</span>
+                                    <span className="rounded-full bg-crimson-50 px-2 py-0.5 text-[10px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
+                                        {m.youtubeUrl ? `Embed (${m.startSeconds}s)` : 'Audio File'}
+                                    </span>
+                                    {!m.isActive && (
+                                        <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+                                            Nonaktif
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">{m.artist}</div>
+                                {m.youtubeUrl && (
+                                    <div className="mt-0.5 truncate text-[11px] text-cocoa-400">{m.youtubeUrl}</div>
+                                )}
                             </div>
-                            <div className="flex gap-3 text-xs">
+                            <div className="flex shrink-0 gap-3 text-xs">
                                 <button type="button" onClick={() => toggle(m.id)} className="underline">{m.isActive ? 'Nonaktifkan' : 'Aktifkan'}</button>
                                 <button type="button" onClick={() => remove(m.id)} className="text-red-600 underline">Hapus</button>
                             </div>

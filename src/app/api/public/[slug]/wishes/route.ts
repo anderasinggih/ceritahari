@@ -2,8 +2,8 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
 import { guests, invitations, packages, wishes } from '@/db/schema';
-import { jsonError, jsonOk } from '@/lib/http';
-import { isInvitationActive } from '@/lib/invitations';
+import { getClientIp, jsonError, jsonOk } from '@/lib/http';
+import { hashVisitor, isInvitationActive } from '@/lib/invitations';
 import { ALLOWED_EMOJIS } from '@/lib/themes';
 
 const wishSchema = z.object({
@@ -36,6 +36,8 @@ export async function POST(
         return jsonError(parsed.error.issues[0]?.message || 'Ucapan tidak valid.', 422);
     }
 
+    const visitorHash = hashVisitor(getClientIp(request), request.headers.get('user-agent') || '');
+
     let guestId: number | null = null;
     if (parsed.data.guestToken) {
         const gRows = await db
@@ -46,9 +48,26 @@ export async function POST(
         guestId = gRows[0]?.id ?? null;
     }
 
+    const existing = guestId
+        ? await db
+              .select({ id: wishes.id })
+              .from(wishes)
+              .where(and(eq(wishes.invitationId, inv.id), eq(wishes.guestId, guestId)))
+              .limit(1)
+        : await db
+              .select({ id: wishes.id })
+              .from(wishes)
+              .where(and(eq(wishes.invitationId, inv.id), eq(wishes.visitorHash, visitorHash)))
+              .limit(1);
+
+    if (existing.length > 0) {
+        return jsonError('Setiap penerima undangan hanya dapat mengirim satu ucapan.', 409);
+    }
+
     const [res] = await db.insert(wishes).values({
         invitationId: inv.id,
         guestId,
+        visitorHash,
         senderName: parsed.data.senderName,
         message: parsed.data.message,
         isApproved: true,

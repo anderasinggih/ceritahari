@@ -107,15 +107,17 @@ export function DashboardShell({
                                 )}
                             </Link>
                             <Link href="/admin/payments" className={`${navLinkClass('/admin/payments')} flex items-center justify-between`}>
-                                <span>Pembayaran</span>
+                                <span>Transaksi</span>
                                 {pendingPaymentsCount > 0 && (
                                     <span className="rounded-full bg-crimson-700 px-2 py-0.5 text-[10px] font-semibold text-white">
                                         {pendingPaymentsCount}
                                     </span>
                                 )}
                             </Link>
+                            <Link href="/admin/crm" className={navLinkClass('/admin/crm')}>CRM Pelanggan</Link>
                             <Link href="/admin/invitations" className={navLinkClass('/admin/invitations')}>Undangan</Link>
-                            <Link href="/admin/users" className={navLinkClass('/admin/users')}>Pengguna</Link>
+                            <Link href="/admin/users" className={navLinkClass('/admin/users')}>Akun Pengguna</Link>
+                            <Link href="/admin/logs" className={navLinkClass('/admin/logs')}>Log Aktivitas</Link>
                             <div className="px-3 pt-4 pb-1 text-[11px] font-medium text-cocoa-400 dark:text-zinc-500">Katalog</div>
                             <Link href="/admin/packages" className={navLinkClass('/admin/packages')}>Paket</Link>
                             <Link href="/admin/promos" className={navLinkClass('/admin/promos')}>Promo</Link>
@@ -159,7 +161,7 @@ export function DashboardShell({
             </aside>
 
             <div className="flex min-w-0 flex-col">
-                <header className="safe-pt sticky top-0 z-30 border-b border-cream-300 bg-white/95 px-4 backdrop-blur-sm lg:px-8 dark:border-zinc-800 dark:bg-[#141418]/95">
+                <header className="safe-pt sticky top-0 z-30 border-b border-cream-300 bg-white px-4 lg:px-8 dark:border-zinc-800 dark:bg-[#141418]">
                     <div className="flex h-14 items-center justify-between lg:h-16">
                     <div className="flex min-w-0 items-center gap-2.5">
                         {area !== 'admin' && (
@@ -213,19 +215,27 @@ export function DashboardShell({
                 </header>
 
                 {mobileNavOpen && (
-                    <div className="border-b border-cream-300 bg-white p-4 lg:hidden dark:border-zinc-800 dark:bg-[#141418]">
+                    <div className="fixed inset-x-3 bottom-22 z-40 rounded-3xl border border-cream-300 bg-white p-4 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.28)] lg:hidden dark:border-zinc-700 dark:bg-[#1a1a20]">
+                        <div className="mb-2.5 flex items-center justify-between px-1">
+                            <span className="text-xs font-semibold text-cocoa-900 dark:text-zinc-100">Semua Menu</span>
+                            <button type="button" onClick={() => setMobileNavOpen(false)} className="text-xs text-cocoa-500 dark:text-zinc-400">
+                                Tutup
+                            </button>
+                        </div>
                         <div className="grid grid-cols-2 gap-1.5">
                             {area === 'admin' ? (
                                 <>
-                                    <Link href="/admin/invitations" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Undangan</Link>
-                                    <Link href="/admin/users" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Pengguna</Link>
-                                    <Link href="/admin/packages" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Paket</Link>
-                                    <Link href="/admin/promos" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Promo</Link>
-                                    <Link href="/admin/event-types" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Jenis Acara</Link>
-                                    <Link href="/admin/themes" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Tema</Link>
-                                    <Link href="/admin/music-tracks" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Musik</Link>
-                                    <Link href="/admin/qris" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">QRIS Statis</Link>
-                                    <Link href="/admin/settings" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Situs</Link>
+                                    <Link href="/admin/crm" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/crm')}>CRM Pelanggan</Link>
+                                    <Link href="/admin/invitations" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/invitations')}>Undangan</Link>
+                                    <Link href="/admin/users" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/users')}>Akun Pengguna</Link>
+                                    <Link href="/admin/logs" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/logs')}>Log Aktivitas</Link>
+                                    <Link href="/admin/packages" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/packages')}>Paket</Link>
+                                    <Link href="/admin/promos" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/promos')}>Promo</Link>
+                                    <Link href="/admin/event-types" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/event-types')}>Jenis Acara</Link>
+                                    <Link href="/admin/themes" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/themes')}>Tema</Link>
+                                    <Link href="/admin/music-tracks" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/music-tracks')}>Musik</Link>
+                                    <Link href="/admin/qris" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/qris')}>QRIS Statis</Link>
+                                    <Link href="/admin/settings" onClick={() => setMobileNavOpen(false)} className={navLinkClass('/admin/settings')}>Situs</Link>
                                     <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} className="ui-nav-link">Studio Saya</Link>
                                 </>
                             ) : (
@@ -245,37 +255,69 @@ export function DashboardShell({
                     </div>
                 )}
 
-                <main className={`safe-pb flex-1 p-4 lg:p-8 ${area === 'admin' ? 'pb-24 lg:pb-8' : 'pb-12 lg:pb-8'}`}>
+                <main className={`safe-pb flex-1 p-4 lg:p-8 ${area === 'admin' ? 'pb-28 lg:pb-8' : 'pb-12 lg:pb-8'}`}>
                     {children}
                 </main>
             </div>
 
             {area === 'admin' && (
-                <nav className="pwa-bottom-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-cream-300 bg-white/95 backdrop-blur-md lg:hidden dark:border-zinc-800 dark:bg-[#141418]/95">
-                    <Link href="/admin" className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium ${isActive('/admin', true) ? 'text-crimson-700 dark:text-crimson-400' : 'text-cocoa-500 dark:text-zinc-400'}`}>
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10" /></svg>
+                <nav className="safe-bottom-fab fixed inset-x-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]">
+                    <Link
+                        href="/admin"
+                        onClick={() => setMobileNavOpen(false)}
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                            isActive('/admin', true)
+                                ? 'bg-crimson-700 text-white shadow-sm'
+                                : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10" /></svg>
                         <span>Ringkasan</span>
                     </Link>
-                    <Link href="/admin/chat" className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium ${isActive('/admin/chat') ? 'text-crimson-700 dark:text-crimson-400' : 'text-cocoa-500 dark:text-zinc-400'}`}>
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                    <Link
+                        href="/admin/chat"
+                        onClick={() => setMobileNavOpen(false)}
+                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                            isActive('/admin/chat')
+                                ? 'bg-crimson-700 text-white shadow-sm'
+                                : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
                         <span>Chat</span>
                         {unreadChatCount > 0 && (
-                            <span className="absolute top-1.5 right-5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-700 px-1 text-[9px] font-semibold text-white">
+                            <span className="absolute top-1 right-4 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                 {unreadChatCount}
                             </span>
                         )}
                     </Link>
-                    <Link href="/admin/payments" className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium ${isActive('/admin/payments') ? 'text-crimson-700 dark:text-crimson-400' : 'text-cocoa-500 dark:text-zinc-400'}`}>
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5-2a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2h16z" /></svg>
-                        <span>Bayar</span>
+                    <Link
+                        href="/admin/payments"
+                        onClick={() => setMobileNavOpen(false)}
+                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                            isActive('/admin/payments')
+                                ? 'bg-crimson-700 text-white shadow-sm'
+                                : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5-2a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2h16z" /></svg>
+                        <span>Transaksi</span>
                         {pendingPaymentsCount > 0 && (
-                            <span className="absolute top-1.5 right-5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-700 px-1 text-[9px] font-semibold text-white">
+                            <span className="absolute top-1 right-4 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                 {pendingPaymentsCount}
                             </span>
                         )}
                     </Link>
-                    <button type="button" onClick={() => setMobileNavOpen((p) => !p)} className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium text-cocoa-500 dark:text-zinc-400">
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    <button
+                        type="button"
+                        onClick={() => setMobileNavOpen((p) => !p)}
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                            mobileNavOpen
+                                ? 'bg-crimson-700 text-white shadow-sm'
+                                : 'text-cocoa-600 dark:text-zinc-300'
+                        }`}
+                    >
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
                         <span>Menu</span>
                     </button>
                 </nav>

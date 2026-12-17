@@ -126,8 +126,8 @@ export default async function AdminDashboardPage() {
                         {Number(activeInvRow[0]?.total ?? 0)}
                     </div>
                 </Link>
-                <Link href="/admin/users" className="ui-card ui-hover-lift block p-4 sm:p-5">
-                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">Pelanggan</div>
+                <Link href="/admin/crm" className="ui-card ui-hover-lift block p-4 sm:p-5">
+                    <div className="text-xs text-cocoa-500 dark:text-zinc-400">CRM Pelanggan</div>
                     <div className="mt-2 text-2xl font-semibold tabular-nums">
                         {Number(customerRow[0]?.total ?? 0)}
                     </div>
@@ -169,8 +169,11 @@ export default async function AdminDashboardPage() {
                 </div>
 
                 <div className="ui-card lg:col-span-5">
-                    <div className="border-b border-cream-300 px-5 py-3.5 dark:border-zinc-800">
+                    <div className="flex items-center justify-between border-b border-cream-300 px-5 py-3.5 dark:border-zinc-800">
                         <h2 className="text-sm font-semibold">Aktivitas Terbaru</h2>
+                        <Link href="/admin/logs" className="text-xs font-medium text-crimson-700 hover:underline dark:text-crimson-400">
+                            Semua Log
+                        </Link>
                     </div>
                     {recentLogRows.length === 0 ? (
                         <div className="px-5 py-8 text-center text-xs text-cocoa-500 dark:text-zinc-400">

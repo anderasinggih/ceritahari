@@ -47,6 +47,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const [wishMessage, setWishMessage] = useState('');
     const [wishFeedback, setWishFeedback] = useState('');
     const [wishes, setWishes] = useState<InvitationWishView[]>(data.wishes);
+    const [hasWished, setHasWished] = useState(data.hasWished);
 
     const [countdown, setCountdown] = useState({ d: '00', h: '00', m: '00', s: '00' });
 
@@ -56,6 +57,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
     const autoScrollRef = useRef<number | null>(null);
     const busyRef = useRef(false);
     const armedRef = useRef(false);
+    const scrolledAwayRef = useRef(false);
     const touchStartYRef = useRef(0);
 
     const isDark = isDarkStyle(data.theme.styleToken);
@@ -152,6 +154,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
             return;
         }
         busyRef.current = true;
+        scrolledAwayRef.current = false;
         if (data.audioUrl && audioRef.current) {
             audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
         } else if (data.youtubeVideoId) {
@@ -165,9 +168,38 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
             window.setTimeout(() => {
                 firstSlideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 startAutoScroll();
+                window.setTimeout(() => {
+                    scrolledAwayRef.current = true;
+                }, 700);
             }, 80);
         }, isSpecialCover ? 480 : 820);
     }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened, startAutoScroll]);
+
+    const handleSnapScroll = useCallback(() => {
+        const container = snapRootRef.current;
+        if (!container || !opened || busyRef.current) {
+            return;
+        }
+        if (container.scrollTop > 120) {
+            scrolledAwayRef.current = true;
+            return;
+        }
+        if (scrolledAwayRef.current && container.scrollTop <= 14) {
+            scrolledAwayRef.current = false;
+            stopAutoScroll();
+            busyRef.current = true;
+            armedRef.current = false;
+            setEnvStage(1);
+            window.setTimeout(() => {
+                setEnvStage(0);
+                setOpened(false);
+                busyRef.current = false;
+                window.setTimeout(() => {
+                    armedRef.current = true;
+                }, 550);
+            }, 260);
+        }
+    }, [opened, stopAutoScroll]);
 
     const toggleAudio = () => {
         if (data.youtubeVideoId) {
@@ -224,6 +256,9 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
 
     const submitWish = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (hasWished) {
+            return;
+        }
         setWishFeedback('');
         const res = await fetch(`/api/public/${data.slug}/wishes`, {
             method: 'POST',
@@ -237,10 +272,14 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
         const json = await res.json();
         if (!res.ok) {
             setWishFeedback(json.error || 'Gagal mengirim ucapan.');
+            if (res.status === 409) {
+                setHasWished(true);
+            }
             return;
         }
         setWishFeedback(json.message);
         setWishMessage('');
+        setHasWished(true);
         if (json.wish) {
             setWishes((prev) => [json.wish, ...prev]);
         }
@@ -456,7 +495,11 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                     mode={isVelocity3d ? 'velocity_3d' : 'stage_3d'}
                 />
 
-                <div ref={snapRootRef} className={opened ? 'inv-snap-root no-scrollbar' : 'inv-full-h overflow-hidden'}>
+                <div
+                    ref={snapRootRef}
+                    onScroll={handleSnapScroll}
+                    className={opened ? 'inv-snap-root no-scrollbar' : 'inv-full-h overflow-hidden'}
+                >
                     <section className={`inv-slide relative flex flex-col justify-between overflow-hidden ${data.isPreview ? 'pt-10' : ''}`}>
                         <CoverStage
                             data={data}
@@ -1020,7 +1063,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                                 >
                                                                     <img src={photo.imagePath} alt={photo.caption || 'Foto galeri 3D'} loading="lazy" className="h-full w-full object-cover" />
                                                                     {photo.caption && (
-                                                                        <span className="absolute right-2.5 bottom-2.5 left-2.5 rounded-lg bg-black/60 px-2.5 py-1 text-center text-[11px] font-medium text-white backdrop-blur-sm">
+                                                                        <span className="absolute right-2.5 bottom-2.5 left-2.5 rounded-lg bg-black/75 px-2.5 py-1 text-center text-[11px] font-medium text-white">
                                                                             {photo.caption}
                                                                         </span>
                                                                     )}
@@ -1129,20 +1172,24 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 transitionStyle={slideMedia.transition}
                                                 depthClass={depthClass}
                                             />
-                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-6 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="text-center">
                                                     <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
-                                                        {isNewspaper ? 'Kupon Guntingan • RSVP & Surat Pembaca' : section.title}
+                                                        {isNewspaper ? 'Kupon Guntingan • Konfirmasi Kehadiran' : section.title}
                                                     </div>
                                                     {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 </div>
 
                                                 {!data.isPreview && (
-                                                    <>
-                                                        <form onSubmit={submitRsvp} className="space-y-3 border-b inv-border pb-5">
+                                                    <form onSubmit={submitRsvp} className="space-y-3.5">
+                                                        <div>
+                                                            <label className="inv-muted mb-1 block text-[11px] font-medium">Nama Tamu</label>
                                                             <div className="ui-ink-field">
-                                                                <input value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} required placeholder="Nama Lengkap" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm outline-none" />
+                                                                <input value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} required placeholder="Tulis nama lengkap" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm outline-none" />
                                                             </div>
+                                                        </div>
+                                                        <div>
+                                                            <label className="inv-muted mb-1 block text-[11px] font-medium">Status Kehadiran</label>
                                                             <div className="rsvp-seg-track">
                                                                 <span className={`rsvp-seg-glider ${rsvpStatus === 'declined' ? 'rsvp-seg-glider-right' : ''}`} aria-hidden="true" />
                                                                 <button
@@ -1160,38 +1207,87 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                                     Berhalangan
                                                                 </button>
                                                             </div>
+                                                        </div>
+                                                        {rsvpStatus === 'attending' && (
                                                             <div className="grid grid-cols-2 gap-2.5">
-                                                                <input type="number" min={0} max={data.guest?.quota ?? 10} value={rsvpCount} onChange={(e) => setRsvpCount(Number(e.target.value))} required aria-label="Jumlah tamu" className="inv-border rounded-xl border bg-transparent px-3 py-2.5 text-sm tabular-nums" />
-                                                                {data.events.length > 0 ? (
-                                                                    <select value={rsvpSession} onChange={(e) => setRsvpSession(e.target.value)} className="ui-select inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm">
-                                                                        <option value="">Semua sesi</option>
-                                                                        {data.events.map((ev) => (
-                                                                            <option key={ev.id} value={ev.name}>{ev.name}</option>
-                                                                        ))}
-                                                                    </select>
-                                                                ) : (
-                                                                    <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Catatan singkat" className="inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm" />
+                                                                <div>
+                                                                    <label className="inv-muted mb-1 block text-[11px] font-medium">Jumlah Tamu Hadir</label>
+                                                                    <input
+                                                                        type="number"
+                                                                        min={1}
+                                                                        max={data.guest?.quota ?? 10}
+                                                                        value={rsvpCount}
+                                                                        onChange={(e) => setRsvpCount(Math.max(1, Number(e.target.value) || 1))}
+                                                                        required
+                                                                        className="inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm tabular-nums"
+                                                                    />
+                                                                </div>
+                                                                {data.events.length > 0 && (
+                                                                    <div>
+                                                                        <label className="inv-muted mb-1 block text-[11px] font-medium">Pilih Sesi</label>
+                                                                        <select value={rsvpSession} onChange={(e) => setRsvpSession(e.target.value)} className="ui-select inv-border w-full rounded-xl border bg-transparent px-3 py-2.5 text-sm">
+                                                                            <option value="">Semua sesi</option>
+                                                                            {data.events.map((ev) => (
+                                                                                <option key={ev.id} value={ev.name}>{ev.name}</option>
+                                                                            ))}
+                                                                        </select>
+                                                                    </div>
                                                                 )}
                                                             </div>
-                                                            {data.events.length > 0 && (
-                                                                <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Catatan singkat (opsional)" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
-                                                            )}
-                                                            {rsvpFeedback && <div className="inv-accent-text text-xs font-medium">{rsvpFeedback}</div>}
-                                                            {isNewspaper ? (
-                                                                <button type="submit" className="ui-news-btn w-full py-2.5 text-xs font-bold uppercase tracking-wider">
-                                                                    Kirim Kupon RSVP →
-                                                                </button>
-                                                            ) : isPhotobooth ? (
-                                                                <button type="submit" className="ui-mech-btn w-full">
-                                                                    <span className="ui-mech-top block w-full py-2.5 text-sm font-semibold">Kirim RSVP</span>
-                                                                </button>
-                                                            ) : (
-                                                                <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
-                                                                    Kirim RSVP
-                                                                </button>
-                                                            )}
-                                                        </form>
+                                                        )}
+                                                        <div>
+                                                            <label className="inv-muted mb-1 block text-[11px] font-medium">Catatan Singkat (Opsional)</label>
+                                                            <input value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)} placeholder="Misal: Datang bersama keluarga" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm" />
+                                                        </div>
+                                                        {rsvpFeedback && <div className="inv-accent-text text-xs font-medium">{rsvpFeedback}</div>}
+                                                        {isNewspaper ? (
+                                                            <button type="submit" className="ui-news-btn w-full py-2.5 text-xs font-bold uppercase tracking-wider">
+                                                                Kirim Konfirmasi →
+                                                            </button>
+                                                        ) : isPhotobooth ? (
+                                                            <button type="submit" className="ui-mech-btn w-full">
+                                                                <span className="ui-mech-top block w-full py-2.5 text-sm font-semibold">Simpan Konfirmasi</span>
+                                                            </button>
+                                                        ) : (
+                                                            <button type="submit" className="inv-accent-btn w-full rounded-xl py-2.5 text-sm font-medium">
+                                                                Simpan Konfirmasi
+                                                            </button>
+                                                        )}
+                                                    </form>
+                                                )}
 
+                                                {(data.isDemo || (rsvpToken && data.allowQrCheckin)) && (
+                                                    <GuestQrCard token={rsvpToken || 'DEMO0TIKET01'} guestName={rsvpName || data.guestName || 'Tamu Undangan'} />
+                                                )}
+                                            </div>
+                                        </section>
+                                    );
+                                }
+
+                                if (section.sectionKey === 'wishes') {
+                                    firstAttached = true;
+                                    return (
+                                        <section key={section.sectionKey} ref={attachFirst ? firstSlideRef : undefined} className="inv-slide relative flex flex-col justify-center overflow-hidden px-6 py-14">
+                                            <SlidePhotoBackdrop
+                                                photos={slideMedia.photos}
+                                                scrimClass={scrimClass}
+                                                transitionStyle={slideMedia.transition}
+                                                depthClass={depthClass}
+                                            />
+                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                                <div className="text-center">
+                                                    <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
+                                                        {isNewspaper ? 'Surat Pembaca • Ucapan & Doa' : section.title}
+                                                    </div>
+                                                    {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
+                                                </div>
+
+                                                {!data.isPreview && (
+                                                    hasWished ? (
+                                                        <div className="inv-tint rounded-xl px-4 py-3 text-center text-xs leading-relaxed">
+                                                            Terima kasih, ucapan dan doamu sudah tercatat. Setiap penerima hanya dapat mengirim satu ucapan.
+                                                        </div>
+                                                    ) : (
                                                         <form onSubmit={submitWish} className="space-y-3">
                                                             <div className="ui-ink-field">
                                                                 <input value={wishName} onChange={(e) => setWishName(e.target.value)} required placeholder="Nama Anda" className="inv-border w-full rounded-xl border bg-transparent px-3.5 py-2.5 text-sm outline-none" />
@@ -1212,15 +1308,11 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                                 </button>
                                                             )}
                                                         </form>
-                                                    </>
-                                                )}
-
-                                                {(data.isDemo || (rsvpToken && data.allowQrCheckin)) && (
-                                                    <GuestQrCard token={rsvpToken || 'DEMO0TIKET01'} guestName={rsvpName || data.guestName || 'Tamu Undangan'} />
+                                                    )
                                                 )}
 
                                                 {wishes.length > 0 && (
-                                                    <div className="max-h-72 space-y-3 overflow-y-auto border-t inv-border pt-5 pr-1">
+                                                    <div className="max-h-72 space-y-3 overflow-y-auto border-t inv-border pt-4 pr-1">
                                                         {wishes.map((wish) => (
                                                             <div key={wish.id} className="inv-tint rounded-xl p-3.5 text-sm">
                                                                 <div className="flex items-center justify-between gap-2">

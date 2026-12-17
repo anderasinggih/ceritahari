@@ -17,6 +17,10 @@ export const users = mysqlTable(
         phone: varchar('phone', { length: 20 }),
         passwordHash: varchar('password_hash', { length: 255 }).notNull(),
         role: mysqlEnum('role', ['admin', 'customer']).notNull().default('customer'),
+        crmStage: mysqlEnum('crm_stage', ['baru', 'prospek', 'aktif', 'prioritas', 'tidak_aktif'])
+            .notNull()
+            .default('baru'),
+        crmNote: varchar('crm_note', { length: 300 }),
         isActive: boolean('is_active').notNull().default(true),
         createdAt: timestamp('created_at').notNull().defaultNow(),
         updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
