@@ -241,7 +241,7 @@ export function FullscreenChat({
 
     if (mode === 'customer') {
         return (
-            <div className="chat-shell flex min-h-[var(--app-vh,100vh)] w-full min-w-0 flex-col bg-[#f7f0f1] text-cocoa-900 lg:fixed lg:inset-0 lg:overflow-hidden dark:bg-[#0b0b0e] dark:text-zinc-100">
+            <div className="chat-shell flex min-h-dvh w-full min-w-0 flex-col bg-[#f7f0f1] text-cocoa-900 lg:fixed lg:inset-0 lg:overflow-hidden dark:bg-[#0b0b0e] dark:text-zinc-100">
                 <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-3.5 backdrop-blur-xl sm:px-6 lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
                     <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
@@ -268,8 +268,8 @@ export function FullscreenChat({
     }
 
     return (
-        <div className="chat-shell grid min-h-[var(--app-vh,100vh)] w-full min-w-0 bg-white text-cocoa-900 lg:fixed lg:inset-0 lg:grid-cols-[360px_1fr] lg:overflow-hidden dark:bg-[#0f0f12] dark:text-zinc-100">
-            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} min-h-[var(--app-vh,100vh)] w-full min-w-0 flex-col border-r border-cream-300 bg-white lg:h-full lg:min-h-0 lg:overflow-hidden dark:border-zinc-800 dark:bg-[#141418]`}>
+        <div className="chat-shell grid min-h-dvh w-full min-w-0 bg-white text-cocoa-900 lg:fixed lg:inset-0 lg:grid-cols-[360px_1fr] lg:overflow-hidden dark:bg-[#0f0f12] dark:text-zinc-100">
+            <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} min-h-dvh w-full min-w-0 flex-col border-r border-cream-300 bg-white lg:h-full lg:min-h-0 lg:overflow-hidden dark:border-zinc-800 dark:bg-[#141418]`}>
                 <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-4 backdrop-blur-xl lg:static dark:border-zinc-800 dark:bg-[#141418]/90">
                     <div className="flex h-16 items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -343,7 +343,7 @@ export function FullscreenChat({
                 </div>
             </aside>
 
-            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} min-h-[var(--app-vh,100vh)] w-full min-w-0 flex-col bg-[#f7f0f1] lg:h-full lg:min-h-0 lg:overflow-hidden dark:bg-[#0b0b0e]`}>
+            <section className={`${mobileInRoom ? 'flex' : 'hidden lg:flex'} min-h-dvh w-full min-w-0 flex-col bg-[#f7f0f1] lg:h-full lg:min-h-0 lg:overflow-hidden dark:bg-[#0b0b0e]`}>
                 {activeConv ? (
                     <>
                         <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-cream-300 bg-white/90 px-3.5 backdrop-blur-xl sm:px-4 lg:static dark:border-zinc-800 dark:bg-[#141418]/90">

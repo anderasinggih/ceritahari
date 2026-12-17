@@ -182,7 +182,7 @@ export default async function LandingPage() {
                 <section className="apple-band relative overflow-hidden bg-white">
                     <div className="landing-hero-backdrop pointer-events-none absolute inset-0" />
 
-                    <div className="relative mx-auto grid min-h-[calc(var(--app-vh,100vh)-4rem)] max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
+                    <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
                         <div className="lg:col-span-7">
                             <div className="landing-reveal">
                                 <Ribbon variant="bow_top" brand className="-ml-2 mb-3" />

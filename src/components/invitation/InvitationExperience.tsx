@@ -29,7 +29,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const [opened, setOpened] = useState(initialOpened);
     const [envStage, setEnvStage] = useState(initialOpened ? 2 : 0);
     const [playing, setPlaying] = useState(false);
-    const [autoScrolling, setAutoScrolling] = useState(false);
     const [lightboxUrl, setLightboxUrl] = useState('');
     const [copiedKey, setCopiedKey] = useState('');
     const [burstKey, setBurstKey] = useState('');
@@ -55,7 +54,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const snapRootRef = useRef<HTMLDivElement | null>(null);
     const firstSlideRef = useRef<HTMLElement | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const autoScrollRef = useRef<number | null>(null);
     const busyRef = useRef(false);
     const armedRef = useRef(false);
     const scrolledAwayRef = useRef(false);
@@ -165,36 +163,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         return () => window.clearInterval(id);
     }, [data.eventDate]);
 
-    const stopAutoScroll = useCallback(() => {
-        setAutoScrolling(false);
-        if (autoScrollRef.current !== null) {
-            window.clearInterval(autoScrollRef.current);
-            autoScrollRef.current = null;
-        }
-    }, []);
-
-    const startAutoScroll = useCallback(() => {
-        const container = snapRootRef.current;
-        if (!container) {
-            return;
-        }
-        stopAutoScroll();
-        setAutoScrolling(true);
-        autoScrollRef.current = window.setInterval(() => {
-            const slides = Array.from(container.querySelectorAll('.inv-slide')) as HTMLElement[];
-            const nextSlide = slides.find((el) => el.getBoundingClientRect().top > 40);
-            if (!nextSlide) {
-                stopAutoScroll();
-                return;
-            }
-            nextSlide.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 6000);
-    }, [stopAutoScroll]);
-
-    useEffect(() => {
-        return () => stopAutoScroll();
-    }, [stopAutoScroll]);
-
     const openInvitation = useCallback(() => {
         if (opened || busyRef.current) {
             return;
@@ -212,14 +180,13 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             setOpened(true);
             busyRef.current = false;
             window.setTimeout(() => {
-                firstSlideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                startAutoScroll();
+                firstSlideRef.current?.scrollIntoView({ block: 'start' });
                 window.setTimeout(() => {
                     scrolledAwayRef.current = true;
                 }, 900);
             }, 80);
         }, isSpecialCover ? 620 : 980);
-    }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened, startAutoScroll]);
+    }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened]);
 
     const handleSnapScroll = useCallback(() => {
         if (!opened || busyRef.current) {
@@ -232,7 +199,6 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         }
         if (scrolledAwayRef.current && top <= 14) {
             scrolledAwayRef.current = false;
-            stopAutoScroll();
             busyRef.current = true;
             armedRef.current = false;
             setEnvStage(1);
@@ -245,7 +211,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 }, 700);
             }, 320);
         }
-    }, [opened, stopAutoScroll]);
+    }, [opened]);
 
     useEffect(() => {
         if (!opened) {
@@ -473,16 +439,11 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
             <div
                 onWheel={(e) => {
-                    if (opened && autoScrolling) {
-                        stopAutoScroll();
-                        return;
-                    }
                     if (!isSwipeOnly && armedRef.current && !opened && e.deltaY > 24) {
                         openInvitation();
                     }
                 }}
                 onTouchStart={(e) => {
-                    if (opened && autoScrolling) stopAutoScroll();
                     touchStartYRef.current = e.touches[0]?.clientY || 0;
                 }}
                 onTouchMove={(e) => {
@@ -519,44 +480,25 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     </audio>
                 )}
 
-                {opened && (
+                {opened && hasAudio && (
                     <div className="safe-bottom-fab fixed right-4 z-40 flex flex-col gap-2">
                         <button
                             type="button"
-                            onClick={() => (autoScrolling ? stopAutoScroll() : startAutoScroll())}
-                            aria-label={autoScrolling ? 'Hentikan gulir otomatis' : 'Mulai gulir otomatis'}
-                            className="inv-surface inv-border inline-flex h-10 w-10 items-center justify-center rounded-full shadow-lg ring-1"
+                            onClick={toggleAudio}
+                            aria-label="Putar atau jeda musik"
+                            className="inv-accent-btn inline-flex h-10 w-10 items-center justify-center rounded-full shadow-lg"
                         >
-                            {autoScrolling ? (
-                                <svg className="inv-accent-text h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                            {playing ? (
+                                <svg className="anim-vinyl-spin h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <circle cx="12" cy="12" r="2.5" />
                                 </svg>
                             ) : (
-                                <svg className="inv-accent-text h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z" />
                                 </svg>
                             )}
                         </button>
-
-                        {hasAudio && (
-                            <button
-                                type="button"
-                                onClick={toggleAudio}
-                                aria-label="Putar atau jeda musik"
-                                className="inv-accent-btn inline-flex h-10 w-10 items-center justify-center rounded-full shadow-lg"
-                            >
-                                {playing ? (
-                                    <svg className="anim-vinyl-spin h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="9" />
-                                        <circle cx="12" cy="12" r="2.5" />
-                                    </svg>
-                                ) : (
-                                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z" />
-                                    </svg>
-                                )}
-                            </button>
-                        )}
                     </div>
                 )}
 

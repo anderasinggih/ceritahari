@@ -726,7 +726,7 @@ export function CoverStage({
     if (layoutStyle === 'red_black') {
         return (
             <div className="relative z-10 flex flex-1 flex-col">
-                <div className="relative h-[calc(var(--app-vh,100vh)*0.58)] w-full">
+                <div className="relative h-[58dvh] w-full">
                     <div className="rb-photo-cut absolute inset-0 overflow-hidden">
                         <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/30" />

@@ -30,7 +30,7 @@ export default async function GuestRecapPage({
     const totalPax = guestRows.reduce((sum, g) => sum + (g.rsvpStatus === 'attending' ? g.attendingCount : 0), 0);
 
     return (
-        <div className="full-lvh bg-white px-4 py-8 text-zinc-900 sm:px-8">
+        <div className="min-h-screen bg-white px-4 py-8 text-zinc-900 sm:px-8">
             <div className="mx-auto max-w-5xl">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-5">
                     <div>

@@ -34,35 +34,23 @@
 }
 
 html {
-    --page-bg: #ffffff;
     margin: 0;
     padding: 0;
-    min-height: var(--app-vh, 100vh);
+    min-height: 100%;
     max-width: 100%;
-    background-color: var(--page-bg);
+    background-color: #ffffff;
     scroll-behavior: smooth;
     touch-action: manipulation;
     overscroll-behavior: none;
 }
 
-.viewport-backdrop {
-    position: fixed;
-    top: var(--app-vv-top, 0px);
-    right: 0;
-    left: 0;
-    height: var(--app-vh, 100vh);
-    z-index: -1;
-    background-color: var(--page-bg);
-    pointer-events: none;
-}
-
 body {
     margin: 0;
     padding: 0;
-    min-height: var(--app-vh, 100vh);
+    min-height: 100%;
     max-width: 100%;
     overflow-x: hidden;
-    background-color: transparent;
+    background-color: #ffffff;
     touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -71,47 +59,43 @@ body {
 }
 
 html.dashboard-root,
-html:has(.ui-shell-dashboard) {
-    --page-bg: #fdf7f8;
-}
-
-html.dashboard-root,
-html:has(.ui-shell-dashboard),
 html.dashboard-root body,
+html:has(.ui-shell-dashboard),
 html:has(.ui-shell-dashboard) body {
+    background-color: #fdf7f8;
     overscroll-behavior: none;
 }
 
 html.dark,
+html.dark body,
 html.dark.dashboard-root,
-html.dark:has(.ui-shell-dashboard) {
-    --page-bg: #0f0f12;
-}
-
-html:has(.ui-shell-public) {
-    --page-bg: #ffffff;
+html.dark.dashboard-root body,
+html.dark:has(.ui-shell-dashboard),
+html.dark:has(.ui-shell-dashboard) body {
+    background-color: #0f0f12;
 }
 
 html:has(.ui-shell-public),
 html:has(.ui-shell-public) body {
+    background-color: #ffffff;
     overscroll-behavior: none;
-}
-
-html.chat-root,
-html:has(.chat-shell) {
-    --page-bg: #f7f0f1;
 }
 
 html.chat-root,
 html.chat-root body,
 html:has(.chat-shell),
 html:has(.chat-shell) body {
+    min-height: 100%;
+    background-color: #f7f0f1;
     overscroll-behavior: none;
 }
 
 html.dark.chat-root,
-html.dark:has(.chat-shell) {
-    --page-bg: #0b0b0e;
+html.dark.chat-root body,
+html.dark:has(.chat-shell),
+html.dark:has(.chat-shell) body {
+    min-height: 100%;
+    background-color: #0b0b0e;
 }
 
 @media (min-width: 1024px) {
@@ -119,35 +103,27 @@ html.dark:has(.chat-shell) {
     html.chat-root body,
     html:has(.chat-shell),
     html:has(.chat-shell) body {
-        height: var(--app-vh, 100vh);
+        height: 100%;
         overflow: hidden;
         overscroll-behavior: none;
     }
 }
 
 html.inv-theme-root,
-html:has(.inv-stage) {
-    --page-bg: var(--inv-bg);
-}
-
-html.inv-theme-root,
 html.inv-theme-root body,
 html:has(.inv-stage),
 html:has(.inv-stage) body {
+    min-height: 100%;
+    background-color: var(--inv-bg);
     overscroll-behavior: none;
 }
 
-html.inv-theme-opened {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: var(--app-vv-top, 0px);
-}
-
 .full-lvh {
-    min-height: var(--app-vh, 100vh);
+    min-height: 100dvh;
 }
 
 .inv-full-h {
-    min-height: var(--app-vh, 100vh);
+    min-height: 100dvh;
 }
 
 .safe-pt {
@@ -204,17 +180,15 @@ html.inv-theme-opened {
 }
 
 .ui-shell-public {
-    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
-    background-color: var(--page-bg);
+    background-color: #ffffff;
     color: var(--color-cocoa-900);
 }
 
 .ui-shell-dashboard {
     position: relative;
-    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
-    background-color: var(--page-bg);
+    background-color: #fdf7f8;
     color: var(--color-cocoa-900);
 }
 
@@ -765,13 +739,13 @@ html:has(.theme-boarding) {
 
 .inv-stage {
     position: relative;
-    min-height: var(--app-vh, 100vh);
+    min-height: 100dvh;
     overflow-x: clip;
     background-color: var(--inv-bg);
 }
 
 .inv-sheet {
-    min-height: var(--app-vh, 100vh);
+    min-height: 100dvh;
     background-color: var(--inv-bg);
     color: var(--inv-text);
     box-shadow: 0 24px 70px -24px rgba(24, 15, 10, 0.28);
@@ -1144,27 +1118,17 @@ html:has(.theme-boarding) {
     background: radial-gradient(circle at 82% 42%, rgba(250, 230, 233, 0.72) 0%, rgba(253, 245, 246, 0.35) 38%, rgba(255, 255, 255, 0) 70%);
 }
 
-.landing-snap-html {
-    scroll-behavior: smooth;
-}
-
-.apple-band {
-    scroll-snap-align: start;
-}
-
 .apple-story-scrim {
     background: linear-gradient(100deg, rgba(31, 14, 19, 0.76) 0%, rgba(62, 16, 26, 0.44) 48%, rgba(31, 14, 19, 0.16) 100%);
 }
 
 .inv-snap-root {
-    min-height: var(--app-vh, 100vh);
+    min-height: 100dvh;
     overflow-x: clip;
 }
 
 .inv-slide {
-    min-height: var(--app-vh, 100vh);
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    min-height: 100dvh;
 }
 
 .ui-progress {
@@ -3862,18 +3826,4 @@ html:has(.theme-ocean) {
 
 .inv-lay-newspaper .inv-surface {
     background-color: color-mix(in srgb, var(--inv-surface) 92%, transparent);
-}
-
-@supports (-webkit-touch-callout: none) {
-    html,
-    body,
-    .ui-shell-public,
-    .ui-shell-dashboard,
-    .inv-full-h,
-    .inv-stage,
-    .inv-sheet,
-    .inv-snap-root,
-    .full-lvh {
-        min-height: var(--app-vh, -webkit-fill-available);
-    }
 }
