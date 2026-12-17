@@ -50,7 +50,11 @@ export function FullscreenChat({
     useEffect(() => {
         const stored = window.localStorage.getItem('ceritahari_dashboard_theme') === 'dark';
         setDark(stored);
+        document.documentElement.classList.add('chat-root');
         document.documentElement.classList.toggle('dark', stored);
+        return () => {
+            document.documentElement.classList.remove('chat-root');
+        };
     }, []);
 
     const toggleDark = () => {

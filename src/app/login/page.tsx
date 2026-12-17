@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function LoginPage() {
@@ -11,6 +11,13 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.classList.add('dashboard-root');
+        return () => {
+            document.documentElement.classList.remove('dashboard-root');
+        };
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

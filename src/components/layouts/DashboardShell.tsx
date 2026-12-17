@@ -36,6 +36,7 @@ export function DashboardShell({
     useEffect(() => {
         const stored = window.localStorage.getItem('ceritahari_dashboard_theme') === 'dark';
         setDark(stored);
+        document.documentElement.classList.add('dashboard-root');
         document.documentElement.classList.toggle('dark', stored);
 
         const onPrompt = (e: Event) => {
@@ -47,6 +48,7 @@ export function DashboardShell({
         window.addEventListener('beforeinstallprompt', onPrompt);
         window.addEventListener('appinstalled', onInstalled);
         return () => {
+            document.documentElement.classList.remove('dashboard-root');
             window.removeEventListener('beforeinstallprompt', onPrompt);
             window.removeEventListener('appinstalled', onInstalled);
         };
@@ -243,7 +245,7 @@ export function DashboardShell({
                     </div>
                 )}
 
-                <main className={`flex-1 p-4 lg:p-8 ${area === 'admin' ? 'pb-24 lg:pb-8' : ''}`}>
+                <main className={`safe-pb flex-1 p-4 lg:p-8 ${area === 'admin' ? 'pb-24 lg:pb-8' : 'pb-12 lg:pb-8'}`}>
                     {children}
                 </main>
             </div>

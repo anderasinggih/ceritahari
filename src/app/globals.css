@@ -42,9 +42,26 @@ body {
     background-color: #ffffff;
 }
 
+html.dashboard-root,
+html.dashboard-root body {
+    background-color: #fdf7f8;
+}
+
 html.dark,
-html.dark body {
+html.dark body,
+html.dark.dashboard-root,
+html.dark.dashboard-root body {
     background-color: #0f0f12;
+}
+
+html.chat-root,
+html.chat-root body {
+    background-color: #f7f0f1;
+}
+
+html.dark.chat-root,
+html.dark.chat-root body {
+    background-color: #0b0b0e;
 }
 
 html.inv-theme-root,
@@ -60,18 +77,6 @@ html.inv-theme-root body {
 .inv-full-h {
     height: 100vh;
     height: 100lvh;
-}
-
-body::after {
-    content: '';
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 40;
-    height: 2px;
-    background-color: transparent;
-    pointer-events: none;
 }
 
 .safe-pt {

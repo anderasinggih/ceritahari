@@ -28,6 +28,8 @@ export default async function OrderDetailPage({
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
+    const appUrl = (process.env.APP_URL || 'https://ceritahariini.my.id').replace(/[/]+$/, '');
+
     return (
         <DashboardShell title={`Pembayaran ${order.orderCode}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <OrderDetailClient
@@ -41,8 +43,13 @@ export default async function OrderDetailPage({
                     uniqueCode: order.uniqueCode,
                     qrisPayload: order.qrisDynamicPayload,
                     rejectionReason: order.rejectionReason,
+                    invitationId: order.invitationId,
                     invitationTitle: invRows[0]?.title || 'Undangan',
+                    invitationSlug: invRows[0]?.slug || '',
+                    invitationExpiresAt: invRows[0]?.expiresAt ? invRows[0].expiresAt.toISOString() : null,
+                    paidAt: order.paidAt ? order.paidAt.toISOString() : null,
                     packageName: pkgRows[0]?.name || 'Paket',
+                    appUrl,
                 }}
             />
         </DashboardShell>
