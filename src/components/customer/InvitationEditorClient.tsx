@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-    CalendarPlus,
+    Calendar,
     Camera,
     Check,
+    ChevronDown,
     Eye,
     EyeOff,
+    Film,
     Gift,
     ImagePlus,
     Layers,
@@ -18,11 +20,12 @@ import {
     Plus,
     Save,
     Trash2,
+    Type,
     Users,
     X,
 } from 'lucide-react';
+import { formatRupiah } from '@/lib/format';
 import { ImageCropperInput } from '@/components/ui/ImageCropperModal';
-import { SlidePhotoBackdrop, type SlideTransitionMode } from '@/components/invitation/SlidePhotoBackdrop';
 
 interface EditorSection {
     sectionKey: string;
@@ -40,6 +43,7 @@ interface EditorProps {
         themeId: number;
         eventDate: string | null;
         coverUrl: string | null;
+        coverVideoUrl?: string | null;
         musicTrackId: number | null;
         youtubeMusicUrl: string | null;
         youtubeMusicStartSeconds: number;
@@ -65,11 +69,11 @@ interface EditorProps {
         accountNumber: string;
         accountHolder: string;
     }>;
-    themes: Array<{ id: number; name: string; styleToken: string }>;
+    themes: Array<{ id: number; name: string; styleToken: string; basePrice?: number }>;
     musicTracks: Array<{ id: number; title: string; artist: string }>;
 }
 
-type ModalSheet = null | 'themeInfo' | 'music' | 'addEvent' | 'addGift' | 'hostPhoto1' | 'hostPhoto2';
+type EditorTab = 'info' | 'teks' | 'jadwal' | 'foto' | 'hadiah';
 
 const TRANSITION_LABELS: Record<string, string> = {
     auto: 'Otomatis',
@@ -77,6 +81,13 @@ const TRANSITION_LABELS: Record<string, string> = {
     fade: 'Fade Halus',
     pan_left: 'Geser Kiri',
     pan_right: 'Geser Kanan',
+};
+
+const STATUS_BADGE: Record<string, string> = {
+    draft: 'Draft',
+    pending_payment: 'Menunggu Bayar',
+    active: 'Aktif',
+    expired: 'Kedaluwarsa',
 };
 
 export function InvitationEditorClient({
@@ -89,11 +100,13 @@ export function InvitationEditorClient({
     musicTracks,
 }: EditorProps) {
     const router = useRouter();
+    const [activeTab, setActiveTab] = useState<EditorTab>('info');
     const [title, setTitle] = useState(invitation.title);
     const [slug, setSlug] = useState(invitation.slug);
     const [themeId, setThemeId] = useState(invitation.themeId);
     const [eventDate, setEventDate] = useState(invitation.eventDate || '');
     const [coverUrl, setCoverUrl] = useState(invitation.coverUrl || '');
+    const [coverVideoUrl, setCoverVideoUrl] = useState(invitation.coverVideoUrl || '');
     const [musicTrackId, setMusicTrackId] = useState(invitation.musicTrackId ? String(invitation.musicTrackId) : '');
     const [youtubeUrl, setYoutubeUrl] = useState(invitation.youtubeMusicUrl || '');
     const [ytSeconds, setYtSeconds] = useState(String(invitation.youtubeMusicStartSeconds || 0));
@@ -102,9 +115,9 @@ export function InvitationEditorClient({
     const [galleries, setGalleries] = useState(initialGalleries);
     const [gifts, setGifts] = useState(initialGifts);
 
-    const [activeSlideKey, setActiveSlideKey] = useState(initialSections[0]?.sectionKey || 'cover');
+    const [expandedKey, setExpandedKey] = useState<string>(initialSections[0]?.sectionKey || 'cover');
     const [photoSheetKey, setPhotoSheetKey] = useState<string | null>(null);
-    const [openSheet, setOpenSheet] = useState<ModalSheet>(null);
+    const [hostPhotoPicker, setHostPhotoPicker] = useState<'primary_photo' | 'secondary_photo' | null>(null);
 
     const [evForm, setEvForm] = useState({
         name: '',
@@ -125,23 +138,14 @@ export function InvitationEditorClient({
     const [statusMsg, setStatusMsg] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const [saving, setSaving] = useState(false);
+    const [uploadingVideo, setUploadingVideo] = useState(false);
     const [uploadingBatch, setUploadingBatch] = useState(false);
-
-    const slideRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     const currentTheme = themes.find((t) => t.id === themeId) ?? themes[0];
     const allPhotoOptions = [
         ...(coverUrl ? [{ url: coverUrl, label: 'Foto Sampul' }] : []),
         ...galleries.map((g, idx) => ({ url: g.imageUrl, label: g.caption || `Galeri #${idx + 1}` })),
     ];
-
-    const jumpToSlide = (key: string) => {
-        setActiveSlideKey(key);
-        const el = slideRefs.current[key];
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    };
 
     const updateSectionField = (sectionKey: string, field: string, value: string) => {
         setSections((prev) =>
@@ -215,6 +219,7 @@ export function InvitationEditorClient({
 
     const uploadCover = async (file: File) => {
         setErrorMsg('');
+        setStatusMsg('');
         const fd = new FormData();
         fd.append('cover_image', file);
         const res = await fetch(`/api/customer/invitations/${invitation.id}`, { method: 'PUT', body: fd });
@@ -227,10 +232,38 @@ export function InvitationEditorClient({
             setCoverUrl(`/uploads/${data.coverImagePath}`);
         }
         setStatusMsg('Foto sampul diperbarui.');
+        router.refresh();
+    };
+
+    const uploadCoverVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        setErrorMsg('');
+        setStatusMsg('');
+        setUploadingVideo(true);
+        try {
+            const fd = new FormData();
+            fd.append('cover_video', file);
+            const res = await fetch(`/api/customer/invitations/${invitation.id}`, { method: 'PUT', body: fd });
+            const data = await res.json();
+            if (!res.ok) {
+                setErrorMsg(data.error || 'Gagal mengunggah video sampul.');
+                return;
+            }
+            if (data.coverVideoPath) {
+                setCoverVideoUrl(`/uploads/${data.coverVideoPath}`);
+            }
+            setStatusMsg('Video sampul berhasil diperbarui.');
+            router.refresh();
+        } finally {
+            setUploadingVideo(false);
+        }
     };
 
     const uploadGallery = async (file: File) => {
         setErrorMsg('');
+        setStatusMsg('');
         const fd = new FormData();
         fd.append('kind', 'gallery');
         fd.append('photo', file);
@@ -284,6 +317,7 @@ export function InvitationEditorClient({
     const addEvent = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrorMsg('');
+        setStatusMsg('');
         const res = await fetch(`/api/customer/invitations/${invitation.id}/items`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -296,13 +330,13 @@ export function InvitationEditorClient({
         }
         setEvents((prev) => [...prev, { id: data.id, ...evForm, endTime: evForm.endTime || null, mapUrl: evForm.mapUrl || null }]);
         setEvForm({ name: '', eventDate: invitation.eventDate || '', startTime: '09:00', endTime: '12:00', venueName: '', venueAddress: '', mapUrl: '' });
-        setOpenSheet(null);
         setStatusMsg('Jadwal acara ditambahkan.');
     };
 
     const addGift = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrorMsg('');
+        setStatusMsg('');
         const fd = new FormData();
         fd.append('kind', 'gift');
         fd.append('type', giftForm.type);
@@ -317,7 +351,6 @@ export function InvitationEditorClient({
         }
         setGifts((prev) => [...prev, { id: data.id, ...giftForm }]);
         setGiftForm({ type: 'bank', providerName: '', accountNumber: '', accountHolder: '' });
-        setOpenSheet(null);
         setStatusMsg('Rekening/hadiah ditambahkan.');
     };
 
@@ -328,88 +361,73 @@ export function InvitationEditorClient({
         if (kind === 'gift') setGifts((p) => p.filter((x) => x.id !== itemId));
     };
 
-    const resolveEditorBackdrop = (sec: EditorSection, sIdx: number): { photos: string[]; transition: SlideTransitionMode } => {
-        const mode = sec.contentJson?.bg_mode || 'auto';
-        const transitions: SlideTransitionMode[] = ['zoom', 'pan_left', 'fade', 'pan_right'];
-        const chosen = sec.contentJson?.bg_transition;
-        const transition: SlideTransitionMode =
-            chosen === 'fade' || chosen === 'zoom' || chosen === 'pan_left' || chosen === 'pan_right'
-                ? chosen
-                : transitions[sIdx % transitions.length];
-
-        if (mode === 'none') return { photos: [], transition };
-        if (mode === 'custom' && sec.contentJson?.bg_photos) {
-            const custom = sec.contentJson.bg_photos.split(',').map((u) => u.trim()).filter(Boolean);
-            if (custom.length > 0) return { photos: custom, transition };
-        }
-        const pool = allPhotoOptions.map((p) => p.url);
-        if (pool.length === 0) return { photos: [], transition };
-        const base = pool.length > 2 ? pool.slice(1) : pool;
-        const start = sIdx % base.length;
-        const picked: string[] = [];
-        for (let i = 0; i < Math.min(3, base.length); i++) {
-            picked.push(base[(start + i) % base.length]);
-        }
-        return { photos: picked, transition };
-    };
-
     const activePhotoSec = photoSheetKey ? sections.find((s) => s.sectionKey === photoSheetKey) ?? null : null;
-    const hostsSec = sections.find((s) => s.sectionKey === 'hosts');
+    const hostsSec = sections.find((s) => s.sectionKey === 'hosts') ?? null;
+    const giftsSec = sections.find((s) => s.sectionKey === 'gifts') ?? null;
+
+    const tabs: Array<{ id: EditorTab; label: string; icon: React.ReactNode }> = [
+        { id: 'info', label: 'Info & Tema', icon: <Palette className="h-3.5 w-3.5" /> },
+        { id: 'teks', label: 'Isi Teks', icon: <Type className="h-3.5 w-3.5" /> },
+        { id: 'jadwal', label: `Jadwal (${events.length})`, icon: <Calendar className="h-3.5 w-3.5" /> },
+        { id: 'foto', label: `Foto (${galleries.length})`, icon: <Camera className="h-3.5 w-3.5" /> },
+        { id: 'hadiah', label: `Hadiah (${gifts.length})`, icon: <Gift className="h-3.5 w-3.5" /> },
+    ];
 
     return (
-        <div className="space-y-4 pb-24">
-            <div className="sticky top-14 z-20 -mx-4 border-b border-cream-300 bg-white px-4 py-2.5 lg:top-16 lg:-mx-8 lg:px-8 dark:border-zinc-800 dark:bg-[#141418]">
-                <div className="flex items-center justify-between gap-2 pb-2">
-                    <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto">
-                        <button
-                            type="button"
-                            onClick={() => setOpenSheet('themeInfo')}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-crimson-50 px-3 py-1.5 text-xs font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300"
-                        >
-                            <Palette className="h-3.5 w-3.5" />
-                            <span>{currentTheme?.name || 'Tema'}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setOpenSheet('music')}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cream-200 px-3 py-1.5 text-xs font-medium text-cocoa-800 dark:bg-zinc-800 dark:text-zinc-200"
-                        >
-                            <Music className="h-3.5 w-3.5" />
-                            <span>Musik</span>
-                        </button>
-                        <Link
-                            href={`/invitations/${invitation.id}/guests`}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cream-200 px-3 py-1.5 text-xs font-medium text-cocoa-800 dark:bg-zinc-800 dark:text-zinc-200"
-                        >
-                            <Users className="h-3.5 w-3.5" />
-                            <span>Tamu &amp; QR</span>
-                        </Link>
+        <div className="mx-auto max-w-3xl space-y-4">
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-semibold text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
+                            {STATUS_BADGE[invitation.status] || invitation.status}
+                        </span>
+                        <span className="text-xs text-cocoa-500 dark:text-zinc-400">
+                            Tema: <strong className="text-cocoa-800 dark:text-zinc-200">{currentTheme?.name || '-'}</strong>
+                        </span>
+                    </div>
+                    <div className="mt-1 truncate text-xs text-cocoa-500 dark:text-zinc-400">
+                        Tautan: /{slug || invitation.slug}
                     </div>
                 </div>
 
-                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-                    {sections.map((sec, idx) => (
-                        <button
-                            key={sec.sectionKey}
-                            type="button"
-                            onClick={() => jumpToSlide(sec.sectionKey)}
-                            className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                                activeSlideKey === sec.sectionKey
-                                    ? 'bg-crimson-700 text-white'
-                                    : sec.isEnabled
-                                      ? 'bg-cream-200/70 text-cocoa-700 dark:bg-zinc-900 dark:text-zinc-300'
-                                      : 'bg-cream-200/40 text-cocoa-400 line-through dark:bg-zinc-900/50 dark:text-zinc-600'
-                            }`}
-                        >
-                            {idx + 1}. {sec.title}
-                        </button>
-                    ))}
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/invitations/${invitation.id}/guests`} className="ui-btn ui-btn-secondary ui-btn-sm">
+                        <Users className="h-3.5 w-3.5" />
+                        <span>Tamu &amp; QR</span>
+                    </Link>
+                    <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Pratinjau</span>
+                    </a>
+                    {invitation.status !== 'active' && (
+                        <Link href={`/orders/create/${invitation.id}`} className="ui-btn ui-btn-primary ui-btn-sm">
+                            Aktifkan
+                        </Link>
+                    )}
                 </div>
+            </div>
+
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${
+                            activeTab === tab.id
+                                ? 'bg-crimson-700 text-white shadow-sm'
+                                : 'bg-white text-cocoa-700 ring-1 ring-cream-300 hover:bg-crimson-50 dark:bg-[#17171c] dark:text-zinc-300 dark:ring-zinc-800'
+                        }`}
+                    >
+                        {tab.icon}
+                        <span>{tab.label}</span>
+                    </button>
+                ))}
             </div>
 
             {(statusMsg || errorMsg) && (
                 <div
-                    className={`mx-auto max-w-[430px] rounded-xl px-4 py-2.5 text-xs font-medium ${
+                    className={`rounded-xl px-4 py-2.5 text-xs font-medium ${
                         errorMsg
                             ? 'bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-200'
                             : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
@@ -419,49 +437,122 @@ export function InvitationEditorClient({
                 </div>
             )}
 
-            <div className="mx-auto max-w-[430px]">
-                <p className="mb-3 text-center text-[11px] text-cocoa-500 dark:text-zinc-400">
-                    Ketuk langsung teks di dalam kartu untuk mengubah, atau ketuk Foto untuk atur slideshow tiap halaman.
-                </p>
+            {activeTab === 'info' && (
+                <div className="space-y-4">
+                    <div className="ui-card space-y-4 p-4 sm:p-5">
+                        <div>
+                            <h2 className="text-sm font-semibold">Informasi Utama</h2>
+                            <p className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                Ubah judul acara, alamat tautan undangan, tanggal acara, dan desain tema.
+                            </p>
+                        </div>
 
-                <div className={`${currentTheme?.styleToken || 'theme-crimson-ribbon'} space-y-5`}>
-                    {sections.map((sec, sIdx) => {
+                        <div className="grid gap-3.5 sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                                <label className="ui-label">Judul Undangan</label>
+                                <input
+                                    value={title}
+                                    onChange={(e) => {
+                                        setTitle(e.target.value);
+                                        updateSectionField('cover', 'heading', e.target.value);
+                                    }}
+                                    className="ui-input mt-1"
+                                    placeholder="Misal: Singgih & Dewi"
+                                />
+                            </div>
+                            <div>
+                                <label className="ui-label">Alamat Tautan (Slug)</label>
+                                <input value={slug} onChange={(e) => setSlug(e.target.value)} className="ui-input mt-1" placeholder="singgih-dewi" />
+                            </div>
+                            <div>
+                                <label className="ui-label">Tanggal Acara Utama</label>
+                                <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="ui-input mt-1" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="ui-label">Tema Undangan</label>
+                            <select
+                                value={themeId}
+                                onChange={(e) => setThemeId(Number(e.target.value))}
+                                className="ui-input ui-select mt-1"
+                            >
+                                {themes.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {t.name}{typeof t.basePrice === 'number' ? ` (${formatRupiah(t.basePrice)})` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="ui-card space-y-4 p-4 sm:p-5">
+                        <div className="flex items-center gap-2">
+                            <Music className="h-4 w-4 text-crimson-700 dark:text-crimson-400" />
+                            <div>
+                                <h2 className="text-sm font-semibold">Musik Latar</h2>
+                                <p className="text-xs text-cocoa-500 dark:text-zinc-400">
+                                    Pilih dari koleksi musik atau tempel tautan YouTube (hanya audio yang diputar).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-3.5 sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                                <label className="ui-label">Koleksi Musik</label>
+                                <select value={musicTrackId} onChange={(e) => setMusicTrackId(e.target.value)} className="ui-input ui-select mt-1">
+                                    <option value="">Tanpa musik koleksi</option>
+                                    {musicTracks.map((tr) => (
+                                        <option key={tr.id} value={tr.id}>{tr.title} — {tr.artist}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="ui-label">Atau Tautan YouTube</label>
+                                <input value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtu.be/..." className="ui-input mt-1" />
+                            </div>
+                            <div>
+                                <label className="ui-label">Mulai di Detik ke</label>
+                                <input type="number" min={0} value={ytSeconds} onChange={(e) => setYtSeconds(e.target.value)} className="ui-input mt-1" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {activeTab === 'teks' && (
+                <div className="space-y-3">
+                    <p className="text-xs text-cocoa-500 dark:text-zinc-400">
+                        Ketuk salah satu bagian di bawah untuk mengubah tulisan atau menyembunyikan halaman yang tidak dipakai.
+                    </p>
+
+                    {sections.map((sec, idx) => {
                         const c = sec.contentJson || {};
-                        const media = resolveEditorBackdrop(sec, sIdx);
+                        const isOpen = expandedKey === sec.sectionKey;
                         const customCount = (c.bg_photos || '').split(',').map((u) => u.trim()).filter(Boolean).length;
-                        const bgBadge =
-                            c.bg_mode === 'none'
-                                ? 'Polos'
-                                : c.bg_mode === 'custom' && customCount > 0
-                                  ? `${customCount} Foto`
-                                  : `Auto (${media.photos.length})`;
+                        const bgBadge = c.bg_mode === 'none' ? 'Polos' : c.bg_mode === 'custom' && customCount > 0 ? `${customCount} Foto` : 'Otomatis';
 
                         return (
-                            <div
-                                key={sec.sectionKey}
-                                ref={(el) => {
-                                    slideRefs.current[sec.sectionKey] = el;
-                                }}
-                                onClick={() => setActiveSlideKey(sec.sectionKey)}
-                                className={`overflow-hidden rounded-3xl shadow-xl ring-1 transition ${
-                                    activeSlideKey === sec.sectionKey
-                                        ? 'ring-2 ring-crimson-700'
-                                        : 'ring-black/10 dark:ring-white/10'
-                                } ${!sec.isEnabled ? 'opacity-55' : ''}`}
-                            >
-                                <div className="flex items-center justify-between gap-2 bg-[#141418] px-3.5 py-2 text-[11px] text-white">
-                                    <span className="truncate font-semibold">
-                                        {sIdx + 1}. {sec.title}
-                                    </span>
+                            <div key={sec.sectionKey} className={`ui-card overflow-hidden ${!sec.isEnabled ? 'opacity-70' : ''}`}>
+                                <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setExpandedKey(isOpen ? '' : sec.sectionKey)}
+                                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                                    >
+                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson-50 text-[11px] font-semibold text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
+                                            {idx + 1}
+                                        </span>
+                                        <span className="truncate text-sm font-semibold">{sec.title}</span>
+                                        <ChevronDown className={`h-4 w-4 shrink-0 text-cocoa-400 transition ${isOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+
                                     <div className="flex shrink-0 items-center gap-1.5">
                                         {sec.sectionKey !== 'cover' && (
                                             <button
                                                 type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setPhotoSheetKey(sec.sectionKey);
-                                                }}
-                                                className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-white/25"
+                                                onClick={() => setPhotoSheetKey(sec.sectionKey)}
+                                                className="inline-flex items-center gap-1 rounded-full bg-cream-200 px-2.5 py-1 text-[11px] font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300"
                                             >
                                                 <Layers className="h-3 w-3" />
                                                 <span>{bgBadge}</span>
@@ -470,12 +561,11 @@ export function InvitationEditorClient({
                                         {sec.sectionKey !== 'cover' && (
                                             <button
                                                 type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    toggleSection(sec.sectionKey);
-                                                }}
-                                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                                                    sec.isEnabled ? 'bg-emerald-600/90 text-white' : 'bg-zinc-700 text-zinc-300'
+                                                onClick={() => toggleSection(sec.sectionKey)}
+                                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                                                    sec.isEnabled
+                                                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                        : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
                                                 }`}
                                             >
                                                 {sec.isEnabled ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -485,358 +575,168 @@ export function InvitationEditorClient({
                                     </div>
                                 </div>
 
-                                {sec.sectionKey === 'cover' ? (
-                                    <div className="relative min-h-[460px] flex flex-col justify-between overflow-hidden bg-zinc-900 px-5 py-7 text-center text-white">
-                                        {coverUrl && (
-                                            <img src={coverUrl} alt="Sampul" className="absolute inset-0 h-full w-full object-cover" />
+                                {isOpen && (
+                                    <div className="space-y-3 border-t border-cream-300 p-4 sm:p-5 dark:border-zinc-800">
+                                        {sec.sectionKey === 'cover' && (
+                                            <>
+                                                <div>
+                                                    <label className="ui-label">Judul Sampul</label>
+                                                    <input
+                                                        value={c.heading ?? title}
+                                                        onChange={(e) => {
+                                                            setTitle(e.target.value);
+                                                            updateSectionField('cover', 'heading', e.target.value);
+                                                        }}
+                                                        className="ui-input mt-1"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Subjudul / Tanggal Singkat</label>
+                                                    <input
+                                                        value={c.subheading ?? ''}
+                                                        onChange={(e) => updateSectionField('cover', 'subheading', e.target.value)}
+                                                        placeholder="Misal: Minggu, 25 Desember 2026"
+                                                        className="ui-input mt-1"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Kalimat Pembuka</label>
+                                                    <textarea
+                                                        rows={2}
+                                                        value={c.body ?? ''}
+                                                        onChange={(e) => updateSectionField('cover', 'body', e.target.value)}
+                                                        className="ui-input ui-textarea mt-1"
+                                                    />
+                                                </div>
+                                            </>
                                         )}
-                                        <div className="inv-cover-scrim absolute inset-0" />
-                                        <div className="relative z-10 flex justify-center">
-                                            <div className="rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white">
-                                                <ImageCropperInput
-                                                    label=""
-                                                    defaultAspect="9:16"
-                                                    onCropped={uploadCover}
-                                                    buttonLabel="Ganti Foto Sampul"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="relative z-10 space-y-2.5">
-                                            <input
-                                                value={c.heading ?? title}
-                                                onChange={(e) => {
-                                                    setTitle(e.target.value);
-                                                    updateSectionField('cover', 'heading', e.target.value);
-                                                }}
-                                                placeholder="Judul Sampul"
-                                                className="w-full rounded-xl border border-dashed border-white/35 bg-black/25 px-3 py-2 text-center text-3xl font-bold text-white outline-none focus:border-white"
-                                            />
-                                            <input
-                                                value={c.subheading ?? ''}
-                                                onChange={(e) => updateSectionField('cover', 'subheading', e.target.value)}
-                                                placeholder="Tanggal atau subjudul acara"
-                                                className="w-full rounded-lg border border-dashed border-white/25 bg-black/20 px-3 py-1.5 text-center text-xs text-white/95 outline-none focus:border-white"
-                                            />
-                                            <div className="mx-auto max-w-[240px] rounded-xl bg-white/95 px-4 py-2 text-zinc-900 shadow-lg">
-                                                <div className="text-[10px] text-zinc-500">Contoh Tamu</div>
-                                                <div className="text-xs font-semibold">Budi Santoso</div>
-                                            </div>
-                                            <textarea
-                                                value={c.body ?? ''}
-                                                onChange={(e) => updateSectionField('cover', 'body', e.target.value)}
-                                                rows={2}
-                                                placeholder="Kalimat pembuka undangan..."
-                                                className="w-full resize-none rounded-lg border border-dashed border-white/25 bg-black/20 px-3 py-1.5 text-center text-xs text-white/90 outline-none focus:border-white"
-                                            />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="inv-canvas relative min-h-[260px] overflow-hidden px-5 py-8">
-                                        <SlidePhotoBackdrop
-                                            photos={media.photos}
-                                            scrimClass="inv-slide-photo-scrim-light"
-                                            transitionStyle={media.transition}
-                                            featherTop={false}
-                                            featherBottom={false}
-                                        />
 
                                         {sec.sectionKey === 'quote' && (
-                                            <div className="inv-surface relative z-10 space-y-2.5 rounded-2xl p-5 text-center shadow-lg">
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('quote', 'heading', e.target.value)}
-                                                    placeholder="Judul kutipan (opsional)"
-                                                    className="inv-accent-text w-full rounded-lg border border-dashed border-transparent px-2 py-1 text-center text-xs font-semibold uppercase outline-none focus:border-crimson-500"
-                                                />
-                                                <textarea
-                                                    value={c.body ?? ''}
-                                                    onChange={(e) => updateSectionField('quote', 'body', e.target.value)}
-                                                    rows={3}
-                                                    placeholder="Ketuk di sini untuk tulis ayat, kutipan, atau kalimat pembuka..."
-                                                    className="w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-2.5 py-2 text-center text-xs leading-relaxed outline-none focus:border-crimson-600"
-                                                />
-                                                <input
-                                                    value={c.subheading ?? ''}
-                                                    onChange={(e) => updateSectionField('quote', 'subheading', e.target.value)}
-                                                    placeholder="Sumber (mis. QS. Ar-Rum: 21)"
-                                                    className="inv-accent-text w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-xs font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                            </div>
+                                            <>
+                                                <div>
+                                                    <label className="ui-label">Judul Kutipan (opsional)</label>
+                                                    <input value={c.heading ?? ''} onChange={(e) => updateSectionField('quote', 'heading', e.target.value)} className="ui-input mt-1" />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Isi Kutipan / Ayat</label>
+                                                    <textarea rows={3} value={c.body ?? ''} onChange={(e) => updateSectionField('quote', 'body', e.target.value)} className="ui-input ui-textarea mt-1" />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Sumber Kutipan</label>
+                                                    <input value={c.subheading ?? ''} onChange={(e) => updateSectionField('quote', 'subheading', e.target.value)} placeholder="Misal: QS. Ar-Rum: 21" className="ui-input mt-1" />
+                                                </div>
+                                            </>
                                         )}
 
                                         {sec.sectionKey === 'hosts' && (
-                                            <div className="inv-surface relative z-10 space-y-4 rounded-2xl p-5 text-center shadow-lg">
-                                                <textarea
-                                                    value={c.body ?? ''}
-                                                    onChange={(e) => updateSectionField('hosts', 'body', e.target.value)}
-                                                    rows={2}
-                                                    placeholder="Kalimat pengantar profil..."
-                                                    className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-xs outline-none focus:border-crimson-600"
-                                                />
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div className="space-y-1.5">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setOpenSheet('hostPhoto1')}
-                                                            className="relative mx-auto block aspect-[3/4] w-24 overflow-hidden rounded-2xl bg-black/10 ring-1 ring-black/15"
-                                                        >
-                                                            {c.primary_photo || allPhotoOptions[0]?.url ? (
-                                                                <img src={c.primary_photo || allPhotoOptions[0]?.url} alt="Foto 1" className="h-full w-full object-cover" />
-                                                            ) : (
-                                                                <span className="flex h-full items-center justify-center text-[10px]">Pilih Foto</span>
-                                                            )}
-                                                            <span className="absolute right-1 bottom-1 left-1 rounded-full bg-black/70 py-0.5 text-[9px] font-medium text-white">
-                                                                Ubah Foto
-                                                            </span>
-                                                        </button>
-                                                        <input
-                                                            value={c.primary_name ?? ''}
-                                                            onChange={(e) => updateSectionField('hosts', 'primary_name', e.target.value)}
-                                                            placeholder="Nama Pertama"
-                                                            className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-1.5 py-1 text-center text-sm font-semibold outline-none focus:border-crimson-600"
-                                                        />
-                                                        <textarea
-                                                            value={c.primary_detail ?? ''}
-                                                            onChange={(e) => updateSectionField('hosts', 'primary_detail', e.target.value)}
-                                                            rows={2}
-                                                            placeholder="Putra/Putri dari..."
-                                                            className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-1.5 py-1 text-center text-[11px] outline-none focus:border-crimson-600"
-                                                        />
+                                            <>
+                                                <div>
+                                                    <label className="ui-label">Kalimat Pengantar</label>
+                                                    <textarea rows={2} value={c.body ?? ''} onChange={(e) => updateSectionField('hosts', 'body', e.target.value)} className="ui-input ui-textarea mt-1" />
+                                                </div>
+                                                <div className="grid gap-4 sm:grid-cols-2">
+                                                    <div className="space-y-2 rounded-2xl border border-cream-300 p-3.5 dark:border-zinc-800">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-cream-200 dark:bg-zinc-800">
+                                                                {(c.primary_photo || allPhotoOptions[0]?.url) && (
+                                                                    <img src={c.primary_photo || allPhotoOptions[0]?.url} alt="Foto 1" className="h-full w-full object-cover" />
+                                                                )}
+                                                            </div>
+                                                            <button type="button" onClick={() => setHostPhotoPicker('primary_photo')} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                                                Pilih Foto 1
+                                                            </button>
+                                                        </div>
+                                                        <input value={c.primary_name ?? ''} onChange={(e) => updateSectionField('hosts', 'primary_name', e.target.value)} placeholder="Nama Pertama" className="ui-input" />
+                                                        <textarea rows={2} value={c.primary_detail ?? ''} onChange={(e) => updateSectionField('hosts', 'primary_detail', e.target.value)} placeholder="Putra/Putri dari..." className="ui-input ui-textarea" />
                                                     </div>
 
-                                                    <div className="space-y-1.5">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setOpenSheet('hostPhoto2')}
-                                                            className="relative mx-auto block aspect-[3/4] w-24 overflow-hidden rounded-2xl bg-black/10 ring-1 ring-black/15"
-                                                        >
-                                                            {c.secondary_photo || allPhotoOptions[1]?.url || allPhotoOptions[0]?.url ? (
-                                                                <img src={c.secondary_photo || allPhotoOptions[1]?.url || allPhotoOptions[0]?.url} alt="Foto 2" className="h-full w-full object-cover" />
-                                                            ) : (
-                                                                <span className="flex h-full items-center justify-center text-[10px]">Pilih Foto</span>
-                                                            )}
-                                                            <span className="absolute right-1 bottom-1 left-1 rounded-full bg-black/70 py-0.5 text-[9px] font-medium text-white">
-                                                                Ubah Foto
-                                                            </span>
-                                                        </button>
-                                                        <input
-                                                            value={c.secondary_name ?? ''}
-                                                            onChange={(e) => updateSectionField('hosts', 'secondary_name', e.target.value)}
-                                                            placeholder="Nama Kedua"
-                                                            className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-1.5 py-1 text-center text-sm font-semibold outline-none focus:border-crimson-600"
-                                                        />
-                                                        <textarea
-                                                            value={c.secondary_detail ?? ''}
-                                                            onChange={(e) => updateSectionField('hosts', 'secondary_detail', e.target.value)}
-                                                            rows={2}
-                                                            placeholder="Putri/Putra dari..."
-                                                            className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-1.5 py-1 text-center text-[11px] outline-none focus:border-crimson-600"
-                                                        />
+                                                    <div className="space-y-2 rounded-2xl border border-cream-300 p-3.5 dark:border-zinc-800">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-cream-200 dark:bg-zinc-800">
+                                                                {(c.secondary_photo || allPhotoOptions[1]?.url || allPhotoOptions[0]?.url) && (
+                                                                    <img src={c.secondary_photo || allPhotoOptions[1]?.url || allPhotoOptions[0]?.url} alt="Foto 2" className="h-full w-full object-cover" />
+                                                                )}
+                                                            </div>
+                                                            <button type="button" onClick={() => setHostPhotoPicker('secondary_photo')} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                                                Pilih Foto 2
+                                                            </button>
+                                                        </div>
+                                                        <input value={c.secondary_name ?? ''} onChange={(e) => updateSectionField('hosts', 'secondary_name', e.target.value)} placeholder="Nama Kedua (jika ada)" className="ui-input" />
+                                                        <textarea rows={2} value={c.secondary_detail ?? ''} onChange={(e) => updateSectionField('hosts', 'secondary_detail', e.target.value)} placeholder="Putra/Putri dari..." className="ui-input ui-textarea" />
                                                     </div>
                                                 </div>
-                                            </div>
-                                        )}
-
-                                        {sec.sectionKey === 'events' && (
-                                            <div className="inv-surface relative z-10 space-y-3 rounded-2xl p-5 shadow-lg">
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('events', 'heading', e.target.value)}
-                                                    placeholder="Judul Rangkaian Acara"
-                                                    className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-lg font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                {events.length === 0 ? (
-                                                    <div className="inv-tint rounded-xl p-4 text-center text-xs">
-                                                        Belum ada jadwal sesi. Tambahkan akad, resepsi, atau acara utama di bawah.
-                                                    </div>
-                                                ) : (
-                                                    <div className="space-y-2.5">
-                                                        {events.map((ev) => (
-                                                            <div key={ev.id} className="inv-tint flex items-start justify-between gap-2 rounded-xl p-3 text-xs">
-                                                                <div className="min-w-0">
-                                                                    <div className="font-semibold">{ev.name}</div>
-                                                                    <div className="inv-muted mt-0.5 tabular-nums">
-                                                                        {ev.eventDate} | {ev.startTime}{ev.endTime ? ` - ${ev.endTime}` : ''}
-                                                                    </div>
-                                                                    <div className="mt-1 flex items-center gap-1 font-medium">
-                                                                        <MapPin className="h-3 w-3 shrink-0" />
-                                                                        <span className="truncate">{ev.venueName}</span>
-                                                                    </div>
-                                                                </div>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => removeItem('event', ev.id)}
-                                                                    aria-label="Hapus jadwal"
-                                                                    className="shrink-0 rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                                                                >
-                                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                                </button>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setOpenSheet('addEvent')}
-                                                    className="inv-accent-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
-                                                >
-                                                    <CalendarPlus className="h-4 w-4" />
-                                                    <span>Tambah Jadwal &amp; Lokasi</span>
-                                                </button>
-                                            </div>
+                                            </>
                                         )}
 
                                         {sec.sectionKey === 'story' && (
-                                            <div className="inv-surface relative z-10 space-y-2.5 rounded-2xl p-5 shadow-lg">
-                                                <input
-                                                    value={c.subheading ?? ''}
-                                                    onChange={(e) => updateSectionField('story', 'subheading', e.target.value)}
-                                                    placeholder="Tahun / Subjudul singkat"
-                                                    className="inv-accent-text w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-xs font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('story', 'heading', e.target.value)}
-                                                    placeholder="Judul Cerita"
-                                                    className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-lg font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                <textarea
-                                                    value={c.body ?? ''}
-                                                    onChange={(e) => updateSectionField('story', 'body', e.target.value)}
-                                                    rows={4}
-                                                    placeholder="Tulis cerita perjalanan singkat..."
-                                                    className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-2.5 py-2 text-xs leading-relaxed outline-none focus:border-crimson-600"
-                                                />
-                                            </div>
+                                            <>
+                                                <div>
+                                                    <label className="ui-label">Tahun / Subjudul</label>
+                                                    <input value={c.subheading ?? ''} onChange={(e) => updateSectionField('story', 'subheading', e.target.value)} placeholder="Misal: 2021 - 2026" className="ui-input mt-1" />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Judul Cerita</label>
+                                                    <input value={c.heading ?? ''} onChange={(e) => updateSectionField('story', 'heading', e.target.value)} className="ui-input mt-1" />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Isi Cerita</label>
+                                                    <textarea rows={4} value={c.body ?? ''} onChange={(e) => updateSectionField('story', 'body', e.target.value)} className="ui-input ui-textarea mt-1" />
+                                                </div>
+                                            </>
                                         )}
 
-                                        {sec.sectionKey === 'gallery' && (
-                                            <div className="inv-surface relative z-10 space-y-3 rounded-2xl p-5 shadow-lg">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <input
-                                                        value={c.heading ?? ''}
-                                                        onChange={(e) => updateSectionField('gallery', 'heading', e.target.value)}
-                                                        placeholder="Judul Galeri"
-                                                        className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-base font-semibold outline-none focus:border-crimson-600"
-                                                    />
-                                                    <span className="shrink-0 rounded-full bg-crimson-50 px-2.5 py-1 text-[10px] font-semibold text-crimson-700 tabular-nums">
-                                                        {galleries.length}{invitation.maxGalleryPhotos ? `/${invitation.maxGalleryPhotos}` : ''}
-                                                    </span>
+                                        {(sec.sectionKey === 'events' || sec.sectionKey === 'gallery' || sec.sectionKey === 'rsvp' || sec.sectionKey === 'wishes') && (
+                                            <div className="space-y-3">
+                                                <div>
+                                                    <label className="ui-label">Judul Bagian</label>
+                                                    <input value={c.heading ?? ''} onChange={(e) => updateSectionField(sec.sectionKey, 'heading', e.target.value)} className="ui-input mt-1" />
                                                 </div>
-
-                                                {galleries.length > 0 && (
-                                                    <div className="grid grid-cols-3 gap-2">
-                                                        {galleries.map((g, gIdx) => (
-                                                            <div key={g.id} className="relative overflow-hidden rounded-xl">
-                                                                <img src={g.imageUrl} alt={g.caption || `Foto ${gIdx + 1}`} className="aspect-[4/5] w-full object-cover" />
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => removeItem('gallery', g.id)}
-                                                                    aria-label="Hapus foto"
-                                                                    className="absolute top-1 right-1 rounded-full bg-black/75 p-1 text-white"
-                                                                >
-                                                                    <X className="h-3 w-3" />
-                                                                </button>
-                                                            </div>
-                                                        ))}
-                                                    </div>
+                                                {sec.sectionKey === 'events' && (
+                                                    <button type="button" onClick={() => setActiveTab('jadwal')} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                                        Kelola Daftar Jadwal &amp; Lokasi →
+                                                    </button>
                                                 )}
-
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <label className="inv-accent-btn inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold">
-                                                        <ImagePlus className="h-3.5 w-3.5" />
-                                                        <span>{uploadingBatch ? 'Mengunggah...' : 'Banyak Foto'}</span>
-                                                        <input type="file" accept="image/*" multiple onChange={uploadGalleryBatch} disabled={uploadingBatch} className="hidden" />
-                                                    </label>
-                                                    <div className="flex items-center justify-center">
-                                                        <ImageCropperInput label="" defaultAspect="4:5" onCropped={uploadGallery} buttonLabel="Crop 1 Foto" />
-                                                    </div>
-                                                </div>
+                                                {sec.sectionKey === 'gallery' && (
+                                                    <button type="button" onClick={() => setActiveTab('foto')} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                                        Kelola Foto Galeri →
+                                                    </button>
+                                                )}
+                                                {sec.sectionKey === 'rsvp' && (
+                                                    <p className="text-xs text-cocoa-500 dark:text-zinc-400">
+                                                        Tamu mengisi status kehadiran dan jumlah tamu, lalu otomatis mendapat kode QR check-in.
+                                                    </p>
+                                                )}
+                                                {sec.sectionKey === 'wishes' && (
+                                                    <p className="text-xs text-cocoa-500 dark:text-zinc-400">
+                                                        Menampilkan ucapan &amp; doa dari tamu (1 penerima dapat mengirim 1 ucapan).
+                                                    </p>
+                                                )}
                                             </div>
                                         )}
 
                                         {sec.sectionKey === 'gifts' && (
-                                            <div className="inv-surface relative z-10 space-y-3 rounded-2xl p-5 shadow-lg">
-                                                <textarea
-                                                    value={c.body ?? ''}
-                                                    onChange={(e) => updateSectionField('gifts', 'body', e.target.value)}
-                                                    rows={2}
-                                                    placeholder="Kalimat pengantar tanda kasih..."
-                                                    className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-xs outline-none focus:border-crimson-600"
-                                                />
-                                                {gifts.map((g) => (
-                                                    <div key={g.id} className="inv-tint flex items-center justify-between gap-2 rounded-xl p-3 text-xs">
-                                                        <div className="min-w-0">
-                                                            <div className="font-semibold">{g.providerName}</div>
-                                                            <div className="tabular-nums">{g.accountNumber}</div>
-                                                            <div className="inv-muted">a.n. {g.accountHolder}</div>
-                                                        </div>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => removeItem('gift', g.id)}
-                                                            aria-label="Hapus tanda kasih"
-                                                            className="shrink-0 rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                                                        >
-                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                        </button>
-                                                    </div>
-                                                ))}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setOpenSheet('addGift')}
-                                                    className="inv-accent-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
-                                                >
-                                                    <Gift className="h-4 w-4" />
-                                                    <span>Tambah Rekening / Hadiah</span>
+                                            <div className="space-y-3">
+                                                <div>
+                                                    <label className="ui-label">Kalimat Pengantar Tanda Kasih</label>
+                                                    <textarea rows={2} value={c.body ?? ''} onChange={(e) => updateSectionField('gifts', 'body', e.target.value)} className="ui-input ui-textarea mt-1" />
+                                                </div>
+                                                <button type="button" onClick={() => setActiveTab('hadiah')} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                                    Kelola Daftar Rekening &amp; Hadiah →
                                                 </button>
                                             </div>
                                         )}
 
-                                        {sec.sectionKey === 'rsvp' && (
-                                            <div className="inv-surface relative z-10 space-y-3 rounded-2xl p-5 text-center shadow-lg">
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('rsvp', 'heading', e.target.value)}
-                                                    placeholder="Judul Konfirmasi Kehadiran"
-                                                    className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-base font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                <div className="inv-tint rounded-xl p-3 text-xs opacity-80">
-                                                    Tamu mengisi status hadir, jumlah tamu hadir, dan mendapat QR Check-in (sesuai paket).
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {sec.sectionKey === 'wishes' && (
-                                            <div className="inv-surface relative z-10 space-y-3 rounded-2xl p-5 text-center shadow-lg">
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('wishes', 'heading', e.target.value)}
-                                                    placeholder="Judul Ucapan & Doa"
-                                                    className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-base font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                <div className="inv-tint rounded-xl p-3 text-xs opacity-80">
-                                                    Bagian terpisah khusus ucapan dan doa tamu (1 penerima hanya bisa mengirim 1 ucapan).
-                                                </div>
-                                            </div>
-                                        )}
-
                                         {sec.sectionKey === 'closing' && (
-                                            <div className="inv-surface relative z-10 space-y-2.5 rounded-2xl p-5 text-center shadow-lg">
-                                                <input
-                                                    value={c.heading ?? ''}
-                                                    onChange={(e) => updateSectionField('closing', 'heading', e.target.value)}
-                                                    placeholder="Terima Kasih"
-                                                    className="w-full rounded-lg border border-dashed border-black/15 bg-transparent px-2 py-1 text-center text-xl font-semibold outline-none focus:border-crimson-600"
-                                                />
-                                                <textarea
-                                                    value={c.body ?? ''}
-                                                    onChange={(e) => updateSectionField('closing', 'body', e.target.value)}
-                                                    rows={3}
-                                                    placeholder="Kalimat penutup..."
-                                                    className="inv-muted w-full resize-none rounded-lg border border-dashed border-black/15 bg-transparent px-2.5 py-2 text-center text-xs outline-none focus:border-crimson-600"
-                                                />
-                                            </div>
+                                            <>
+                                                <div>
+                                                    <label className="ui-label">Judul Penutup</label>
+                                                    <input value={c.heading ?? ''} onChange={(e) => updateSectionField('closing', 'heading', e.target.value)} placeholder="Terima Kasih" className="ui-input mt-1" />
+                                                </div>
+                                                <div>
+                                                    <label className="ui-label">Kalimat Penutup</label>
+                                                    <textarea rows={3} value={c.body ?? ''} onChange={(e) => updateSectionField('closing', 'body', e.target.value)} className="ui-input ui-textarea mt-1" />
+                                                </div>
+                                            </>
                                         )}
                                     </div>
                                 )}
@@ -844,17 +744,223 @@ export function InvitationEditorClient({
                         );
                     })}
                 </div>
+            )}
+
+            {activeTab === 'jadwal' && (
+                <div className="space-y-4">
+                    <div className="ui-card divide-y divide-cream-300 overflow-hidden dark:divide-zinc-800">
+                        <div className="px-4 py-3.5 sm:px-5">
+                            <h2 className="text-sm font-semibold">Jadwal Acara ({events.length})</h2>
+                        </div>
+                        {events.length === 0 ? (
+                            <div className="px-4 py-8 text-center text-xs text-cocoa-500 dark:text-zinc-400">
+                                Belum ada jadwal sesi. Tambahkan jadwal akad, resepsi, atau acara utama di bawah.
+                            </div>
+                        ) : (
+                            events.map((ev) => (
+                                <div key={ev.id} className="flex items-start justify-between gap-3 px-4 py-3.5 text-xs sm:px-5">
+                                    <div className="min-w-0 space-y-1">
+                                        <div className="text-sm font-semibold">{ev.name}</div>
+                                        <div className="tabular-nums text-cocoa-600 dark:text-zinc-300">
+                                            {ev.eventDate} · {ev.startTime}{ev.endTime ? ` - ${ev.endTime}` : ''}
+                                        </div>
+                                        <div className="flex items-center gap-1 font-medium text-cocoa-800 dark:text-zinc-200">
+                                            <MapPin className="h-3.5 w-3.5 shrink-0 text-crimson-700 dark:text-crimson-400" />
+                                            <span>{ev.venueName}</span>
+                                        </div>
+                                        <div className="text-cocoa-500 dark:text-zinc-400">{ev.venueAddress}</div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => void removeItem('event', ev.id)}
+                                        aria-label="Hapus jadwal"
+                                        className="shrink-0 rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    <form onSubmit={addEvent} className="ui-card space-y-3 p-4 sm:p-5">
+                        <h3 className="text-sm font-semibold">Tambah Jadwal &amp; Lokasi Baru</h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <input value={evForm.name} onChange={(e) => setEvForm({ ...evForm, name: e.target.value })} required placeholder="Nama Sesi (mis. Akad Nikah)" className="ui-input" />
+                            <input type="date" value={evForm.eventDate} onChange={(e) => setEvForm({ ...evForm, eventDate: e.target.value })} required className="ui-input" />
+                            <div>
+                                <label className="ui-label">Jam Mulai</label>
+                                <input type="time" value={evForm.startTime} onChange={(e) => setEvForm({ ...evForm, startTime: e.target.value })} required className="ui-input mt-1" />
+                            </div>
+                            <div>
+                                <label className="ui-label">Jam Selesai</label>
+                                <input type="time" value={evForm.endTime} onChange={(e) => setEvForm({ ...evForm, endTime: e.target.value })} className="ui-input mt-1" />
+                            </div>
+                        </div>
+                        <input value={evForm.venueName} onChange={(e) => setEvForm({ ...evForm, venueName: e.target.value })} required placeholder="Nama Tempat / Gedung" className="ui-input" />
+                        <textarea value={evForm.venueAddress} onChange={(e) => setEvForm({ ...evForm, venueAddress: e.target.value })} required rows={2} placeholder="Alamat Lengkap" className="ui-input ui-textarea" />
+                        <input value={evForm.mapUrl} onChange={(e) => setEvForm({ ...evForm, mapUrl: e.target.value })} placeholder="Link Google Maps (mis. https://maps.app.goo.gl/... atau @lat,lng)" className="ui-input" />
+                        <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full sm:w-auto">
+                            <Plus className="h-4 w-4" />
+                            <span>Tambah Jadwal</span>
+                        </button>
+                    </form>
+                </div>
+            )}
+
+            {activeTab === 'foto' && (
+                <div className="space-y-4">
+                    <div className="ui-card space-y-4 p-4 sm:p-5">
+                        <h2 className="text-sm font-semibold">Sampul Utama &amp; Video Looping</h2>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-2.5 rounded-2xl border border-cream-300 p-3.5 dark:border-zinc-800">
+                                <div className="text-xs font-medium">Foto Sampul</div>
+                                <div className="flex items-center gap-3">
+                                    <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-200 dark:bg-zinc-800">
+                                        {coverUrl && <img src={coverUrl} alt="Sampul" className="h-full w-full object-cover" />}
+                                    </div>
+                                    <ImageCropperInput label="" defaultAspect="9:16" onCropped={uploadCover} buttonLabel="Crop & Ganti Foto" />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2.5 rounded-2xl border border-cream-300 p-3.5 dark:border-zinc-800">
+                                <div className="flex items-center gap-1.5 text-xs font-medium">
+                                    <Film className="h-3.5 w-3.5 text-crimson-700 dark:text-crimson-400" />
+                                    <span>Video Sampul Looping (Opsional)</span>
+                                </div>
+                                <p className="text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                    {coverVideoUrl ? 'Video sampul sudah terpasang.' : 'Format MP4 maksimal 20 MB untuk latar bergerak di pembuka.'}
+                                </p>
+                                <label className="ui-btn ui-btn-secondary ui-btn-sm inline-flex cursor-pointer items-center gap-1.5">
+                                    <Film className="h-3.5 w-3.5" />
+                                    <span>{uploadingVideo ? 'Mengunggah...' : coverVideoUrl ? 'Ganti Video MP4' : 'Unggah Video MP4'}</span>
+                                    <input type="file" accept="video/mp4,video/webm" onChange={uploadCoverVideo} disabled={uploadingVideo} className="hidden" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="ui-card space-y-4 p-4 sm:p-5">
+                        <div className="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 className="text-sm font-semibold">Galeri Foto ({galleries.length})</h2>
+                                <p className="text-xs text-cocoa-500 dark:text-zinc-400">Semua foto otomatis dikompresi agar ringan dibuka di HP tamu.</p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            <label className="ui-btn ui-btn-primary ui-btn-sm cursor-pointer">
+                                <ImagePlus className="h-4 w-4" />
+                                <span>{uploadingBatch ? 'Mengunggah...' : 'Unggah Banyak Foto'}</span>
+                                <input type="file" accept="image/*" multiple onChange={uploadGalleryBatch} disabled={uploadingBatch} className="hidden" />
+                            </label>
+                            <ImageCropperInput label="" defaultAspect="4:5" onCropped={uploadGallery} buttonLabel="Crop & Tambah 1 Foto" />
+                        </div>
+
+                        {galleries.length > 0 && (
+                            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                                {galleries.map((g, gIdx) => (
+                                    <div key={g.id} className="relative overflow-hidden rounded-xl bg-cream-200 dark:bg-zinc-800">
+                                        <img src={g.imageUrl} alt={g.caption || `Foto ${gIdx + 1}`} className="aspect-[4/5] w-full object-cover" />
+                                        <button
+                                            type="button"
+                                            onClick={() => void removeItem('gallery', g.id)}
+                                            aria-label="Hapus foto"
+                                            className="absolute top-1.5 right-1.5 rounded-full bg-black/75 p-1 text-white"
+                                        >
+                                            <X className="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {activeTab === 'hadiah' && (
+                <div className="space-y-4">
+                    <div className="ui-card space-y-3 p-4 sm:p-5">
+                        <label className="ui-label">Kalimat Pengantar Tanda Kasih</label>
+                        <textarea
+                            rows={2}
+                            value={giftsSec?.contentJson?.body ?? ''}
+                            onChange={(e) => updateSectionField('gifts', 'body', e.target.value)}
+                            placeholder="Doa restu Anda merupakan karunia terindah..."
+                            className="ui-input ui-textarea"
+                        />
+                    </div>
+
+                    <div className="ui-card divide-y divide-cream-300 overflow-hidden dark:divide-zinc-800">
+                        <div className="px-4 py-3.5 sm:px-5">
+                            <h2 className="text-sm font-semibold">Daftar Rekening &amp; Hadiah ({gifts.length})</h2>
+                        </div>
+                        {gifts.length === 0 ? (
+                            <div className="px-4 py-8 text-center text-xs text-cocoa-500 dark:text-zinc-400">
+                                Belum ada rekening atau alamat kado.
+                            </div>
+                        ) : (
+                            gifts.map((g) => (
+                                <div key={g.id} className="flex items-center justify-between gap-3 px-4 py-3.5 text-xs sm:px-5">
+                                    <div className="min-w-0 space-y-0.5">
+                                        <div className="text-sm font-semibold">{g.providerName}</div>
+                                        <div className="tabular-nums text-cocoa-700 dark:text-zinc-300">{g.accountNumber}</div>
+                                        <div className="text-cocoa-500 dark:text-zinc-400">a.n. {g.accountHolder}</div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => void removeItem('gift', g.id)}
+                                        aria-label="Hapus tanda kasih"
+                                        className="shrink-0 rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    <form onSubmit={addGift} className="ui-card space-y-3 p-4 sm:p-5">
+                        <h3 className="text-sm font-semibold">Tambah Rekening / Alamat Kado</h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <select value={giftForm.type} onChange={(e) => setGiftForm({ ...giftForm, type: e.target.value })} className="ui-input ui-select">
+                                <option value="bank">Transfer Bank</option>
+                                <option value="ewallet">E-Wallet</option>
+                                <option value="qris">QRIS</option>
+                                <option value="address">Alamat Kirim Kado</option>
+                            </select>
+                            <input value={giftForm.providerName} onChange={(e) => setGiftForm({ ...giftForm, providerName: e.target.value })} required placeholder="Bank BCA / GoPay / Rumah" className="ui-input" />
+                            <input value={giftForm.accountNumber} onChange={(e) => setGiftForm({ ...giftForm, accountNumber: e.target.value })} required placeholder="Nomor Rekening atau Alamat" className="ui-input" />
+                            <input value={giftForm.accountHolder} onChange={(e) => setGiftForm({ ...giftForm, accountHolder: e.target.value })} required placeholder="Atas Nama" className="ui-input" />
+                        </div>
+                        <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full sm:w-auto">
+                            <Plus className="h-4 w-4" />
+                            <span>Tambah Tanda Kasih</span>
+                        </button>
+                    </form>
+                </div>
+            )}
+
+            <div className="sticky bottom-3 z-20 flex items-center justify-between gap-2.5 rounded-2xl border border-cream-300 bg-white/95 p-3 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] backdrop-blur-md dark:border-zinc-700/80 dark:bg-[#1a1a20]/95">
+                <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm flex-1">
+                    <Save className="h-4 w-4" />
+                    <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+                </button>
+                <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm shrink-0">
+                    <Eye className="h-4 w-4" />
+                    <span>Pratinjau</span>
+                </a>
             </div>
 
             {activePhotoSec && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setPhotoSheetKey(null)}>
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={() => setPhotoSheetKey(null)}>
                     <div
-                        className="w-full max-w-md max-h-[85lvh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]"
+                        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl dark:bg-[#1a1a20]"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="mb-4 flex items-center justify-between border-b border-cream-300 pb-3 dark:border-zinc-800">
                             <div>
-                                <div className="text-[11px] font-semibold text-crimson-700 dark:text-crimson-400">Foto &amp; Slideshow</div>
+                                <div className="text-[11px] font-semibold text-crimson-700 dark:text-crimson-400">Latar Foto Halaman</div>
                                 <h3 className="text-sm font-semibold">{activePhotoSec.title}</h3>
                             </div>
                             <button type="button" onClick={() => setPhotoSheetKey(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
@@ -911,11 +1017,11 @@ export function InvitationEditorClient({
                                     {mode !== 'none' && (
                                         <div className="space-y-2">
                                             <div className="text-xs text-cocoa-500 dark:text-zinc-400">
-                                                Ketuk lebih dari 1 foto untuk slideshow bergantian di halaman ini:
+                                                Ketuk foto untuk dipilih di halaman ini (bisa pilih lebih dari 1 untuk slideshow):
                                             </div>
                                             {allPhotoOptions.length === 0 ? (
                                                 <div className="rounded-xl bg-crimson-50 p-3 text-xs text-cocoa-600 dark:bg-zinc-900 dark:text-zinc-400">
-                                                    Belum ada foto. Unggah foto dulu di bawah.
+                                                    Belum ada foto. Unggah foto dulu di tab Foto.
                                                 </div>
                                             ) : (
                                                 <div className="grid grid-cols-3 gap-2">
@@ -942,12 +1048,6 @@ export function InvitationEditorClient({
                                                     })}
                                                 </div>
                                             )}
-
-                                            <label className="ui-btn ui-btn-secondary ui-btn-sm mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5">
-                                                <Camera className="h-4 w-4" />
-                                                <span>{uploadingBatch ? 'Mengunggah...' : 'Unggah Foto Baru ke Galeri'}</span>
-                                                <input type="file" accept="image/*" multiple onChange={uploadGalleryBatch} disabled={uploadingBatch} className="hidden" />
-                                            </label>
                                         </div>
                                     )}
 
@@ -962,195 +1062,42 @@ export function InvitationEditorClient({
                 </div>
             )}
 
-            {(openSheet === 'hostPhoto1' || openSheet === 'hostPhoto2') && hostsSec && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setOpenSheet(null)}>
-                    <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
+            {hostPhotoPicker && hostsSec && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={() => setHostPhotoPicker(null)}>
+                    <div className="max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
                         <div className="mb-3 flex items-center justify-between">
-                            <h3 className="text-sm font-semibold">Pilih {openSheet === 'hostPhoto1' ? 'Foto Pertama' : 'Foto Kedua'}</h3>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
+                            <h3 className="text-sm font-semibold">Pilih {hostPhotoPicker === 'primary_photo' ? 'Foto Pertama' : 'Foto Kedua'}</h3>
+                            <button type="button" onClick={() => setHostPhotoPicker(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
                                 <X className="h-4 w-4" />
                             </button>
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
-                            {allPhotoOptions.map((photo) => {
-                                const field = openSheet === 'hostPhoto1' ? 'primary_photo' : 'secondary_photo';
-                                const selected = hostsSec.contentJson?.[field] === photo.url;
-                                return (
-                                    <button
-                                        key={photo.url}
-                                        type="button"
-                                        onClick={() => {
-                                            updateSectionField('hosts', field, photo.url);
-                                            setOpenSheet(null);
-                                        }}
-                                        className={`relative aspect-[3/4] overflow-hidden rounded-xl border-2 ${
-                                            selected ? 'border-crimson-700' : 'border-transparent'
-                                        }`}
-                                    >
-                                        <img src={photo.url} alt={photo.label} className="h-full w-full object-cover" />
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {openSheet === 'themeInfo' && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setOpenSheet(null)}>
-                    <div className="w-full max-w-md max-h-[85lvh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
-                        <div className="mb-4 flex items-center justify-between border-b border-cream-300 pb-3 dark:border-zinc-800">
-                            <h3 className="text-sm font-semibold">Tema &amp; Info Utama</h3>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
-                                <X className="h-4 w-4" />
-                            </button>
-                        </div>
-                        <div className="space-y-3.5">
-                            <div>
-                                <label className="ui-label">Pilih Tema Desain</label>
-                                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                    {themes.map((t) => (
+                        {allPhotoOptions.length === 0 ? (
+                            <p className="text-xs text-cocoa-500 dark:text-zinc-400">Belum ada foto di galeri atau sampul. Unggah foto dulu lewat tab Foto.</p>
+                        ) : (
+                            <div className="grid grid-cols-3 gap-2">
+                                {allPhotoOptions.map((photo) => {
+                                    const selected = hostsSec.contentJson?.[hostPhotoPicker] === photo.url;
+                                    return (
                                         <button
-                                            key={t.id}
+                                            key={photo.url}
                                             type="button"
-                                            onClick={() => setThemeId(t.id)}
-                                            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                                                themeId === t.id
-                                                    ? 'bg-crimson-700 text-white'
-                                                    : 'bg-crimson-50 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                            onClick={() => {
+                                                updateSectionField('hosts', hostPhotoPicker, photo.url);
+                                                setHostPhotoPicker(null);
+                                            }}
+                                            className={`relative aspect-[3/4] overflow-hidden rounded-xl border-2 ${
+                                                selected ? 'border-crimson-700' : 'border-transparent'
                                             }`}
                                         >
-                                            {t.name}
+                                            <img src={photo.url} alt={photo.label} className="h-full w-full object-cover" />
                                         </button>
-                                    ))}
-                                </div>
+                                    );
+                                })}
                             </div>
-                            <div>
-                                <label className="ui-label">Judul Undangan</label>
-                                <input value={title} onChange={(e) => setTitle(e.target.value)} className="ui-input mt-1" />
-                            </div>
-                            <div>
-                                <label className="ui-label">Alamat Tautan (Slug)</label>
-                                <input value={slug} onChange={(e) => setSlug(e.target.value)} className="ui-input mt-1" />
-                            </div>
-                            <div>
-                                <label className="ui-label">Tanggal Acara</label>
-                                <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="ui-input mt-1" />
-                            </div>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                                Terapkan ke Kanvas
-                            </button>
-                        </div>
+                        )}
                     </div>
                 </div>
             )}
-
-            {openSheet === 'music' && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setOpenSheet(null)}>
-                    <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
-                        <div className="mb-4 flex items-center justify-between border-b border-cream-300 pb-3 dark:border-zinc-800">
-                            <h3 className="text-sm font-semibold">Musik Latar Undangan</h3>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
-                                <X className="h-4 w-4" />
-                            </button>
-                        </div>
-                        <div className="space-y-3.5">
-                            <div>
-                                <label className="ui-label">Pilih Koleksi Musik Admin</label>
-                                <select value={musicTrackId} onChange={(e) => setMusicTrackId(e.target.value)} className="ui-input ui-select mt-1">
-                                    <option value="">Tanpa musik koleksi</option>
-                                    {musicTracks.map((tr) => (
-                                        <option key={tr.id} value={tr.id}>{tr.title} ({tr.artist})</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="ui-label">Atau Tautan YouTube Sendiri (Audio Saja)</label>
-                                <input value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtu.be/..." className="ui-input mt-1" />
-                            </div>
-                            <div>
-                                <label className="ui-label">Mulai di Detik ke</label>
-                                <input type="number" min={0} value={ytSeconds} onChange={(e) => setYtSeconds(e.target.value)} className="ui-input mt-1" />
-                            </div>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                                Selesai
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {openSheet === 'addEvent' && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setOpenSheet(null)}>
-                    <form onSubmit={addEvent} className="w-full max-w-md space-y-3 rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between border-b border-cream-300 pb-3 dark:border-zinc-800">
-                            <h3 className="text-sm font-semibold">Tambah Jadwal Acara</h3>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
-                                <X className="h-4 w-4" />
-                            </button>
-                        </div>
-                        <input value={evForm.name} onChange={(e) => setEvForm({ ...evForm, name: e.target.value })} required placeholder="Nama Sesi (mis. Akad Nikah)" className="ui-input" />
-                        <input type="date" value={evForm.eventDate} onChange={(e) => setEvForm({ ...evForm, eventDate: e.target.value })} required className="ui-input" />
-                        <div className="grid grid-cols-2 gap-2.5">
-                            <input type="time" value={evForm.startTime} onChange={(e) => setEvForm({ ...evForm, startTime: e.target.value })} required className="ui-input" />
-                            <input type="time" value={evForm.endTime} onChange={(e) => setEvForm({ ...evForm, endTime: e.target.value })} className="ui-input" />
-                        </div>
-                        <input value={evForm.venueName} onChange={(e) => setEvForm({ ...evForm, venueName: e.target.value })} required placeholder="Nama Tempat / Gedung" className="ui-input" />
-                        <textarea value={evForm.venueAddress} onChange={(e) => setEvForm({ ...evForm, venueAddress: e.target.value })} required rows={2} placeholder="Alamat Lengkap" className="ui-input" />
-                        <input value={evForm.mapUrl} onChange={(e) => setEvForm({ ...evForm, mapUrl: e.target.value })} placeholder="Link Google Maps (@lat,lng)" className="ui-input" />
-                        <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                            <Plus className="h-4 w-4" />
-                            <span>Tambahkan Jadwal</span>
-                        </button>
-                    </form>
-                </div>
-            )}
-
-            {openSheet === 'addGift' && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={() => setOpenSheet(null)}>
-                    <form onSubmit={addGift} className="w-full max-w-md space-y-3 rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1a1a20]" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between border-b border-cream-300 pb-3 dark:border-zinc-800">
-                            <h3 className="text-sm font-semibold">Tambah Tanda Kasih</h3>
-                            <button type="button" onClick={() => setOpenSheet(null)} className="rounded-full bg-cream-200 p-1.5 dark:bg-zinc-800">
-                                <X className="h-4 w-4" />
-                            </button>
-                        </div>
-                        <select value={giftForm.type} onChange={(e) => setGiftForm({ ...giftForm, type: e.target.value })} className="ui-input ui-select">
-                            <option value="bank">Transfer Bank</option>
-                            <option value="ewallet">E-Wallet</option>
-                            <option value="qris">QRIS</option>
-                            <option value="address">Alamat Kirim Kado</option>
-                        </select>
-                        <input value={giftForm.providerName} onChange={(e) => setGiftForm({ ...giftForm, providerName: e.target.value })} required placeholder="Bank BCA / GoPay / Rumah" className="ui-input" />
-                        <input value={giftForm.accountNumber} onChange={(e) => setGiftForm({ ...giftForm, accountNumber: e.target.value })} required placeholder="Nomor Rekening atau Alamat" className="ui-input" />
-                        <input value={giftForm.accountHolder} onChange={(e) => setGiftForm({ ...giftForm, accountHolder: e.target.value })} required placeholder="Atas Nama" className="ui-input" />
-                        <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                            <Plus className="h-4 w-4" />
-                            <span>Simpan Tanda Kasih</span>
-                        </button>
-                    </form>
-                </div>
-            )}
-
-            <div className="safe-bottom-dock fixed inset-x-3 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] lg:left-[248px] lg:max-w-xl dark:border-zinc-700/80 dark:bg-[#1a1a20]">
-                <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm flex-1 rounded-full">
-                    <Save className="h-3.5 w-3.5" />
-                    <span>{saving ? 'Menyimpan...' : 'Simpan'}</span>
-                </button>
-                <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm rounded-full px-4">
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Pratinjau</span>
-                </a>
-                {invitation.status !== 'active' ? (
-                    <Link href={`/orders/create/${invitation.id}`} className="ui-btn ui-btn-secondary ui-btn-sm rounded-full px-4">
-                        <span>Aktifkan</span>
-                    </Link>
-                ) : (
-                    <Link href={`/invitations/${invitation.id}/guests`} className="ui-btn ui-btn-secondary ui-btn-sm rounded-full px-4">
-                        <span>Tamu</span>
-                    </Link>
-                )}
-            </div>
         </div>
     );
 }

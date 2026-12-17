@@ -79,6 +79,7 @@ export default async function EditInvitationPage({
                     themeId: inv.themeId,
                     eventDate: inv.eventDate,
                     coverUrl: mediaUrl(inv.coverImagePath),
+                    coverVideoUrl: mediaUrl(inv.coverVideoPath),
                     musicTrackId: inv.musicTrackId,
                     youtubeMusicUrl: inv.youtubeMusicUrl,
                     youtubeMusicStartSeconds: inv.youtubeMusicStartSeconds,
@@ -108,7 +109,7 @@ export default async function EditInvitationPage({
                     accountNumber: g.accountNumber,
                     accountHolder: g.accountHolder,
                 }))}
-                themes={themeRows.map((t) => ({ id: t.id, name: t.name, styleToken: t.styleToken }))}
+                themes={themeRows.map((t) => ({ id: t.id, name: t.name, styleToken: t.styleToken, basePrice: t.basePrice }))}
                 musicTracks={trackRows.map((m) => ({ id: m.id, title: m.title, artist: m.artist }))}
             />
         </DashboardShell>
