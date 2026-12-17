@@ -7,6 +7,20 @@ import { deleteUploadedFile, saveOptimizedImage } from '@/lib/media';
 import { recordActivity } from '@/lib/settings';
 import { LAYOUT_STYLES, THEME_STYLE_TOKENS } from '@/lib/themes';
 
+function parseNumber(value: FormDataEntryValue | null, fallback: number): number {
+    const n = Number(String(value ?? '').trim());
+    if (!Number.isFinite(n) || n < 0) return fallback;
+    return Math.round(n);
+}
+
+function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.round(n);
+}
+
 async function parseThemeForm(form: FormData, existingPreview: string | null = null) {
     const name = String(form.get('name') || '').trim();
     const code = slugify(String(form.get('code') || name));
@@ -33,9 +47,6 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
     }
 
     const eventTypeRaw = String(form.get('event_type_id') || '').trim();
-    const tierRaw = String(form.get('tier_level') || 'basic');
-    const tierLevel: 'basic' | 'plus' | 'exclusive' =
-        tierRaw === 'exclusive' ? 'exclusive' : tierRaw === 'plus' ? 'plus' : 'basic';
 
     return {
         code,
@@ -53,7 +64,10 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
         cardElevation: String(form.get('card_elevation') || 'soft'),
         animationVariant: String(form.get('animation_variant') || 'fade_up'),
         mapStyleVariant: String(form.get('map_style_variant') || 'crimson'),
-        tierLevel,
+        basePrice: parseNumber(form.get('base_price'), 0),
+        strikePrice: parseOptionalNumber(form.get('strike_price')),
+        photoPrice: parseNumber(form.get('photo_price'), 0),
+        videoPrice: parseNumber(form.get('video_price'), 0),
         isActive: form.get('is_active') !== '0',
         sortOrder: parseInt(String(form.get('sort_order') || '20'), 10) || 20,
     };

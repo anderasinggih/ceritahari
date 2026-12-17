@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { eventTypes, musicTracks, packages, promos, themes } from '@/db/schema';
+import { eventTypes, musicTracks, packages, promos, testimonials, themes } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl, parseYouTubeId } from '@/lib/format';
@@ -44,13 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LandingPage() {
-    const [settingsMap, user, etRows, themeRows, pkgRows, promoRows] = await Promise.all([
+    const [settingsMap, user, etRows, themeRows, pkgRows, promoRows, reviewRows] = await Promise.all([
         getAllSettingsMap(),
         getCurrentUser(),
         db.select().from(eventTypes).where(eq(eventTypes.isActive, true)).orderBy(asc(eventTypes.sortOrder)),
         db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
         db.select().from(packages).where(eq(packages.isActive, true)).orderBy(asc(packages.sortOrder)),
         db.select().from(promos).where(eq(promos.isActive, true)).orderBy(desc(promos.discountValue)),
+        db.select().from(testimonials).where(eq(testimonials.isPublished, true)).orderBy(asc(testimonials.sortOrder), desc(testimonials.id)),
     ]);
 
     const now = Date.now();
@@ -121,7 +122,10 @@ export default async function LandingPage() {
             eventTypeName: et?.name ?? 'Semua Acara',
             styleToken: t.styleToken,
             layoutStyle: t.layoutStyle,
-            tierLevel: t.tierLevel,
+            basePrice: t.basePrice,
+            strikePrice: t.strikePrice,
+            photoPrice: t.photoPrice,
+            videoPrice: t.videoPrice,
             previewUrl: mediaUrl(t.previewImagePath),
             previewTitle: preview.title,
             previewSubtitle: preview.subtitle,
@@ -230,6 +234,7 @@ export default async function LandingPage() {
                         name: p.name,
                         discountType: p.discountType,
                         discountValue: p.discountValue,
+                        strikePrice: p.strikePrice,
                     }))}
                 />
 
@@ -350,70 +355,75 @@ export default async function LandingPage() {
                     </div>
                 </section>
 
-                <section id="paket" className="apple-band bg-white">
+                <section id="ulasan" className="apple-band bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-                            <div>
-                                <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Pilihan paket</h2>
-                                <p className="mt-2 text-sm text-cocoa-600">Bayar sekali untuk satu acara, tanpa langganan bulanan.</p>
-                            </div>
-                            <Ribbon variant="wax_seal" brand />
+                        <div className="max-w-2xl">
+                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Cerita dari mereka yang sudah memakai</h2>
+                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Pengalaman nyata dari pemilik acara yang membagikan undangan ke keluarga dan tamu mereka.</p>
                         </div>
 
-                        <div className="mt-10 grid gap-7 lg:grid-cols-3">
-                            {pkgRows.map((pkg) => (
-                                <div
-                                    key={pkg.id}
-                                    className={`relative flex flex-col justify-between rounded-2xl p-7 transition ${
-                                        pkg.isFeatured ? 'ui-elevated-lg bg-crimson-50 ring-2 ring-crimson-700' : 'ui-elevated bg-white'
-                                    }`}
-                                >
-                                    {pkg.isFeatured && (
-                                        <span className="ribbon-bookmark-flag absolute top-0 right-6 h-10 w-6" />
-                                    )}
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="text-lg font-semibold text-cocoa-900">{pkg.name}</h3>
-                                            {pkg.isFeatured && (
-                                                <span className="rounded-full bg-crimson-700 px-2.5 py-0.5 text-[11px] font-medium text-white">
-                                                    Populer
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="mt-2 text-sm text-cocoa-600">{pkg.tagline}</p>
-
-                                        <div className="mt-6 border-y border-cream-300 py-4">
-                                            <div className="text-3xl font-semibold tracking-tight text-cocoa-900 tabular-nums">
-                                                {formatRupiah(pkg.price)}
-                                            </div>
-                                            <div className="mt-1 text-xs text-cocoa-500">
-                                                Masa aktif {pkg.activeDays ? `${pkg.activeDays} hari` : 'selamanya'}
-                                            </div>
-                                        </div>
-
-                                        <ul className="mt-5 space-y-2.5 text-sm text-cocoa-700">
-                                            <li>Tamu: {pkg.maxGuests ? `${new Intl.NumberFormat('id-ID').format(pkg.maxGuests)} tamu` : 'Tanpa batas'}</li>
-                                            <li>Galeri maks {pkg.maxGalleryPhotos} foto</li>
-                                            <li>Tema: {(pkg.allowedThemeTiersJson ?? []).map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}</li>
-                                            <li className={pkg.allowRsvp ? '' : 'text-cocoa-400 line-through'}>RSVP, Ucapan &amp; Reaksi</li>
-                                            <li className={pkg.allowYoutubeMusic ? '' : 'text-cocoa-400 line-through'}>Musik YouTube (Audio Saja)</li>
-                                            <li className={pkg.allowDigitalGift ? '' : 'text-cocoa-400 line-through'}>Amplop Digital &amp; QRIS</li>
-                                            <li className={pkg.allowCustomMusic ? '' : 'text-cocoa-400 line-through'}>Unggah Musik Sendiri</li>
-                                            <li className={pkg.allowCoverVideo ? '' : 'text-cocoa-400 line-through'}>Video Sampul Looping</li>
-                                            <li className={pkg.allowQrCheckin ? '' : 'text-cocoa-400 line-through'}>QR Check-in Tamu di Lokasi</li>
-                                            <li className={pkg.removeBranding ? '' : 'text-cocoa-400 line-through'}>Tanpa Watermark {siteName}</li>
-                                        </ul>
+                        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                            {reviewRows.slice(0, 6).map((review) => (
+                                <div key={review.id} className="ui-card ui-hover-lift flex h-full flex-col p-6">
+                                    <div className="flex items-center gap-1 text-amber-500" aria-label={`Rating ${review.rating} dari 5`}>
+                                        {Array.from({ length: 5 }).map((_, idx) => (
+                                            <span key={idx} className={idx < review.rating ? '' : 'text-cream-400'}>★</span>
+                                        ))}
                                     </div>
-
-                                    <Link
-                                        href={createUrl}
-                                        className={`ui-btn ui-btn-md mt-8 w-full ${pkg.isFeatured ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
-                                    >
-                                        Pilih {pkg.name}
-                                    </Link>
+                                    <p className="mt-4 flex-1 text-sm leading-relaxed text-cocoa-700">“{review.message}”</p>
+                                    <div className="mt-5 border-t border-cream-300 pt-4">
+                                        <div className="text-sm font-semibold text-cocoa-900">{review.authorName}</div>
+                                        {review.authorRole && <div className="mt-0.5 text-xs text-cocoa-500">{review.authorRole}</div>}
+                                    </div>
                                 </div>
                             ))}
+                            {reviewRows.length === 0 && (
+                                <div className="ui-card p-6 md:col-span-2 lg:col-span-3">
+                                    <p className="text-sm leading-relaxed text-cocoa-600">Belum ada ulasan yang ditampilkan. Tambahkan ulasan dari panel admin untuk menampilkan pengalaman pelanggan di sini.</p>
+                                </div>
+                            )}
                         </div>
+                    </div>
+                </section>
+
+                <section id="paket" className="apple-band bg-white">
+                    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+                        <div className="max-w-2xl">
+                            <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Harga per tema, pilih sesuai kebutuhan.</h2>
+                            <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Tanpa paket membingungkan. Pilih tema, tentukan mau pakai foto atau tidak, lalu tambah video kalau perlu.</p>
+                        </div>
+
+                        <div className="mt-10 grid gap-5 md:grid-cols-3">
+                            {themeRows.slice(0, 3).map((t, idx) => {
+                                const hasStrike = !!t.strikePrice && t.strikePrice > t.basePrice;
+                                return (
+                                    <div key={t.id} className={`ui-card flex flex-col p-6 ${idx === 0 ? 'ring-2 ring-crimson-700' : ''}`}>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h3 className="text-lg font-semibold">{t.name}</h3>
+                                            {hasStrike && <span className="ui-badge ui-badge-primary">Promo</span>}
+                                        </div>
+                                        <div className="mt-3 flex items-end gap-2">
+                                            {hasStrike && <span className="text-sm text-cocoa-400 line-through tabular-nums">{formatRupiah(t.strikePrice!)}</span>}
+                                            <div className="text-2xl font-semibold text-crimson-700 tabular-nums">{formatRupiah(t.basePrice)}</div>
+                                        </div>
+                                        <p className="mt-2 text-sm text-cocoa-600">Harga dasar tema. Tambah foto atau video sesuai kebutuhan.</p>
+                                        <div className="mt-4 flex-1 space-y-2 text-xs text-cocoa-700">
+                                            <ul className="space-y-1.5">
+                                                <li>Tanpa foto: fokus teks & jadwal</li>
+                                                <li>Add-on foto: +{formatRupiah(t.photoPrice)}</li>
+                                                <li>Add-on video: +{formatRupiah(t.videoPrice)}</li>
+                                                <li>RSVP, ucapan, dan peta lokasi</li>
+                                                <li>Bayar QRIS, aktif setelah verifikasi</li>
+                                            </ul>
+                                        </div>
+                                        <Link href={createUrl} className={`ui-btn mt-6 w-full ${idx === 0 ? 'ui-btn-primary' : 'ui-btn-secondary'}`}>
+                                            {user ? 'Pilih Tema' : 'Mulai Gratis'}
+                                        </Link>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <p className="mt-5 text-xs text-cocoa-500">Harga final dihitung dari tema + pilihan foto/video. Kode unik QRIS dibuat otomatis.</p>
                     </div>
                 </section>
 

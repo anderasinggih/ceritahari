@@ -153,7 +153,7 @@ export default async function AdminDashboardPage() {
                                     <div className="min-w-0">
                                         <div className="truncate text-xs font-semibold">{userMap.get(o.userId) || 'Pelanggan'}</div>
                                         <div className="mt-0.5 truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                            {o.orderCode} | {pkgMap.get(o.packageId) || 'Paket'}
+                                            {o.orderCode} | {(o.packageId ? pkgMap.get(o.packageId) : null) || 'Tema'}
                                         </div>
                                     </div>
                                     <div className="shrink-0 text-right">

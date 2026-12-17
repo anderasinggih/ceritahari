@@ -40,7 +40,7 @@ export default async function AdminPaymentsPage() {
                         customerName: owner?.name || 'Pelanggan',
                         customerEmail: owner?.email || '',
                         invitationTitle: invMap.get(o.invitationId) || 'Undangan',
-                        packageName: pkgMap.get(o.packageId) || 'Paket',
+                        packageName: (o.packageId ? pkgMap.get(o.packageId) : null) || 'Tema',
                         baseAmount: o.baseAmount,
                         discountAmount: o.discountAmount,
                         uniqueCode: o.uniqueCode,

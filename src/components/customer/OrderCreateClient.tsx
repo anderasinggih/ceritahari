@@ -7,19 +7,27 @@ import { formatRupiah } from '@/lib/format';
 interface OrderCreateClientProps {
     invitationId: number;
     invitationTitle: string;
-    packages: Array<{ id: number; name: string; tagline: string; price: number; activeDays: number | null; isFeatured: boolean }>;
+    theme: {
+        name: string;
+        basePrice: number;
+        strikePrice: number | null;
+        photoPrice: number;
+        videoPrice: number;
+    };
 }
 
-export function OrderCreateClient({ invitationId, invitationTitle, packages }: OrderCreateClientProps) {
+export function OrderCreateClient({ invitationId, invitationTitle, theme }: OrderCreateClientProps) {
     const router = useRouter();
-    const [packageId, setPackageId] = useState(packages.find((p) => p.isFeatured)?.id ?? packages[0]?.id ?? 0);
+    const [includePhoto, setIncludePhoto] = useState(theme.photoPrice <= 0);
+    const [includeVideo, setIncludeVideo] = useState(false);
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     const [promoNote, setPromoNote] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
 
-    const selectedPkg = packages.find((p) => p.id === packageId) ?? packages[0];
+    const baseAmount = theme.basePrice + (includePhoto ? theme.photoPrice : 0) + (includeVideo ? theme.videoPrice : 0);
+    const total = Math.max(0, baseAmount - discount);
 
     const checkPromo = async () => {
         setError('');
@@ -29,7 +37,7 @@ export function OrderCreateClient({ invitationId, invitationTitle, packages }: O
         const res = await fetch('/api/customer/orders/preview-promo', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ packageId, code: promoCode.trim() }),
+            body: JSON.stringify({ invitationId, includePhoto, includeVideo, code: promoCode.trim() }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -48,7 +56,7 @@ export function OrderCreateClient({ invitationId, invitationTitle, packages }: O
             const res = await fetch('/api/customer/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ invitationId, packageId, promoCode: promoCode.trim() || null }),
+                body: JSON.stringify({ invitationId, includePhoto, includeVideo, promoCode: promoCode.trim() || null }),
             });
             const data = await res.json();
             if (!res.ok) {
@@ -66,34 +74,40 @@ export function OrderCreateClient({ invitationId, invitationTitle, packages }: O
             <div className="ui-card p-5">
                 <div className="text-xs text-cocoa-500">Aktivasi Undangan</div>
                 <div className="mt-1 text-lg font-semibold">{invitationTitle}</div>
+                <div className="mt-1 text-sm text-cocoa-600 dark:text-zinc-400">Tema dipilih: {theme.name}</div>
             </div>
 
             {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{error}</div>}
 
-            <div className="grid gap-4 sm:grid-cols-3">
-                {packages.map((pkg) => (
-                    <button
-                        key={pkg.id}
-                        type="button"
-                        onClick={() => {
-                            setPackageId(pkg.id);
-                            setDiscount(0);
-                            setPromoNote('');
-                        }}
-                        className={`ui-card p-5 text-left transition ${
-                            packageId === pkg.id ? 'ring-2 ring-crimson-700 bg-crimson-50/40 dark:bg-zinc-900' : ''
-                        }`}
-                    >
-                        <div className="text-sm font-semibold">{pkg.name}</div>
-                        <div className="mt-1 text-xl font-semibold text-crimson-700 tabular-nums dark:text-crimson-400">
-                            {formatRupiah(pkg.price)}
-                        </div>
-                        <div className="mt-1 text-[11px] text-cocoa-500">
-                            Aktif {pkg.activeDays ? `${pkg.activeDays} hari` : 'selamanya'}
-                        </div>
-                        <p className="mt-2 text-xs text-cocoa-600 dark:text-zinc-400">{pkg.tagline}</p>
-                    </button>
-                ))}
+            <div className="ui-card space-y-4 p-5">
+                <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Pilih isi undangan</div>
+                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3 ${!includePhoto ? 'border-crimson-200 bg-crimson-50/40' : 'border-cream-300 dark:border-zinc-700'}`}>
+                    <div>
+                        <div className="text-sm font-medium text-cocoa-900 dark:text-zinc-100">Tanpa foto</div>
+                        <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">Fokus ke teks, jadwal, lokasi, dan RSVP.</div>
+                    </div>
+                    <input type="radio" name="photoOption" checked={!includePhoto} onChange={() => setIncludePhoto(false)} className="mt-1" />
+                </label>
+                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3 ${includePhoto ? 'border-crimson-200 bg-crimson-50/40' : 'border-cream-300 dark:border-zinc-700'}`}>
+                    <div>
+                        <div className="text-sm font-medium text-cocoa-900 dark:text-zinc-100">Dengan foto</div>
+                        <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">Tambah galeri foto dan tampilan lebih personal.</div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <span className="text-xs font-medium text-crimson-700 dark:text-crimson-300">+{formatRupiah(theme.photoPrice)}</span>
+                        <input type="radio" name="photoOption" checked={includePhoto} onChange={() => setIncludePhoto(true)} className="mt-0.5" />
+                    </div>
+                </label>
+                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3 ${includeVideo ? 'border-crimson-200 bg-crimson-50/40' : 'border-cream-300 dark:border-zinc-700'}`}>
+                    <div>
+                        <div className="text-sm font-medium text-cocoa-900 dark:text-zinc-100">Tambah video</div>
+                        <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">Cocok untuk video singkat/pembuka. Add-on opsional.</div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <span className="text-xs font-medium text-crimson-700 dark:text-crimson-300">+{formatRupiah(theme.videoPrice)}</span>
+                        <input type="checkbox" checked={includeVideo} onChange={(e) => setIncludeVideo(e.target.checked)} className="mt-0.5" />
+                    </div>
+                </label>
             </div>
 
             <div className="ui-card space-y-3 p-5">
@@ -106,23 +120,43 @@ export function OrderCreateClient({ invitationId, invitationTitle, packages }: O
                 </div>
                 {promoNote && <div className="text-xs font-medium text-emerald-700">{promoNote}</div>}
 
-                {selectedPkg && (
-                    <div className="border-t border-cream-300 pt-3 text-sm dark:border-zinc-800">
-                        <div className="flex justify-between">
-                            <span>Estimasi total (sebelum kode unik)</span>
-                            <strong className="tabular-nums">{formatRupiah(Math.max(0, selectedPkg.price - discount))}</strong>
-                        </div>
+                <div className="space-y-1.5 border-t border-cream-300 pt-3 text-sm dark:border-zinc-800">
+                    <div className="flex justify-between text-cocoa-600 dark:text-zinc-400">
+                        <span>Harga tema</span>
+                        <span className="tabular-nums">{formatRupiah(theme.basePrice)}</span>
                     </div>
-                )}
+                    {includePhoto && (
+                        <div className="flex justify-between text-cocoa-600 dark:text-zinc-400">
+                            <span>Add-on foto</span>
+                            <span className="tabular-nums">{formatRupiah(theme.photoPrice)}</span>
+                        </div>
+                    )}
+                    {includeVideo && (
+                        <div className="flex justify-between text-cocoa-600 dark:text-zinc-400">
+                            <span>Add-on video</span>
+                            <span className="tabular-nums">{formatRupiah(theme.videoPrice)}</span>
+                        </div>
+                    )}
+                    {discount > 0 && (
+                        <div className="flex justify-between text-emerald-700">
+                            <span>Potongan promo</span>
+                            <span className="tabular-nums">-{formatRupiah(discount)}</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between border-t border-cream-200 pt-2 font-semibold dark:border-zinc-800">
+                        <span>Estimasi total (sebelum kode unik)</span>
+                        <strong className="tabular-nums">{formatRupiah(total)}</strong>
+                    </div>
+                </div>
             </div>
 
             <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                 <div className="min-w-0">
                     <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                        Paket {selectedPkg?.name || '-'}
+                        {theme.name}{includePhoto ? ' + foto' : ' tanpa foto'}{includeVideo ? ' + video' : ''}
                     </div>
                     <div className="text-sm font-semibold text-cocoa-900 tabular-nums dark:text-zinc-100">
-                        {selectedPkg ? formatRupiah(Math.max(0, selectedPkg.price - discount)) : '-'}
+                        {formatRupiah(total)}
                     </div>
                 </div>
                 <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md shrink-0">

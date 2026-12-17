@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, orders, packages } from '@/db/schema';
+import { chatConversations, invitations, orders, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { OrderDetailClient } from '@/components/customer/OrderDetailClient';
@@ -22,11 +22,13 @@ export default async function OrderDetailPage({
     if (!order) notFound();
     if (user.role !== 'admin' && order.userId !== user.id) redirect('/orders');
 
-    const [invRows, pkgRows, convRows] = await Promise.all([
+    const [invRows, convRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.id, order.invitationId)).limit(1),
-        db.select().from(packages).where(eq(packages.id, order.packageId)).limit(1),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
+
+    const themeRows = invRows[0] ? await db.select().from(themes).where(eq(themes.id, invRows[0].themeId)).limit(1) : [];
+    const selected = (order.selectedOptionsJson ?? []) as string[];
 
     const appUrl = (process.env.APP_URL || 'https://ceritahariini.my.id').replace(/[/]+$/, '');
 
@@ -48,7 +50,7 @@ export default async function OrderDetailPage({
                     invitationSlug: invRows[0]?.slug || '',
                     invitationExpiresAt: invRows[0]?.expiresAt ? invRows[0].expiresAt.toISOString() : null,
                     paidAt: order.paidAt ? order.paidAt.toISOString() : null,
-                    packageName: pkgRows[0]?.name || 'Paket',
+                    packageName: `${themeRows[0]?.name || 'Tema'}${selected.length ? ` + ${selected.join(' + ')}` : ''}`,
                     appUrl,
                 }}
             />

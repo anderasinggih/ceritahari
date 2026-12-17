@@ -5,3 +5,5 @@ export * from './invitations';
 export * from './guests';
 export * from './orders';
 export * from './chat';
+export * from './testimonials';
+

@@ -260,7 +260,10 @@ export function GuestStudioClient({
                     <div className="ui-card overflow-hidden">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
                             <h2 className="text-sm font-semibold">Daftar Tamu</h2>
-                            <div className="flex items-center gap-3 text-xs">
+                            <div className="flex flex-wrap items-center gap-3 text-xs">
+                                <Link href={`/invitations/${invitationId}/guests/rekap`} className="font-medium text-crimson-700 underline dark:text-crimson-400">
+                                    Rekap & PDF
+                                </Link>
                                 <a href={`/api/customer/invitations/${invitationId}/guests?export=csv`} className="font-medium text-crimson-700 underline dark:text-crimson-400">
                                     Unduh CSV
                                 </a>

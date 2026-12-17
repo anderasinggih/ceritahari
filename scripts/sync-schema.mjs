@@ -1,6 +1,14 @@
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
 
+async function tableExists(conn, tableName) {
+    const [rows] = await conn.execute(
+        'SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1',
+        [tableName],
+    );
+    return rows.length > 0;
+}
+
 async function columnExists(conn, tableName, columnName) {
     const [rows] = await conn.execute(
         'SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1',
@@ -50,6 +58,60 @@ async function main() {
         }
         if (!(await indexExists(conn, 'wishes', 'wishes_inv_guest_idx'))) {
             await conn.execute('ALTER TABLE wishes ADD INDEX wishes_inv_guest_idx (invitation_id, guest_id)');
+        }
+
+        if (!(await columnExists(conn, 'themes', 'base_price'))) {
+            await conn.execute('ALTER TABLE themes ADD COLUMN base_price BIGINT NOT NULL DEFAULT 0 AFTER map_style_variant');
+        }
+        if (!(await columnExists(conn, 'themes', 'strike_price'))) {
+            await conn.execute('ALTER TABLE themes ADD COLUMN strike_price BIGINT NULL AFTER base_price');
+        }
+        if (!(await columnExists(conn, 'themes', 'photo_price'))) {
+            await conn.execute('ALTER TABLE themes ADD COLUMN photo_price BIGINT NOT NULL DEFAULT 0 AFTER strike_price');
+        }
+        if (!(await columnExists(conn, 'themes', 'video_price'))) {
+            await conn.execute('ALTER TABLE themes ADD COLUMN video_price BIGINT NOT NULL DEFAULT 0 AFTER photo_price');
+        }
+        if (await indexExists(conn, 'themes', 'themes_tier_idx')) {
+            await conn.execute('ALTER TABLE themes DROP INDEX themes_tier_idx');
+        }
+        if (await columnExists(conn, 'themes', 'tier_level')) {
+            await conn.execute('ALTER TABLE themes DROP COLUMN tier_level');
+        }
+
+        if (await columnExists(conn, 'packages', 'allowed_theme_tiers_json')) {
+            await conn.execute('ALTER TABLE packages DROP COLUMN allowed_theme_tiers_json');
+        }
+
+        if (!(await columnExists(conn, 'promos', 'strike_price'))) {
+            await conn.execute('ALTER TABLE promos ADD COLUMN strike_price BIGINT NULL AFTER max_discount_amount');
+        }
+
+        await conn.execute('ALTER TABLE orders MODIFY COLUMN package_id INT NULL');
+        if (!(await columnExists(conn, 'orders', 'selected_options_json'))) {
+            await conn.execute('ALTER TABLE orders ADD COLUMN selected_options_json JSON NULL AFTER total_amount');
+        }
+
+        if (!(await tableExists(conn, 'testimonials'))) {
+            await conn.execute(`
+                CREATE TABLE testimonials (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NULL,
+                    invitation_id INT NULL,
+                    author_name VARCHAR(120) NOT NULL,
+                    author_role VARCHAR(120) NULL,
+                    rating INT NOT NULL DEFAULT 5,
+                    message TEXT NOT NULL,
+                    is_published BOOLEAN NOT NULL DEFAULT FALSE,
+                    sort_order INT NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    INDEX testimonials_published_idx (is_published),
+                    INDEX testimonials_user_idx (user_id),
+                    CONSTRAINT testimonials_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+                    CONSTRAINT testimonials_inv_fk FOREIGN KEY (invitation_id) REFERENCES invitations(id) ON DELETE SET NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            `);
         }
 
         console.log('Sinkronisasi skema MySQL selesai.');

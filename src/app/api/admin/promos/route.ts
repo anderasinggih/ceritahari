@@ -24,6 +24,7 @@ function parsePromo(body: Record<string, unknown>) {
         discountValue,
         minOrderAmount: Math.max(0, parseInt(String(body.minOrderAmount ?? 0), 10) || 0),
         maxDiscountAmount: body.maxDiscountAmount !== '' && body.maxDiscountAmount !== null && body.maxDiscountAmount !== undefined ? parseInt(String(body.maxDiscountAmount), 10) : null,
+        strikePrice: body.strike_price !== '' && body.strike_price !== null && body.strike_price !== undefined ? Math.max(0, parseInt(String(body.strike_price), 10) || 0) : null,
         usageLimit: body.usageLimit !== '' && body.usageLimit !== null && body.usageLimit !== undefined ? parseInt(String(body.usageLimit), 10) : null,
         startsAt: body.startsAt ? new Date(String(body.startsAt)) : null,
         endsAt: body.endsAt ? new Date(String(body.endsAt)) : null,

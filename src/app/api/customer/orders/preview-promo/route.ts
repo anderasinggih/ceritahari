@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { packages } from '@/db/schema';
+import { invitations, themes } from '@/db/schema';
 import { jsonError, jsonOk, requireApiUser } from '@/lib/http';
-import { evaluatePromoCode } from '@/lib/orders';
+import { calculateThemeSubtotal, evaluatePromoCode } from '@/lib/orders';
 
 export async function POST(request: Request) {
     const auth = await requireApiUser();
@@ -11,22 +11,31 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => null);
-    const packageId = parseInt(String(body?.packageId || 0), 10);
+    const invitationId = parseInt(String(body?.invitationId || 0), 10);
+    const includePhoto = body?.includePhoto === true;
+    const includeVideo = body?.includeVideo === true;
     const code = String(body?.code || '').trim();
 
-    const pkgRows = await db.select().from(packages).where(eq(packages.id, packageId)).limit(1);
-    const pkg = pkgRows[0];
-    if (!pkg || !pkg.isActive) {
-        return jsonError('Paket tidak ditemukan.', 404);
+    const invRows = await db.select().from(invitations).where(eq(invitations.id, invitationId)).limit(1);
+    const inv = invRows[0];
+    if (!inv || inv.userId !== auth.user.id) {
+        return jsonError('Undangan tidak ditemukan.', 404);
     }
 
+    const themeRows = await db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1);
+    const theme = themeRows[0];
+    if (!theme || !theme.isActive) {
+        return jsonError('Tema tidak ditemukan.', 404);
+    }
+
+    const baseAmount = calculateThemeSubtotal(theme, { includePhoto, includeVideo });
     try {
-        const res = await evaluatePromoCode(code, pkg.price);
+        const res = await evaluatePromoCode(code, baseAmount);
         return jsonOk({
             code: res.code,
             name: res.name,
             discountAmount: res.discountAmount,
-            finalBaseAmount: Math.max(0, pkg.price - res.discountAmount),
+            finalBaseAmount: Math.max(0, baseAmount - res.discountAmount),
         });
     } catch (err) {
         return jsonError(err instanceof Error ? err.message : 'Kode promo tidak berlaku.', 422);

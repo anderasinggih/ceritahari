@@ -15,10 +15,6 @@ function parsePackageBody(body: Record<string, unknown>) {
         throw new Error('Nama, kode, deskripsi singkat, dan harga paket wajib valid.');
     }
 
-    const tiers = Array.isArray(body.allowedThemeTiers)
-        ? body.allowedThemeTiers.map(String).filter((t) => ['basic', 'plus', 'exclusive'].includes(t))
-        : ['basic'];
-
     return {
         code,
         name,
@@ -35,7 +31,6 @@ function parsePackageBody(body: Record<string, unknown>) {
         allowDigitalGift: Boolean(body.allowDigitalGift),
         allowQrCheckin: Boolean(body.allowQrCheckin),
         removeBranding: Boolean(body.removeBranding),
-        allowedThemeTiersJson: tiers.length > 0 ? tiers : ['basic'],
         isFeatured: Boolean(body.isFeatured),
         isActive: body.isActive === undefined ? true : Boolean(body.isActive),
         sortOrder: parseInt(String(body.sortOrder ?? 0), 10) || 0,

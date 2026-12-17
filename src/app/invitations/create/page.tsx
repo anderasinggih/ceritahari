@@ -25,7 +25,10 @@ export default async function CreateInvitationPage() {
                     name: t.name,
                     slug: t.slug,
                     eventTypeId: t.eventTypeId,
-                    tierLevel: t.tierLevel,
+                    basePrice: t.basePrice,
+                    strikePrice: t.strikePrice,
+                    photoPrice: t.photoPrice,
+                    videoPrice: t.videoPrice,
                     previewUrl: mediaUrl(t.previewImagePath),
                 }))}
             />

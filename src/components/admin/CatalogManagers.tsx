@@ -37,7 +37,6 @@ export function PackagesManager({
                 allowYoutubeMusic: true,
                 allowRsvp: true,
                 allowDigitalGift: true,
-                allowedThemeTiers: ['basic', 'plus'],
             }),
         });
         const data = await res.json();
@@ -104,10 +103,10 @@ export function PackagesManager({
 export function PromosManager({
     items,
 }: {
-    items: Array<{ id: number; code: string; name: string; discountType: string; discountValue: number; usedCount: number; usageLimit: number | null; isActive: boolean }>;
+    items: Array<{ id: number; code: string; name: string; discountType: string; discountValue: number; strikePrice: number | null; usedCount: number; usageLimit: number | null; isActive: boolean }>;
 }) {
     const router = useRouter();
-    const [form, setForm] = useState({ code: '', name: '', discountType: 'percent', discountValue: 15, usageLimit: '100' });
+    const [form, setForm] = useState({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
     const [err, setErr] = useState('');
 
     const create = async (e: React.FormEvent) => {
@@ -123,7 +122,7 @@ export function PromosManager({
             setErr(data.error || 'Gagal menambah promo.');
             return;
         }
-        setForm({ code: '', name: '', discountType: 'percent', discountValue: 15, usageLimit: '100' });
+        setForm({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
         router.refresh();
     };
 
@@ -146,6 +145,7 @@ export function PromosManager({
                     </select>
                     <input type="number" value={form.discountValue} onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })} required className="ui-input" />
                 </div>
+                <input value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret (opsional)" className="ui-input" />
                 <input value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="Batas pemakaian" className="ui-input" />
                 <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Simpan Promo</button>
             </form>
@@ -156,7 +156,7 @@ export function PromosManager({
                         <div>
                             <div className="font-semibold">{p.code} | {p.name}</div>
                             <div className="text-xs text-cocoa-500">
-                                Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)} | Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
+                                Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)}{p.strikePrice ? ` • Coret ${formatRupiah(p.strikePrice)}` : ''} | Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
                             </div>
                         </div>
                         <button type="button" onClick={() => remove(p.id)} className="text-xs text-red-600 underline">Hapus</button>
@@ -233,7 +233,7 @@ export function ThemesManager({
     items,
     eventTypes,
 }: {
-    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; tierLevel: string; previewUrl: string | null }>;
+    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
     eventTypes: Array<{ id: number; name: string }>;
 }) {
     const router = useRouter();
@@ -250,7 +250,10 @@ export function ThemesManager({
         card_elevation: 'deep',
         animation_variant: 'fade_up',
         map_style_variant: 'crimson',
-        tier_level: 'basic',
+        base_price: '99000',
+        strike_price: '',
+        photo_price: '0',
+        video_price: '0',
     });
     const [previewFile, setPreviewFile] = useState<File | null>(null);
     const [err, setErr] = useState('');
@@ -293,11 +296,12 @@ export function ThemesManager({
                     <select value={form.event_type_id} onChange={(e) => setForm({ ...form, event_type_id: e.target.value })} className="ui-input ui-select">
                         {eventTypes.map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
                     </select>
-                    <select value={form.tier_level} onChange={(e) => setForm({ ...form, tier_level: e.target.value })} className="ui-input ui-select">
-                        <option value="basic">Tier Basic</option>
-                        <option value="plus">Tier Plus</option>
-                        <option value="exclusive">Tier Exclusive</option>
-                    </select>
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <input type="number" min={0} value={form.base_price} onChange={(e) => setForm({ ...form, base_price: e.target.value })} placeholder="Harga dasar" className="ui-input" />
+                        <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret (opsional)" className="ui-input" />
+                        <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} placeholder="Add-on foto" className="ui-input" />
+                        <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} placeholder="Add-on video" className="ui-input" />
+                    </div>
                 </div>
                 <select value={form.style_token} onChange={(e) => setForm({ ...form, style_token: e.target.value })} className="ui-input ui-select">
                     {Object.entries(THEME_STYLE_TOKENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -344,7 +348,8 @@ export function ThemesManager({
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-semibold">{t.name}</div>
-                            <div className="text-[11px] text-cocoa-500">{t.layoutStyle} | Tier {t.tierLevel}</div>
+                            <div className="text-[11px] text-cocoa-500">{t.layoutStyle} • {formatRupiah(t.basePrice)}{t.strikePrice ? ` (coret ${formatRupiah(t.strikePrice)})` : ''}</div>
+                            <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
                             <div className="mt-1.5 flex gap-3 text-xs">
                                 <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline">Demo</a>
                                 <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>

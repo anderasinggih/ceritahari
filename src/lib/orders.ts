@@ -1,9 +1,21 @@
 import crypto from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { invitations, orders, packages, promos } from '@/db/schema';
+import { invitations, orders, promos, themes } from '@/db/schema';
 import { convertStaticToDynamicQris } from './qris';
 import { optionalSetting, recordActivity, requireSetting } from './settings';
+
+export interface ThemeOrderSelection {
+    includePhoto: boolean;
+    includeVideo: boolean;
+}
+
+export function calculateThemeSubtotal(theme: { basePrice: number; photoPrice: number; videoPrice: number }, selection: ThemeOrderSelection): number {
+    let total = theme.basePrice;
+    if (selection.includePhoto) total += theme.photoPrice;
+    if (selection.includeVideo) total += theme.videoPrice;
+    return Math.max(0, total);
+}
 
 export async function evaluatePromoCode(codeRaw: string, baseAmount: number): Promise<{
     promoId: number;
@@ -28,83 +40,92 @@ export async function evaluatePromoCode(codeRaw: string, baseAmount: number): Pr
         throw new Error('Kuota pemakaian kode promo sudah habis.');
     }
     if (baseAmount < promo.minOrderAmount) {
-        throw new Error('Nominal pesanan belum memenuhi syarat minimal kode promo ini.');
+        throw new Error(`Minimal belanja untuk promo ini adalah Rp ${promo.minOrderAmount.toLocaleString('id-ID')}.`);
     }
 
-    let discountAmount = promo.discountType === 'percent'
+    let discount = promo.discountType === 'percent'
         ? Math.floor((baseAmount * promo.discountValue) / 100)
         : promo.discountValue;
-
-    if (promo.maxDiscountAmount !== null && discountAmount > promo.maxDiscountAmount) {
-        discountAmount = promo.maxDiscountAmount;
+    if (promo.maxDiscountAmount !== null) {
+        discount = Math.min(discount, promo.maxDiscountAmount);
     }
-    if (discountAmount > baseAmount) {
-        discountAmount = baseAmount;
-    }
+    discount = Math.max(0, Math.min(discount, baseAmount));
 
-    return {
-        promoId: promo.id,
-        code: promo.code,
-        name: promo.name,
-        discountAmount,
-    };
+    return { promoId: promo.id, code: promo.code, name: promo.name, discountAmount: discount };
+}
+
+function generateOrderCode(): string {
+    const d = new Date();
+    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    return `CH${ymd}${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+async function nextUniqueCode(minCode: number, maxCode: number): Promise<number> {
+    const start = Math.max(1, minCode);
+    const end = Math.max(start, maxCode);
+    const [row] = await db
+        .select({ max: sql<number | null>`max(${orders.uniqueCode})` })
+        .from(orders);
+    const max = row?.max ?? null;
+    const candidate = max === null || max < start ? start : max + 1;
+    if (candidate > end) {
+        return start;
+    }
+    return candidate;
 }
 
 export async function createOrderWithDynamicQris(input: {
     userId: number;
     invitationId: number;
-    packageId: number;
-    promoCode?: string | null;
+    includePhoto: boolean;
+    includeVideo: boolean;
+    promoCode: string | null;
 }): Promise<number> {
-    const [invRows, pkgRows] = await Promise.all([
+    const [invRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.id, input.invitationId)).limit(1),
-        db.select().from(packages).where(eq(packages.id, input.packageId)).limit(1),
     ]);
 
     const inv = invRows[0];
-    const pkg = pkgRows[0];
     if (!inv || inv.userId !== input.userId) {
         throw new Error('Undangan tidak ditemukan.');
     }
-    if (!pkg || !pkg.isActive) {
-        throw new Error('Paket yang dipilih tidak tersedia.');
+    const themeRows = await db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1);
+    const theme = themeRows[0];
+    if (!theme || !theme.isActive) {
+        throw new Error('Tema undangan tidak ditemukan.');
     }
 
-    const staticQris = await optionalSetting('qris_static_payload');
-    if (!staticQris) {
-        throw new Error('Metode pembayaran QRIS sedang dalam pemeliharaan. Silakan hubungi admin lewat menu Chat.');
-    }
-
-    const baseAmount = pkg.price;
+    const baseAmount = calculateThemeSubtotal(theme, { includePhoto: input.includePhoto, includeVideo: input.includeVideo });
     let promoId: number | null = null;
     let discountAmount = 0;
-
-    if (input.promoCode && input.promoCode.trim() !== '') {
-        const promoEval = await evaluatePromoCode(input.promoCode, baseAmount);
-        promoId = promoEval.promoId;
-        discountAmount = promoEval.discountAmount;
+    if (input.promoCode && input.promoCode.trim()) {
+        const promo = await evaluatePromoCode(input.promoCode, baseAmount);
+        promoId = promo.promoId;
+        discountAmount = promo.discountAmount;
     }
 
-    const uniqueEnabled = (await requireSetting('qris_unique_code_enabled')) === '1';
-    const minUnique = parseInt(await requireSetting('qris_unique_code_min'), 10);
-    const maxUnique = parseInt(await requireSetting('qris_unique_code_max'), 10);
-    const expiryHours = parseInt(await requireSetting('order_expiry_hours'), 10);
+    const qrisStatic = await requireSetting('qris_static_payload');
+    const uniqueEnabled = (await optionalSetting('qris_unique_code_enabled')) !== '0';
+    const minUnique = parseInt((await optionalSetting('qris_unique_code_min')) || '11', 10);
+    const maxUnique = parseInt((await optionalSetting('qris_unique_code_max')) || '299', 10);
+    const expiryHours = parseInt((await optionalSetting('order_expiry_hours')) || '24', 10) || 24;
 
-    const uniqueCode = uniqueEnabled
-        ? Math.floor(Math.random() * Math.max(1, maxUnique - minUnique + 1)) + minUnique
-        : 0;
-
+    const uniqueCode = uniqueEnabled ? await nextUniqueCode(minUnique, maxUnique) : 0;
     const totalAmount = Math.max(1000, baseAmount - discountAmount + uniqueCode);
-    const qrisDynamicPayload = convertStaticToDynamicQris(staticQris, totalAmount);
-    const orderCode = `CH-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const expiresAt = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
+    const qrisDynamicPayload = convertStaticToDynamicQris(qrisStatic, totalAmount);
 
-    return db.transaction(async (tx) => {
-        const [res] = await tx.insert(orders).values({
-            orderCode,
-            userId: input.userId,
-            invitationId: inv.id,
-            packageId: pkg.id,
+    const orderCode = generateOrderCode();
+    const expiresAt = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
+    const selectedOptions: string[] = [];
+    if (input.includePhoto) selectedOptions.push('foto');
+    if (input.includeVideo) selectedOptions.push('video');
+
+    const existing = await db.select().from(orders).where(eq(orders.invitationId, inv.id)).limit(1);
+    let orderId: number;
+    if (existing[0] && (existing[0].status === 'unpaid' || existing[0].status === 'rejected' || existing[0].status === 'expired')) {
+        orderId = existing[0].id;
+        await db.update(orders).set({
+            packageId: null,
             promoId,
             baseAmount,
             discountAmount,
@@ -113,15 +134,54 @@ export async function createOrderWithDynamicQris(input: {
             qrisDynamicPayload,
             status: 'unpaid',
             expiresAt,
-        });
-
-        await tx
-            .update(invitations)
-            .set({ status: 'pending_payment', packageId: pkg.id })
+            paidAt: null,
+            verifiedBy: null,
+            rejectionReason: null,
+            selectedOptionsJson: selectedOptions,
+        }).where(eq(orders.id, orderId));
+        await db.update(invitations)
+            .set({ status: 'pending_payment', packageId: null })
             .where(eq(invitations.id, inv.id));
+    } else if (existing[0]) {
+        throw new Error('Pesanan untuk undangan ini sudah ada. Lanjutkan dari halaman pesanan.');
+    } else {
+        const [res] = await db.insert(orders).values({
+            orderCode,
+            userId: input.userId,
+            invitationId: inv.id,
+            packageId: null,
+            promoId,
+            baseAmount,
+            discountAmount,
+            uniqueCode,
+            totalAmount,
+            qrisDynamicPayload,
+            status: 'unpaid',
+            expiresAt,
+            selectedOptionsJson: selectedOptions,
+        });
+        orderId = res.insertId;
+        await db.update(invitations)
+            .set({ status: 'pending_payment', packageId: null })
+            .where(eq(invitations.id, inv.id));
+    }
 
-        return res.insertId;
+    if (promoId) {
+        await db.update(promos)
+            .set({ usedCount: sql`${promos.usedCount} + 1` })
+            .where(eq(promos.id, promoId));
+    }
+
+    await recordActivity({
+        actorUserId: input.userId,
+        module: 'orders',
+        action: 'create',
+        entityType: 'order',
+        entityId: String(orderId),
+        summary: `Membuat pesanan ${orderCode || existing[0]?.orderCode || ''} untuk undangan ${inv.title}`,
     });
+
+    return orderId;
 }
 
 export async function approveOrderAtomically(orderId: number, adminUserId: number): Promise<void> {
@@ -140,22 +200,14 @@ export async function approveOrderAtomically(orderId: number, adminUserId: numbe
             throw new Error('Status pesanan tidak dapat disetujui lagi.');
         }
 
-        const pkgRows = await tx.select().from(packages).where(eq(packages.id, order.packageId)).limit(1);
-        const pkg = pkgRows[0];
-        if (!pkg) {
-            throw new Error('Paket pesanan tidak ditemukan.');
-        }
-
         const now = new Date();
-        const expiresAt = pkg.activeDays !== null
-            ? new Date(now.getTime() + pkg.activeDays * 24 * 60 * 60 * 1000)
-            : null;
+        const expiresAt = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
 
         await tx
             .update(orders)
             .set({
                 status: 'paid',
-                paidAt: now,
+                paidAt: order.paidAt ?? now,
                 verifiedBy: adminUserId,
                 rejectionReason: null,
             })
@@ -164,19 +216,11 @@ export async function approveOrderAtomically(orderId: number, adminUserId: numbe
         await tx
             .update(invitations)
             .set({
-                packageId: pkg.id,
                 status: 'active',
                 publishedAt: now,
                 expiresAt,
             })
             .where(eq(invitations.id, order.invitationId));
-
-        if (order.promoId !== null) {
-            await tx
-                .update(promos)
-                .set({ usedCount: sql`${promos.usedCount} + 1` })
-                .where(eq(promos.id, order.promoId));
-        }
     });
 
     await recordActivity({

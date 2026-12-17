@@ -2,6 +2,7 @@ import {
     bigint,
     index,
     int,
+    json,
     mysqlEnum,
     mysqlTable,
     text,
@@ -23,14 +24,13 @@ export const orders = mysqlTable(
         invitationId: int('invitation_id')
             .notNull()
             .references(() => invitations.id, { onDelete: 'cascade' }),
-        packageId: int('package_id')
-            .notNull()
-            .references(() => packages.id, { onDelete: 'restrict' }),
+        packageId: int('package_id').references(() => packages.id, { onDelete: 'set null' }),
         promoId: int('promo_id').references(() => promos.id, { onDelete: 'set null' }),
         baseAmount: bigint('base_amount', { mode: 'number' }).notNull(),
         discountAmount: bigint('discount_amount', { mode: 'number' }).notNull().default(0),
         uniqueCode: int('unique_code').notNull().default(0),
         totalAmount: bigint('total_amount', { mode: 'number' }).notNull(),
+        selectedOptionsJson: json('selected_options_json').$type<string[] | null>(),
         qrisDynamicPayload: text('qris_dynamic_payload').notNull(),
         status: mysqlEnum('status', ['unpaid', 'pending_verification', 'paid', 'rejected', 'expired'])
             .notNull()

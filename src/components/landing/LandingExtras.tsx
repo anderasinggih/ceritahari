@@ -6,7 +6,7 @@ import { formatRupiah } from '@/lib/format';
 export function PromoRibbonBar({
     promos,
 }: {
-    promos: Array<{ id: number; code: string; name: string; discountType: string; discountValue: number }>;
+    promos: Array<{ id: number; code: string; name: string; discountType: string; discountValue: number; strikePrice: number | null }>;
 }) {
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
@@ -31,6 +31,7 @@ export function PromoRibbonBar({
                     <div key={promo.id} className="flex flex-wrap items-center gap-2.5">
                         <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">Promo</span>
                         <span className="font-medium">{promo.name}</span>
+                        {promo.strikePrice && <span className="text-white/60 line-through">{formatRupiah(promo.strikePrice)}</span>}
                         <span className="text-crimson-100">
                             {promo.discountType === 'percent' ? `${promo.discountValue}%` : formatRupiah(promo.discountValue)}
                         </span>
@@ -50,16 +51,28 @@ export function PromoRibbonBar({
 
 const FAQ_ITEMS = [
     {
-        q: 'Apakah bisa coba buat dulu sebelum bayar?',
-        a: 'Bisa. Daftar akun gratis, ketik teks dan pasang foto langsung di kanvas undangan, lalu lihat hasilnya di HP. Pembayaran baru dilakukan saat undangan siap dibagikan ke tamu.',
+        q: 'Apakah bisa coba dulu sebelum bayar?',
+        a: 'Bisa. Daftar gratis, isi teks dan foto langsung di editor, lalu cek hasilnya di HP. Pembayaran baru dilakukan saat undangan sudah siap dibagikan.',
     },
     {
-        q: 'Apakah musik bisa ambil langsung dari YouTube?',
-        a: 'Bisa. Di editor undangan, tempel tautan YouTube lalu tentukan menit dan detik mulai yang diinginkan. Hanya audio yang berputar, tanpa kotak video di layar.',
+        q: 'Apakah musik bisa pakai lagu dari YouTube?',
+        a: 'Bisa. Tempel tautan YouTube, lalu atur detik mulai. Yang diputar hanya audio, jadi halaman tetap rapi.',
     },
     {
         q: 'Bagaimana cara pembayarannya?',
-        a: 'Pembayaran memakai QRIS dengan nominal otomatis yang bisa dipindai dari semua aplikasi bank dan dompet digital, lalu unggah bukti bayar agar admin segera mengaktifkan tautan undangan Anda.',
+        a: 'Pakai QRIS dengan nominal yang sudah disesuaikan otomatis. Setelah bayar, unggah bukti agar admin bisa mengaktifkan undanganmu.',
+    },
+    {
+        q: 'Apakah nama tamu bisa dibuat berbeda-beda?',
+        a: 'Bisa. Setiap tamu punya tautan sendiri. Kamu tinggal salin pesan atau kirim lewat WhatsApp dari daftar tamu.',
+    },
+    {
+        q: 'Apakah bisa pantau siapa yang hadir?',
+        a: 'Bisa. RSVP, ucapan, dan status check-in tercatat. Rekapnya bisa diunduh sebagai CSV atau disimpan sebagai PDF.',
+    },
+    {
+        q: 'Kalau masa aktif habis, apa yang terjadi?',
+        a: 'Tautan undangan tidak akan tampil sebagai halaman kosong. Tamu akan melihat pesan bahwa masa aktif undangan sudah berakhir.',
     },
 ];
 

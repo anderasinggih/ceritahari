@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, orders, packages } from '@/db/schema';
+import { chatConversations, invitations, orders } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { formatRupiah, formatShortDate } from '@/lib/format';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
@@ -10,15 +10,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function CustomerOrdersPage() {
     const user = await requireUser();
-    const [orderRows, invRows, pkgRows, convRows] = await Promise.all([
+    const [orderRows, invRows, convRows] = await Promise.all([
         db.select().from(orders).where(eq(orders.userId, user.id)).orderBy(desc(orders.id)),
         db.select().from(invitations).where(eq(invitations.userId, user.id)),
-        db.select().from(packages),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
     const invMap = new Map(invRows.map((i) => [i.id, i]));
-    const pkgMap = new Map(pkgRows.map((p) => [p.id, p]));
 
     return (
         <DashboardShell title="Pesanan" area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
@@ -35,7 +33,7 @@ export default async function CustomerOrdersPage() {
                                 <div>
                                     <div className="font-semibold">{o.orderCode}</div>
                                     <div className="text-xs text-cocoa-500 dark:text-zinc-400">
-                                        {invMap.get(o.invitationId)?.title} | Paket {pkgMap.get(o.packageId)?.name} | {formatShortDate(o.createdAt)}
+                                        {invMap.get(o.invitationId)?.title} | Pembelian Tema | {formatShortDate(o.createdAt)}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
