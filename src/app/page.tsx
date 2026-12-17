@@ -173,7 +173,7 @@ export default async function LandingPage() {
     const chatHref = user ? (user.role === 'admin' ? '/admin/chat' : '/chat') : '/login';
 
     return (
-        <div className="ui-shell-public min-h-screen">
+        <div className="ui-shell-public full-lvh">
             <LandingRevealObserver />
             <LandingNav authHref={authHref} />
 

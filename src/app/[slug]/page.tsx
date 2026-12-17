@@ -93,7 +93,7 @@ export default async function PublicInvitationPage({
     if (!isInvitationActive(inv)) {
         const expired = inv.expiresAt ? inv.expiresAt.getTime() < Date.now() : false;
         return (
-            <div className="ui-shell-public flex min-h-screen items-center justify-center px-4 py-10">
+            <div className="ui-shell-public full-lvh flex items-center justify-center px-4 py-10">
                 <div className="ui-card w-full max-w-md p-8 text-center">
                     <div className="mx-auto flex w-fit justify-center">
                         <BrandLogo variant="crimson" size="md" />

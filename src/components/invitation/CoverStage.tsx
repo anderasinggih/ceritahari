@@ -161,7 +161,7 @@ export function CoverStage({
                         <div className="inv-slide-photo-scrim-light" />
                     </>
                 )}
-                <div className="relative z-10 flex min-h-dvh flex-col justify-center px-5 py-10">
+                <div className="relative z-10 flex flex-1 flex-col justify-center px-5 py-10">
                     <div className="ticket-card">
                         <div ref={ticketTopRef} className="ticket-top-half">
                             <div className="bg-crimson-700 px-5 py-3.5 text-white">
@@ -303,7 +303,7 @@ export function CoverStage({
         const satLeft = data.slidePhotoPool[1] || coverUrl;
         const satRight = data.slidePhotoPool[2] || coverUrl;
         return (
-            <div className="stage3d-cover-stage relative z-10 flex min-h-dvh flex-col justify-between overflow-hidden px-5 py-9 text-white">
+            <div className="stage3d-cover-stage relative z-10 flex flex-1 flex-col justify-between overflow-hidden px-5 py-9 text-white">
                 <div className="stage3d-floor-grid" aria-hidden="true" />
                 <div className="relative z-10 flex items-center justify-between text-[11px] font-medium text-white/75">
                     <span>{eventTypeName}</span>
@@ -362,7 +362,7 @@ export function CoverStage({
     if (layoutStyle === 'velocity_3d') {
         const bgPhoto = data.slidePhotoPool[1] || coverUrl;
         return (
-            <div className="vel3d-cover-stage relative z-10 flex min-h-dvh flex-col justify-between overflow-hidden px-5 py-9 text-white">
+            <div className="vel3d-cover-stage relative z-10 flex flex-1 flex-col justify-between overflow-hidden px-5 py-9 text-white">
                 {bgPhoto && (
                     <img src={bgPhoto} alt="" aria-hidden="true" className="vel3d-cover-bg" />
                 )}
@@ -410,7 +410,7 @@ export function CoverStage({
         const secondPhoto = data.slidePhotoPool[1] || coverUrl;
         const countDigit = pbStep === 'c3' ? '3' : pbStep === 'c2' ? '2' : pbStep === 'c1' ? '1' : null;
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-8">
+            <div className="relative z-10 flex flex-1 flex-col justify-between px-5 py-8">
                 {pbStep === 'flash' && <div className="pb-flash-overlay" aria-hidden="true" />}
 
                 <div className="pb-booth-header flex items-center justify-between px-3.5 py-2.5 text-[11px] font-semibold">
@@ -490,7 +490,7 @@ export function CoverStage({
             coverBody ||
             'Keluarga besar dari kedua mempelai resmi menyampaikan kabar bahagia ini kepada seluruh kerabat, sahabat, dan kolega dekat.';
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 py-6">
+            <div className="relative z-10 flex flex-1 flex-col justify-between px-5 py-6">
                 <div>
                     <div className="grid grid-cols-3 border-y border-black py-1 text-[9px] font-semibold uppercase tracking-wide">
                         <span>Edisi Khusus</span>
@@ -572,7 +572,7 @@ export function CoverStage({
                     </>
                 )}
                 <div className="inv-cover-scrim absolute inset-0" />
-                <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10 text-white">
+                <div className="relative z-10 flex flex-1 flex-col justify-between px-6 py-10 text-white">
                     <div className="flex items-center justify-between">
                         <span className="text-lg font-bold tracking-tight text-[#e50914]">NIKAHFLIX</span>
                         <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-medium">HD</span>
@@ -602,7 +602,7 @@ export function CoverStage({
 
     if (layoutStyle === 'spotify') {
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10">
+            <div className="relative z-10 flex flex-1 flex-col justify-between px-6 py-10">
                 <div className="flex items-center justify-between text-xs inv-muted">
                     <span>Memutar Playlist</span>
                     <span>{eventTypeName}</span>
@@ -642,7 +642,7 @@ export function CoverStage({
 
     if (layoutStyle === 'retro') {
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-center px-6 py-12">
+            <div className="relative z-10 flex flex-1 flex-col justify-center px-6 py-12">
                 <div className="retro-cassette">
                     <div className="retro-stripes"><span /><span /><span /></div>
                     <div className="flex items-center justify-between text-[11px] font-semibold">
@@ -681,7 +681,7 @@ export function CoverStage({
 
     if (layoutStyle === 'mono') {
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col justify-between px-6 py-10">
+            <div className="relative z-10 flex flex-1 flex-col justify-between px-6 py-10">
                 <div className="flex items-center justify-between text-xs font-medium">
                     <span>{eventTypeName}</span>
                     <span className="tabular-nums">{eventYear}</span>
@@ -719,7 +719,7 @@ export function CoverStage({
 
     if (layoutStyle === 'red_black') {
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col">
+            <div className="relative z-10 flex flex-1 flex-col">
                 <div className="relative h-[58dvh] w-full">
                     <div className="rb-photo-cut absolute inset-0 overflow-hidden">
                         <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
@@ -755,7 +755,7 @@ export function CoverStage({
 
     if (layoutStyle === 'rose_garden') {
         return (
-            <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-8 text-center">
+            <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
                 <svg className="rose-sway h-16 w-56" viewBox="0 0 240 76" fill="none" aria-hidden="true">
                     <path d="M10 44C40 30 70 54 120 40C170 54 200 30 230 44" stroke="#3f8a52" strokeWidth="2.4" strokeLinecap="round" />
                     <circle cx="120" cy="34" r="22" className="ribbon-fill" />
@@ -797,7 +797,7 @@ export function CoverStage({
                 <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="absolute inset-0 h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-b from-[#0f2a18]/75 via-[#0f2a18]/15 to-[#0f2a18]/80" />
                 <div className="forest-beam" />
-                <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-7 pb-32 text-center text-white">
+                <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 pb-32 text-center text-white">
                     <div className="rounded-full bg-black/45 px-4 py-1 text-xs font-medium">{eventTypeName}</div>
                     <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
                     {coverSubheading && <p className="mt-2 text-sm text-white/90">{coverSubheading}</p>}
@@ -833,7 +833,7 @@ export function CoverStage({
                 <span className="ocean-bubble" />
                 <span className="ocean-bubble" />
                 <span className="ocean-bubble" />
-                <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-14 pb-28 text-center">
+                <div className="relative z-10 flex flex-1 flex-col items-center px-6 pt-14 pb-28 text-center">
                     <div className="h-56 w-56 overflow-hidden rounded-full shadow-2xl ring-8 ring-white">
                         <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
                     </div>
@@ -877,7 +877,7 @@ export function CoverStage({
                         <div className="inv-slide-photo-scrim-light" />
                     </>
                 )}
-                <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-10 text-center">
+                <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
                     <Ribbon variant={ribbonVariant} className="mb-3" />
                     <div className="env-stage w-full max-w-[340px]">
                         <div className="env-body">
@@ -926,7 +926,7 @@ export function CoverStage({
         <>
             <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
             <div className="inv-cover-scrim absolute inset-0" />
-            <div className="safe-pt safe-pb relative z-10 flex min-h-dvh flex-col justify-between px-6 py-12 text-center text-white">
+            <div className="safe-pt safe-pb relative z-10 flex flex-1 flex-col justify-between px-6 py-12 text-center text-white">
                 <div className="flex justify-center">
                     <span className="rounded-full bg-black/50 px-4 py-1 text-xs font-medium">{eventTypeName}</span>
                 </div>

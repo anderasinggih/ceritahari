@@ -415,7 +415,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     let firstAttached = false;
 
     return (
-        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage full-lvh font-sans antialiased`}>
+        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage font-sans antialiased`}>
             {data.isPreview && (
                 <div className="safe-pt fixed top-0 right-0 left-0 z-50 bg-cocoa-950/95 px-3 py-2 text-[11px] text-white shadow-md">
                     <div className="mx-auto flex max-w-[440px] items-center justify-between gap-2">
