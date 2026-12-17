@@ -22,18 +22,18 @@ export function ThemeDecor({
             )}
 
             {opened && (overlayVariant === 'satin_ribbon' || layoutStyle === 'editorial' || layoutStyle === 'tasyakuran') && (
-                <>
-                    <svg className="inv-corner-tl ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <div className="decor-layer" aria-hidden="true">
+                    <svg className="inv-corner-tl ribbon-stroke" viewBox="0 0 80 80" fill="none">
                         <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" className="ribbon-fill" opacity="0.22" />
                         <path d="M4 18 C22 18, 36 32, 36 58" strokeWidth="1.6" strokeLinecap="round" />
                         <path d="M18 4 C20 22, 34 36, 60 36" strokeWidth="1.4" strokeLinecap="round" />
                     </svg>
-                    <svg className="inv-corner-br ribbon-stroke" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                    <svg className="inv-corner-br ribbon-stroke" viewBox="0 0 80 80" fill="none">
                         <path d="M6 6 C28 6, 44 18, 46 42 C32 38, 18 26, 6 6 Z" className="ribbon-fill" opacity="0.22" />
                         <path d="M4 18 C22 18, 36 32, 36 58" strokeWidth="1.6" strokeLinecap="round" />
                         <path d="M18 4 C20 22, 34 36, 60 36" strokeWidth="1.4" strokeLinecap="round" />
                     </svg>
-                </>
+                </div>
             )}
 
             {opened && overlayVariant === 'falling_petals' && (

@@ -22,11 +22,12 @@ import { VelocityCameraRig } from './VelocityCameraRig';
 
 interface InvitationExperienceProps {
     data: PublicInvitationViewModel;
+    initialOpened?: boolean;
 }
 
-export function InvitationExperience({ data }: InvitationExperienceProps) {
-    const [opened, setOpened] = useState(false);
-    const [envStage, setEnvStage] = useState(0);
+export function InvitationExperience({ data, initialOpened = false }: InvitationExperienceProps) {
+    const [opened, setOpened] = useState(initialOpened);
+    const [envStage, setEnvStage] = useState(initialOpened ? 2 : 0);
     const [playing, setPlaying] = useState(false);
     const [autoScrolling, setAutoScrolling] = useState(false);
     const [lightboxUrl, setLightboxUrl] = useState('');
@@ -94,6 +95,48 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
         }, 420);
         return () => window.clearTimeout(timer);
     }, []);
+
+    useEffect(() => {
+        if (!initialOpened || !snapRootRef.current || !firstSlideRef.current) {
+            return;
+        }
+        const container = snapRootRef.current;
+        const target = firstSlideRef.current;
+        container.scrollTop = target.offsetTop;
+        const t = window.setTimeout(() => {
+            scrolledAwayRef.current = true;
+        }, 350);
+        return () => window.clearTimeout(t);
+    }, [initialOpened]);
+
+    useEffect(() => {
+        const root = snapRootRef.current;
+        if (!opened || !root) {
+            return;
+        }
+        const items = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
+        if (items.length === 0) {
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('inv-reveal-in');
+                        observer.unobserve(entry.target);
+                    }
+                }
+            },
+            { root, threshold: 0.14 },
+        );
+        const rafId = window.requestAnimationFrame(() => {
+            items.forEach((el) => observer.observe(el));
+        });
+        return () => {
+            window.cancelAnimationFrame(rafId);
+            observer.disconnect();
+        };
+    }, [opened]);
 
     useEffect(() => {
         if (!data.eventDate) {
@@ -381,7 +424,20 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                 <span className="truncate">
                                     Demo Tema <strong>{data.theme.name}</strong>
                                 </span>
-                                <div className="flex shrink-0 items-center gap-2">
+                                    <div className="flex shrink-0 items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (opened && snapRootRef.current) {
+                                                snapRootRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                                            } else {
+                                                openInvitation();
+                                            }
+                                        }}
+                                        className="rounded-md bg-white/15 px-2 py-1 text-[10px] font-medium text-white"
+                                    >
+                                        {opened ? 'Sampul' : 'Buka'}
+                                    </button>
                                     <Link href="/register" className="rounded-md bg-crimson-700 px-2.5 py-1 font-medium text-white">
                                         Pakai
                                     </Link>
@@ -586,7 +642,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                             />
                                             <div data-cam={idx} className={`relative z-10 space-y-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 {(c.body || c.heading) && (
-                                                    <div className={`${elevClass} inv-surface rounded-2xl px-6 py-7 text-center`}>
+                                                    <div data-reveal="1" className={`${elevClass} inv-surface inv-reveal rounded-2xl px-6 py-7 text-center`}>
                                                         <div className="inv-accent-text text-xs font-semibold">
                                                             {layoutStyle === 'netflix' ? 'Sinopsis Cerita' : layoutStyle === 'spotify' ? 'Lirik Pembuka' : section.title}
                                                         </div>
@@ -596,7 +652,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                     </div>
                                                 )}
                                                 {data.eventDate && (
-                                                    <div className={`${elevClass} inv-surface rounded-2xl p-6 text-center`}>
+                                                    <div data-reveal="1" className={`${elevClass} inv-surface inv-reveal inv-reveal-d1 rounded-2xl p-6 text-center`}>
                                                         <div className="inv-muted text-xs font-medium">Menuju Hari Acara</div>
                                                         <div className="mt-4 grid grid-cols-4 gap-2 tabular-nums">
                                                             {[
@@ -706,13 +762,13 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 />
                                                 {isFresh ? (
                                                     <div data-cam={idx} className={`host-${layoutStyle} relative z-10 space-y-5 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
-                                                        <div className={`inv-surface ${elevClass} px-5 py-5`}>
+                                                        <div data-reveal="1" className={`inv-surface inv-reveal ${elevClass} px-5 py-5`}>
                                                             <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                             {c.body && <p className="inv-muted mt-2 text-xs leading-relaxed">{c.body}</p>}
                                                         </div>
                                                         <div className={`grid gap-4 ${people.length > 1 ? 'grid-cols-2' : 'mx-auto w-3/5'}`}>
-                                                            {people.map((person) => (
-                                                                <div key={person.name} className="space-y-2.5">
+                                                            {people.map((person, pIdx) => (
+                                                                <div key={person.name} data-reveal="1" className={`inv-reveal ${pIdx > 0 ? 'inv-reveal-d1' : ''} space-y-2.5`}>
                                                                     {person.photo && (
                                                                         <div className="host-photo">
                                                                             <img src={person.photo} alt={person.name} loading="lazy" />
@@ -727,7 +783,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <div className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-8 text-center`}>
+                                                    <div data-reveal="1" className={`${elevClass} inv-surface inv-reveal relative z-10 rounded-2xl px-6 py-8 text-center`}>
                                                         {hostPhoto1 && (
                                                             <div className="mx-auto mb-4 h-24 w-20 overflow-hidden rounded-t-full shadow-md ring-2 ring-crimson-700/20">
                                                                 <img src={hostPhoto1} alt={data.title} className="h-full w-full object-cover" />
@@ -837,12 +893,12 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 depthClass={depthClass}
                                             />
                                             <div data-cam={idx} className={`relative z-10 space-y-4 ${is3dWorld ? 'vel3d-scene' : ''}`}>
-                                                <div className="inv-surface rounded-2xl px-5 py-4 text-center shadow-sm">
+                                                <div data-reveal="1" className="inv-surface inv-reveal rounded-2xl px-5 py-4 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                     {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 </div>
-                                                {data.events.map((ev) => (
-                                                    <div key={ev.id} className={`${elevClass} inv-surface space-y-3 rounded-2xl p-5`}>
+                                                {data.events.map((ev, eIdx) => (
+                                                    <div key={ev.id} data-reveal="1" className={`${elevClass} inv-surface inv-reveal ${eIdx > 0 ? 'inv-reveal-d1' : ''} space-y-3 rounded-2xl p-5`}>
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div>
                                                                 <h3 className="text-base font-semibold">{ev.name}</h3>
@@ -924,7 +980,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 transitionStyle={slideMedia.transition}
                                                 depthClass={depthClass}
                                             />
-                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} data-reveal="1" className={`${elevClass} inv-surface inv-reveal relative z-10 rounded-2xl p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-1.5 text-xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 {c.subheading && <div className="inv-muted mt-0.5 text-xs">{c.subheading}</div>}
@@ -1109,15 +1165,17 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 depthClass={depthClass}
                                             />
                                             <div className="relative z-10 space-y-5">
-                                                <div className="inv-surface rounded-2xl px-5 py-3.5 text-center shadow-sm">
+                                                <div data-reveal="1" className="inv-surface inv-reveal rounded-2xl px-5 py-3.5 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                     {c.heading && <h2 className="mt-0.5 text-lg font-semibold">{c.heading}</h2>}
                                                 </div>
-                                                <GallerySlideshow
-                                                    photos={data.galleries}
-                                                    layoutStyle={layoutStyle}
-                                                    onOpenLightbox={setLightboxUrl}
-                                                />
+                                                <div data-reveal="1" className="inv-reveal inv-reveal-d1">
+                                                    <GallerySlideshow
+                                                        photos={data.galleries}
+                                                        layoutStyle={layoutStyle}
+                                                        onOpenLightbox={setLightboxUrl}
+                                                    />
+                                                </div>
                                             </div>
                                         </section>
                                     );
@@ -1133,7 +1191,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 transitionStyle={slideMedia.transition}
                                                 depthClass={depthClass}
                                             />
-                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 space-y-4 rounded-2xl p-6 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} data-reveal="1" className={`${elevClass} inv-surface inv-reveal relative z-10 space-y-4 rounded-2xl p-6 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.body && <p className="inv-muted text-xs leading-relaxed">{c.body}</p>}
                                                 <div className="space-y-3 pt-2 text-left">
@@ -1174,7 +1232,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 transitionStyle={slideMedia.transition}
                                                 depthClass={depthClass}
                                             />
-                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} data-reveal="1" className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} inv-reveal relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="text-center">
                                                     <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
                                                         {isNewspaper ? 'Kupon Guntingan • Konfirmasi Kehadiran' : section.title}
@@ -1276,7 +1334,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 transitionStyle={slideMedia.transition}
                                                 depthClass={depthClass}
                                             />
-                                            <div data-cam={idx} className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} data-reveal="1" className={`${isNewspaper ? 'news-coupon-box bg-white' : `${elevClass} inv-surface rounded-2xl`} inv-reveal relative z-10 space-y-5 p-6 ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="text-center">
                                                     <div className="inv-accent-text text-xs font-semibold uppercase tracking-wide">
                                                         {isNewspaper ? 'Surat Pembaca • Ucapan & Doa' : section.title}
@@ -1359,7 +1417,7 @@ export function InvitationExperience({ data }: InvitationExperienceProps) {
                                                 depthClass={depthClass}
                                                 featherBottom={false}
                                             />
-                                            <div data-cam={idx} className={`${elevClass} inv-surface relative z-10 rounded-2xl px-6 py-10 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
+                                            <div data-cam={idx} data-reveal="1" className={`${elevClass} inv-surface inv-reveal relative z-10 rounded-2xl px-6 py-10 text-center ${is3dWorld ? 'vel3d-scene' : ''}`}>
                                                 <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                 {c.heading && <h2 className="mt-2 text-2xl font-semibold tracking-tight">{c.heading}</h2>}
                                                 {c.body && <p className="inv-muted mt-3 whitespace-pre-line text-sm leading-relaxed">{c.body}</p>}

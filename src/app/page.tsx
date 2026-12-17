@@ -15,6 +15,7 @@ import { HeroPhoneMockup } from '@/components/landing/HeroPhoneMockup';
 import { FaqAccordion, LandingMusicButton, PromoRibbonBar } from '@/components/landing/LandingExtras';
 import { ThemeCatalogGrid, type ThemeCardItem } from '@/components/landing/ThemeCatalogGrid';
 import { LandingNav } from '@/components/landing/LandingNav';
+import { LandingRevealObserver } from '@/components/landing/LandingRevealObserver';
 
 export const dynamic = 'force-dynamic';
 
@@ -172,6 +173,7 @@ export default async function LandingPage() {
 
     return (
         <div className="ui-shell-public min-h-screen">
+            <LandingRevealObserver />
             <LandingNav authHref={authHref} />
 
             <main>
@@ -238,7 +240,7 @@ export default async function LandingPage() {
 
                 <section id="konsep" className="apple-band bg-cream-200">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="max-w-2xl">
+                        <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
                             <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
                                 Pilih gaya yang pas untuk acaramu
                             </h2>
@@ -248,7 +250,7 @@ export default async function LandingPage() {
                         </div>
 
                         <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                            <div className="ui-card flex flex-col justify-between p-6">
+                            <div className="ui-card lp-reveal lp-d1 flex flex-col justify-between p-6" data-lp-reveal="1">
                                 <div>
                                     <div className="text-xs font-semibold text-crimson-700">Amplop Pita</div>
                                     <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Pita Merah</h3>
@@ -263,7 +265,7 @@ export default async function LandingPage() {
                                 )}
                             </div>
 
-                            <div className="ui-card flex flex-col justify-between p-6">
+                            <div className="ui-card lp-reveal lp-d2 flex flex-col justify-between p-6" data-lp-reveal="1">
                                 <div>
                                     <div className="text-xs font-semibold text-crimson-700">Surat Kabar</div>
                                     <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Edisi Khusus</h3>
@@ -278,7 +280,7 @@ export default async function LandingPage() {
                                 )}
                             </div>
 
-                            <div className="ui-card flex flex-col justify-between p-6">
+                            <div className="ui-card lp-reveal lp-d3 flex flex-col justify-between p-6" data-lp-reveal="1">
                                 <div>
                                     <div className="text-xs font-semibold text-crimson-700">Tiket Pesawat</div>
                                     <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Tiket Bahagia</h3>
@@ -293,7 +295,7 @@ export default async function LandingPage() {
                                 )}
                             </div>
 
-                            <div className="ui-card flex flex-col justify-between p-6">
+                            <div className="ui-card lp-reveal lp-d4 flex flex-col justify-between p-6" data-lp-reveal="1">
                                 <div>
                                     <div className="text-xs font-semibold text-crimson-700">Sinema &amp; Musik</div>
                                     <h3 className="mt-1.5 text-base font-semibold text-cocoa-900">Nikahflix &amp; Playlist</h3>
@@ -326,7 +328,7 @@ export default async function LandingPage() {
 
                 <section id="fitur" className="apple-band bg-cream-200">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="max-w-2xl">
+                        <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
                             <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
                                 Semua kebutuhan acaramu di satu tempat
                             </h2>
@@ -343,8 +345,8 @@ export default async function LandingPage() {
                                 { title: 'QR Check-in Tamu di Lokasi', body: 'Setiap tamu punya tiket QR berlogo pita. Panitia tinggal pindai lewat kamera HP saat tamu tiba.' },
                                 { title: 'Ucapan, Doa & Kehadiran', body: 'Tamu dapat mengirim doa, memberi reaksi, dan mengonfirmasi jumlah yang hadir. Rekapnya siap diunduh.' },
                                 { title: 'Preview Link WhatsApp', body: 'Saat tautan dikirim ke WhatsApp, foto sampul dan nama penerima langsung tampil rapi di pratinjau pesan.' },
-                            ].map((item) => (
-                                <div key={item.title} className="ui-card ui-hover-lift p-6">
+                            ].map((item, idx) => (
+                                <div key={item.title} data-lp-reveal="1" className={`ui-card ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} p-6`}>
                                     <h3 className="text-base font-semibold text-cocoa-900">{item.title}</h3>
                                     <p className="mt-1.5 text-sm leading-relaxed text-cocoa-600">{item.body}</p>
                                 </div>
@@ -355,14 +357,14 @@ export default async function LandingPage() {
 
                 <section id="ulasan" className="apple-band bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="max-w-2xl">
+                        <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
                             <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Cerita dari mereka yang sudah memakai</h2>
                             <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Pengalaman nyata dari pemilik acara yang membagikan undangan ke keluarga dan tamu mereka.</p>
                         </div>
 
                         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                            {reviewRows.slice(0, 6).map((review) => (
-                                <div key={review.id} className="ui-card ui-hover-lift flex h-full flex-col p-6">
+                            {reviewRows.slice(0, 6).map((review, idx) => (
+                                <div key={review.id} data-lp-reveal="1" className={`ui-card ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} flex h-full flex-col p-6`}>
                                     <div className="flex items-center gap-1 text-amber-500" aria-label={`Rating ${review.rating} dari 5`}>
                                         {Array.from({ length: 5 }).map((_, idx) => (
                                             <span key={idx} className={idx < review.rating ? '' : 'text-cream-400'}>★</span>
@@ -386,14 +388,14 @@ export default async function LandingPage() {
 
                 <section id="paket" className="apple-band bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
-                        <div className="max-w-2xl">
+                        <div className="lp-reveal max-w-2xl" data-lp-reveal="1">
                             <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">Pilih paket yang pas untuk acaramu.</h2>
                             <p className="mt-2 text-sm leading-relaxed text-cocoa-600">Susun undanganmu secara gratis sampai selesai. Bayar sekali lewat QRIS saat siap dibagikan.</p>
                         </div>
 
                         <div className="mt-10 grid gap-5 md:grid-cols-3">
-                            {pkgRows.map((pkg) => (
-                                <div key={pkg.id} className={`ui-card flex flex-col p-6 ${pkg.isFeatured ? 'ring-2 ring-crimson-700' : ''}`}>
+                            {pkgRows.map((pkg, idx) => (
+                                <div key={pkg.id} data-lp-reveal="1" className={`ui-card lp-reveal lp-d${(idx % 3) + 1} flex flex-col p-6 ${pkg.isFeatured ? 'ring-2 ring-crimson-700' : ''}`}>
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className="text-lg font-semibold">{pkg.name}</h3>
                                         {pkg.isFeatured && <span className="ui-badge ui-badge-primary">Populer</span>}

@@ -82,11 +82,11 @@ export function FaqAccordion() {
     return (
         <section id="faq" className="apple-band bg-cream-200">
             <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
-                <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
+                <h2 className="lp-reveal text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl" data-lp-reveal="1">
                     Pertanyaan umum
                 </h2>
 
-                <div className="ui-elevated mt-8 divide-y divide-cream-300 rounded-2xl bg-white">
+                <div className="ui-elevated lp-reveal lp-d1 mt-8 divide-y divide-cream-300 rounded-2xl bg-white" data-lp-reveal="1">
                     {FAQ_ITEMS.map((item, idx) => (
                         <div key={item.q} className="p-5 sm:p-6">
                             <button

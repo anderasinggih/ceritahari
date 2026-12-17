@@ -75,5 +75,5 @@ export default async function DemoThemePage({
     const siteName = await requireSetting('site_name');
     const data = buildDemoInvitation(theme, et, siteName, sp.to?.trim() || null);
 
-    return <InvitationExperience data={data} />;
+    return <InvitationExperience data={data} initialOpened />;
 }
