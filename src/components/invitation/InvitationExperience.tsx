@@ -96,7 +96,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     useEffect(() => {
         const timer = window.setTimeout(() => {
             armedRef.current = true;
-        }, 420);
+        }, 520);
         return () => window.clearTimeout(timer);
     }, []);
 
@@ -188,7 +188,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 return;
             }
             nextSlide.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 5200);
+        }, 6000);
     }, [stopAutoScroll]);
 
     useEffect(() => {
@@ -207,7 +207,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             setPlaying(true);
         }
         setEnvStage(1);
-        window.setTimeout(() => setEnvStage(2), 240);
+        window.setTimeout(() => setEnvStage(2), 300);
         window.setTimeout(() => {
             setOpened(true);
             busyRef.current = false;
@@ -216,9 +216,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 startAutoScroll();
                 window.setTimeout(() => {
                     scrolledAwayRef.current = true;
-                }, 700);
+                }, 900);
             }, 80);
-        }, isSpecialCover ? 480 : 820);
+        }, isSpecialCover ? 620 : 980);
     }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened, startAutoScroll]);
 
     const handleSnapScroll = useCallback(() => {
@@ -242,8 +242,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 busyRef.current = false;
                 window.setTimeout(() => {
                     armedRef.current = true;
-                }, 550);
-            }, 260);
+                }, 700);
+            }, 320);
         }
     }, [opened, stopAutoScroll]);
 
