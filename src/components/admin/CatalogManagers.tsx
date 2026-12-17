@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronRight, X } from 'lucide-react';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, toWhatsappIntl } from '@/lib/format';
 import {
     ANIMATION_VARIANTS,
     CARD_ELEVATIONS,
@@ -877,41 +877,114 @@ export function UsersManager({
     );
 }
 
+const INV_STATUS_LABELS: Record<string, string> = {
+    draft: 'Draft',
+    pending_payment: 'Menunggu Bayar',
+    active: 'Aktif',
+    expired: 'Kedaluwarsa',
+    suspended: 'Ditangguhkan',
+};
+
+function invBadgeClass(status: string): string {
+    if (status === 'active') return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300';
+    if (status === 'pending_payment') return 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300';
+    if (status === 'expired' || status === 'suspended') return 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300';
+    return 'bg-cream-200 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300';
+}
+
 export function InvitationsManager({
     items,
 }: {
-    items: Array<{ id: number; title: string; slug: string; ownerName: string; status: string }>;
+    items: Array<{
+        id: number;
+        title: string;
+        slug: string;
+        shareUrl: string;
+        ownerName: string;
+        ownerEmail: string;
+        ownerPhone: string | null;
+        themeName: string;
+        eventDate: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestCount: number;
+        status: string;
+    }>;
 }) {
     const router = useRouter();
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [copiedId, setCopiedId] = useState<number | null>(null);
+    const [busyId, setBusyId] = useState<number | null>(null);
+
+    const selected = items.find((i) => i.id === selectedId) ?? null;
+
     const updateStatus = async (id: number, status: string) => {
-        await fetch(`/api/admin/invitations/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status }),
-        });
-        router.refresh();
+        setBusyId(id);
+        try {
+            await fetch(`/api/admin/invitations/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status }),
+            });
+            router.refresh();
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    const removeInvitation = async (id: number) => {
+        if (!window.confirm('Hapus undangan ini secara permanen beserta semua tamu dan pesannya?')) {
+            return;
+        }
+        setBusyId(id);
+        try {
+            const res = await fetch(`/api/admin/invitations/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                setSelectedId(null);
+                router.refresh();
+            }
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    const copyLink = async (id: number, url: string) => {
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopiedId(id);
+            window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000);
+        } catch {
+            return;
+        }
     };
 
     const q = search.trim().toLowerCase();
     const filtered = items.filter((inv) => {
         const matchStatus = statusFilter === 'all' || inv.status === statusFilter;
-        const matchQuery = !q || inv.title.toLowerCase().includes(q) || inv.slug.toLowerCase().includes(q) || inv.ownerName.toLowerCase().includes(q);
+        const matchQuery =
+            !q ||
+            inv.title.toLowerCase().includes(q) ||
+            inv.slug.toLowerCase().includes(q) ||
+            inv.ownerName.toLowerCase().includes(q) ||
+            inv.ownerEmail.toLowerCase().includes(q);
         return matchStatus && matchQuery;
     });
 
     return (
-        <div className="ui-card overflow-hidden">
-            <div className="space-y-3 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
-                <h2 className="text-sm font-semibold">Semua Undangan ({filtered.length})</h2>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Cari judul, tautan, atau pemilik..."
-                        className="ui-input w-full sm:max-w-xs"
-                    />
+        <>
+            <div className="ui-card overflow-hidden">
+                <div className="space-y-3 border-b border-cream-300 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-zinc-800">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 className="text-sm font-semibold">Semua Undangan ({filtered.length})</h2>
+                        <input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari judul, tautan, atau pemilik..."
+                            className="ui-input w-full sm:max-w-xs"
+                        />
+                    </div>
                     <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
                         {[
                             { k: 'all', l: 'Semua' },
@@ -919,6 +992,7 @@ export function InvitationsManager({
                             { k: 'draft', l: 'Draft' },
                             { k: 'pending_payment', l: 'Menunggu Bayar' },
                             { k: 'expired', l: 'Kedaluwarsa' },
+                            { k: 'suspended', l: 'Ditangguhkan' },
                         ].map((st) => (
                             <button
                                 key={st.k}
@@ -935,37 +1009,158 @@ export function InvitationsManager({
                         ))}
                     </div>
                 </div>
+
+                <div className="divide-y divide-cream-300 dark:divide-zinc-800">
+                    {filtered.length === 0 ? (
+                        <div className="p-8 text-center text-xs text-cocoa-500">Belum ada undangan yang sesuai.</div>
+                    ) : (
+                        filtered.map((inv) => (
+                            <button
+                                key={inv.id}
+                                type="button"
+                                onClick={() => setSelectedId(inv.id)}
+                                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-cream-100/70 sm:px-5 sm:py-3.5 dark:hover:bg-zinc-900/60"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="truncate text-xs font-semibold sm:text-sm">{inv.title}</span>
+                                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${invBadgeClass(inv.status)}`}>
+                                            {INV_STATUS_LABELS[inv.status] || inv.status}
+                                        </span>
+                                    </div>
+                                    <div className="mt-0.5 truncate text-xs text-cocoa-500 dark:text-zinc-400">
+                                        /{inv.slug} · {inv.ownerName}
+                                    </div>
+                                    <div className="mt-0.5 truncate text-[11px] text-cocoa-400 dark:text-zinc-500">
+                                        Tema {inv.themeName} · {inv.guestCount} tamu
+                                    </div>
+                                </div>
+                                <ChevronRight className="h-4 w-4 shrink-0 text-cocoa-400" />
+                            </button>
+                        ))
+                    )}
+                </div>
             </div>
-            <div className="divide-y divide-cream-300 dark:divide-zinc-800">
-                {filtered.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-cocoa-500">Belum ada undangan yang sesuai.</div>
-                ) : (
-                    filtered.map((inv) => (
-                        <div key={inv.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5 sm:py-3.5">
-                            <div className="min-w-0 flex-1">
-                                <div className="truncate text-xs font-semibold sm:text-sm">{inv.title}</div>
-                                <div className="mt-0.5 truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                    /{inv.slug} · {inv.ownerName}
+
+            {selected && (
+                <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
+                    onClick={() => setSelectedId(null)}
+                >
+                    <div
+                        className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.45)] sm:rounded-3xl dark:bg-[#17171c]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-3 border-b border-cream-300 pb-3.5 dark:border-zinc-800">
+                            <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="truncate text-sm font-semibold">{selected.title}</span>
+                                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${invBadgeClass(selected.status)}`}>
+                                        {INV_STATUS_LABELS[selected.status] || selected.status}
+                                    </span>
+                                </div>
+                                <div className="mt-1 truncate text-xs text-cocoa-500 dark:text-zinc-400">
+                                    {selected.ownerName} · {selected.ownerEmail}
                                 </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-2">
-                                <a href={`/preview/${inv.id}`} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-crimson-700 underline dark:text-crimson-400">Pratinjau</a>
-                                <select
-                                    value={inv.status}
-                                    onChange={(e) => updateStatus(inv.id, e.target.value)}
-                                    className="ui-input ui-select w-auto py-1.5 text-xs"
+                            <button
+                                type="button"
+                                onClick={() => setSelectedId(null)}
+                                aria-label="Tutup detail"
+                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream-200 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <div className="mt-4 space-y-4 text-xs">
+                            <div className="rounded-2xl border border-cream-300 bg-cream-100/70 p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <div className="text-[11px] text-cocoa-400">Tautan Undangan</div>
+                                <div className="mt-1 flex items-center gap-2">
+                                    <span className="min-w-0 flex-1 truncate font-medium text-cocoa-900 dark:text-zinc-100">{selected.shareUrl}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => void copyLink(selected.id, selected.shareUrl)}
+                                        className="ui-btn ui-btn-secondary ui-btn-sm shrink-0"
+                                    >
+                                        {copiedId === selected.id ? 'Tersalin ✓' : 'Salin Link'}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-cream-300 pb-3 dark:border-zinc-800">
+                                <div>
+                                    <div className="text-[11px] text-cocoa-400">Tema</div>
+                                    <div className="font-medium text-cocoa-800 dark:text-zinc-200">{selected.themeName}</div>
+                                </div>
+                                <div>
+                                    <div className="text-[11px] text-cocoa-400">Tamu Terdaftar</div>
+                                    <div className="font-medium tabular-nums text-cocoa-800 dark:text-zinc-200">{selected.guestCount} tamu</div>
+                                </div>
+                                <div>
+                                    <div className="text-[11px] text-cocoa-400">Tanggal Acara</div>
+                                    <div className="text-cocoa-800 dark:text-zinc-200">{selected.eventDate || '-'}</div>
+                                </div>
+                                <div>
+                                    <div className="text-[11px] text-cocoa-400">Masa Aktif</div>
+                                    <div className="text-cocoa-800 dark:text-zinc-200">{selected.expiresAt || 'Belum aktif'}</div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                                <a
+                                    href={selected.status === 'active' ? `/${selected.slug}` : `/preview/${selected.id}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="ui-btn ui-btn-primary ui-btn-sm"
                                 >
-                                    <option value="draft">Draft</option>
-                                    <option value="pending_payment">Menunggu Bayar</option>
-                                    <option value="active">Aktif</option>
-                                    <option value="expired">Kedaluwarsa</option>
-                                    <option value="suspended">Ditangguhkan</option>
-                                </select>
+                                    {selected.status === 'active' ? 'Buka Undangan' : 'Buka Pratinjau'}
+                                </a>
+                                <a
+                                    href={`https://wa.me/${selected.ownerPhone ? toWhatsappIntl(selected.ownerPhone) : ''}?text=${encodeURIComponent(`Halo ${selected.ownerName}, berikut tautan undangan ${selected.title}: ${selected.shareUrl}`)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="ui-btn ui-btn-secondary ui-btn-sm"
+                                >
+                                    Kirim ke WhatsApp
+                                </a>
+                                <a href={`/invitations/${selected.id}/edit`} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                    Edit Undangan
+                                </a>
+                                <a href={`/invitations/${selected.id}/guests`} className="ui-btn ui-btn-secondary ui-btn-sm">
+                                    Kelola Tamu &amp; QR
+                                </a>
+                            </div>
+
+                            <div className="space-y-2 border-t border-cream-300 pt-3 dark:border-zinc-800">
+                                <label className="block text-[11px] font-medium text-cocoa-500 dark:text-zinc-400">Status Undangan</label>
+                                <div className="flex items-center gap-2">
+                                    <select
+                                        value={selected.status}
+                                        disabled={busyId === selected.id}
+                                        onChange={(e) => void updateStatus(selected.id, e.target.value)}
+                                        className="ui-input ui-select flex-1"
+                                    >
+                                        <option value="draft">Draft</option>
+                                        <option value="pending_payment">Menunggu Bayar</option>
+                                        <option value="active">Aktif</option>
+                                        <option value="expired">Kedaluwarsa</option>
+                                        <option value="suspended">Ditangguhkan</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        disabled={busyId === selected.id}
+                                        onClick={() => void removeInvitation(selected.id)}
+                                        className="rounded-xl px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:hover:bg-red-950/30"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    ))
-                )}
-            </div>
-        </div>
+                    </div>
+                </div>
+            )}
+        </>
     );
 }

@@ -237,7 +237,7 @@ export function FullscreenChat({
 
     if (mode === 'customer') {
         return (
-            <div className="fixed inset-0 flex w-full min-w-0 flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
+            <div className="chat-shell fixed inset-0 flex w-full min-w-0 flex-col overflow-hidden bg-[#f7f0f1] text-cocoa-900 dark:bg-[#0b0b0e] dark:text-zinc-100">
                 <header className="safe-pt shrink-0 border-b border-cream-300 bg-white px-3.5 sm:px-6 dark:border-zinc-800 dark:bg-[#141418]">
                     <div className="flex h-16 items-center justify-between">
                     <div className="flex min-w-0 items-center gap-3">
@@ -264,7 +264,7 @@ export function FullscreenChat({
     }
 
     return (
-        <div className="fixed inset-0 grid w-full min-w-0 overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
+        <div className="chat-shell fixed inset-0 grid w-full min-w-0 overflow-hidden bg-white text-cocoa-900 lg:grid-cols-[360px_1fr] dark:bg-[#0f0f12] dark:text-zinc-100">
             <aside className={`${mobileInRoom ? 'hidden lg:flex' : 'flex'} h-full min-h-0 min-w-0 w-full flex-col overflow-hidden border-r border-cream-300 bg-white dark:border-zinc-800 dark:bg-[#141418]`}>
                 <header className="safe-pt shrink-0 border-b border-cream-300 px-4 dark:border-zinc-800">
                     <div className="flex h-16 items-center justify-between">
