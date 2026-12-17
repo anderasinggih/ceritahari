@@ -433,31 +433,31 @@ export function DashboardShell({
             )}
 
             {!isEditorRoute && (
-                <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-3rem),300px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-full border border-cream-300 bg-white p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]">
+                <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-2rem),360px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-[1.75rem] border border-cream-300/90 bg-white/96 p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] backdrop-blur-md lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]/96">
                     {area === 'admin' ? (
                         <>
                             <Link
                                 href="/admin"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/admin', true)
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <LayoutDashboard className="h-4 w-4" />
+                                <LayoutDashboard className="h-[18px] w-[18px]" />
                                 <span>Ringkasan</span>
                             </Link>
                             <Link
                                 href="/admin/chat"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/admin/chat')
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <MessageCircle className="h-4 w-4" />
+                                <MessageCircle className="h-[18px] w-[18px]" />
                                 <span>Chat</span>
                                 {unreadChatCount > 0 && (
                                     <span className="absolute top-1 right-4 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
@@ -468,16 +468,16 @@ export function DashboardShell({
                             <Link
                                 href="/admin/payments"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/admin/payments')
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <Receipt className="h-4 w-4" />
+                                <Receipt className="h-[18px] w-[18px]" />
                                 <span>Transaksi</span>
                                 {pendingPaymentsCount > 0 && (
-                                    <span className="absolute top-1 right-4 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
+                                    <span className="absolute top-1.5 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                         {pendingPaymentsCount}
                                     </span>
                                 )}
@@ -485,13 +485,13 @@ export function DashboardShell({
                             <button
                                 type="button"
                                 onClick={() => setMobileNavOpen((p) => !p)}
-                                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     mobileNavOpen
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <Menu className="h-4 w-4" />
+                                <Menu className="h-[18px] w-[18px]" />
                                 <span>Menu</span>
                             </button>
                         </>
@@ -500,52 +500,52 @@ export function DashboardShell({
                             <Link
                                 href="/dashboard"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/dashboard', true)
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <LayoutDashboard className="h-4 w-4" />
+                                <LayoutDashboard className="h-[18px] w-[18px]" />
                                 <span>Undangan</span>
                             </Link>
                             <Link
                                 href="/invitations/create"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/invitations/create', true)
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <PlusCircle className="h-4 w-4" />
+                                <PlusCircle className="h-[18px] w-[18px]" />
                                 <span>Buat</span>
                             </Link>
                             <Link
                                 href="/orders"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     isActive('/orders')
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <ShoppingBag className="h-4 w-4" />
+                                <ShoppingBag className="h-[18px] w-[18px]" />
                                 <span>Pesanan</span>
                             </Link>
                             <button
                                 type="button"
                                 onClick={() => setMobileNavOpen((p) => !p)}
-                                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
                                     mobileNavOpen
                                         ? 'bg-crimson-700 text-white shadow-sm'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
-                                <Menu className="h-4 w-4" />
+                                <Menu className="h-[18px] w-[18px]" />
                                 <span>Menu</span>
                                 {unreadChatCount > 0 && (
-                                    <span className="absolute top-1 right-4 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
+                                    <span className="absolute top-1.5 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                         {unreadChatCount}
                                     </span>
                                 )}

@@ -37,7 +37,7 @@ html {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
     max-width: 100%;
     background-color: #ffffff;
     scroll-behavior: smooth;
@@ -48,37 +48,13 @@ body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
     max-width: 100%;
-    background-color: inherit;
+    background-color: #ffffff;
     touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-}
-
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 9999;
-    height: 2px;
-    background-color: transparent;
-    pointer-events: none;
-}
-
-body::after {
-    content: '';
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 9999;
-    height: 2px;
-    background-color: transparent;
-    pointer-events: none;
 }
 
 html.dashboard-root,
@@ -129,7 +105,7 @@ html.inv-theme-root body,
 html:has(.inv-stage),
 html:has(.inv-stage) body {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
     background-color: var(--inv-bg);
 }
 
@@ -139,12 +115,12 @@ html.inv-theme-opened {
 
 .full-lvh {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
 }
 
 .inv-full-h {
     min-height: 100vh;
-    min-height: 100lvh;
+    min-height: 100dvh;
 }
 
 .safe-pt {
@@ -189,7 +165,7 @@ html.inv-theme-opened {
 }
 
 .safe-bottom-dock {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
 }
 
 .safe-bottom-fab {
@@ -760,13 +736,13 @@ html:has(.theme-boarding) {
 
 .inv-stage {
     position: relative;
-    min-height: 100lvh;
+    min-height: 100dvh;
     overflow-x: clip;
     background-color: var(--inv-bg);
 }
 
 .inv-sheet {
-    min-height: 100lvh;
+    min-height: 100dvh;
     background-color: var(--inv-bg);
     color: var(--inv-text);
     box-shadow: 0 24px 70px -24px rgba(24, 15, 10, 0.28);
@@ -1152,12 +1128,12 @@ html:has(.theme-boarding) {
 }
 
 .inv-snap-root {
-    min-height: 100lvh;
+    min-height: 100dvh;
     overflow-x: clip;
 }
 
 .inv-slide {
-    min-height: 100lvh;
+    min-height: 100dvh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }

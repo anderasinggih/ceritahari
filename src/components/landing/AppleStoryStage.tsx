@@ -81,8 +81,8 @@ export function AppleStoryStage({ demoUrl, createUrl }: AppleStoryStageProps) {
     };
 
     return (
-        <section id="cerita" ref={trackRef} className="apple-band relative min-h-[260lvh] bg-cocoa-950 text-white">
-            <div className="sticky top-0 flex h-lvh items-center overflow-hidden">
+        <section id="cerita" ref={trackRef} className="apple-band relative min-h-[260dvh] bg-cocoa-950 text-white">
+            <div className="sticky top-0 flex h-dvh items-center overflow-hidden">
                 {BEATS.map((beat, idx) => (
                     <img
                         key={beat.photo}
