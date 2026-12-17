@@ -10,7 +10,7 @@ import {
     invitations,
     invitationSections,
     musicTracks,
-    packages,
+    orders,
     themes,
     wishes,
     wishReactions,
@@ -52,11 +52,11 @@ export async function loadPublicInvitationView(input: {
         return null;
     }
 
-    const [etRows, themeRows, pkgRows, musicRows, sectionRows, eventRows, galleryRows, giftRows, wishRows, siteName] =
+    const [etRows, themeRows, orderRows, musicRows, sectionRows, eventRows, galleryRows, giftRows, wishRows, siteName] =
         await Promise.all([
             db.select().from(eventTypes).where(eq(eventTypes.id, inv.eventTypeId)).limit(1),
             db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1),
-            inv.packageId ? db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1) : Promise.resolve([]),
+            db.select({ selectedOptionsJson: orders.selectedOptionsJson, status: orders.status }).from(orders).where(eq(orders.invitationId, inv.id)).orderBy(desc(orders.id)).limit(1),
             inv.musicTrackId ? db.select().from(musicTracks).where(eq(musicTracks.id, inv.musicTrackId)).limit(1) : Promise.resolve([]),
             db
                 .select()
@@ -80,7 +80,9 @@ export async function loadPublicInvitationView(input: {
     if (!eventType || !theme) {
         return null;
     }
-    const pkg = pkgRows[0] ?? null;
+    const paidOptions = orderRows[0]?.status === 'paid' ? (orderRows[0].selectedOptionsJson ?? []) : null;
+    const allowPhotoDisplay = input.isPreview || !paidOptions || paidOptions.includes('dengan_foto') || paidOptions.includes('foto');
+    const allowVideoDisplay = input.isPreview || !paidOptions || paidOptions.includes('video');
     const track = musicRows[0] ?? null;
 
     let guestRow: (typeof guests.$inferSelect) | null = null;
@@ -162,15 +164,19 @@ export async function loadPublicInvitationView(input: {
         ? mediaUrl(inv.coverImagePath)
         : mediaUrl(theme.previewImagePath);
 
-    const galleryViews = galleryRows.map((g) => ({
-        id: g.id,
-        imagePath: mediaUrl(g.imagePath) || '',
-        caption: g.caption,
-    }));
+    const galleryViews = allowPhotoDisplay
+        ? galleryRows.map((g) => ({
+              id: g.id,
+              imagePath: mediaUrl(g.imagePath) || '',
+              caption: g.caption,
+          }))
+        : [];
 
-    const slidePhotoPool = Array.from(
-        new Set([coverUrl, ...galleryViews.map((g) => g.imagePath)].filter((u): u is string => Boolean(u))),
-    );
+    const slidePhotoPool = allowPhotoDisplay
+        ? Array.from(
+              new Set([coverUrl, ...galleryViews.map((g) => g.imagePath)].filter((u): u is string => Boolean(u))),
+          )
+        : [];
 
     const enabledSections = sectionRows.filter((s) => s.isEnabled);
     const hasWishesRow = sectionRows.some((s) => s.sectionKey === 'wishes');
@@ -224,7 +230,7 @@ export async function loadPublicInvitationView(input: {
             previewImagePath: theme.previewImagePath,
         },
         coverUrl,
-        coverVideoUrl: mediaUrl(inv.coverVideoPath),
+        coverVideoUrl: allowVideoDisplay ? mediaUrl(inv.coverVideoPath) : null,
         audioUrl,
         youtubeVideoId,
         youtubeStartSeconds,
@@ -286,10 +292,10 @@ export async function loadPublicInvitationView(input: {
         isPreview: input.isPreview,
         isDemo: false,
         status: inv.status,
-        showBranding: !(pkg?.removeBranding ?? false),
-        allowRsvp: pkg?.allowRsvp ?? true,
-        allowDigitalGift: pkg?.allowDigitalGift ?? true,
-        allowQrCheckin: pkg?.allowQrCheckin ?? false,
+        showBranding: true,
+        allowRsvp: true,
+        allowDigitalGift: true,
+        allowQrCheckin: true,
         siteName,
     };
 }

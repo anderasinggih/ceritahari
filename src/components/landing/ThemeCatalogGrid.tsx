@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { conceptLabel, photoToneClass, themeTierLabel } from '@/lib/themes';
+import { formatRupiah } from '@/lib/format';
+import { conceptLabel, photoToneClass } from '@/lib/themes';
 
 export interface ThemeCardItem {
     id: number;
@@ -12,7 +13,10 @@ export interface ThemeCardItem {
     eventTypeName: string;
     styleToken: string;
     layoutStyle: string;
-    tierLevel: string;
+    basePrice: number;
+    strikePrice: number | null;
+    photoPrice: number;
+    videoPrice: number;
     previewUrl: string | null;
     previewTitle: string;
     previewSubtitle: string;
@@ -349,13 +353,10 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
 export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalogGridProps) {
     const [activeFilter, setActiveFilter] = useState<string>('all');
-    const [tierFilter, setTierFilter] = useState<string>('all');
 
-    const filtered = themes.filter((t) => {
-        if (activeFilter !== 'all' && String(t.eventTypeId) !== activeFilter) return false;
-        if (tierFilter !== 'all' && t.tierLevel !== tierFilter) return false;
-        return true;
-    });
+    const filtered = activeFilter === 'all'
+        ? themes
+        : themes.filter((t) => String(t.eventTypeId) === activeFilter);
 
     return (
         <section id="tema" className="apple-band bg-white">
@@ -363,110 +364,93 @@ export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalog
                 <div className="lp-reveal space-y-5" data-lp-reveal="1">
                     <div className="max-w-2xl">
                         <h2 className="text-2xl font-semibold tracking-tight text-cocoa-900 sm:text-3xl">
-                            Koleksi tema sesuai acara
+                            Katalog tema sesuai acara
                         </h2>
                         <p className="mt-2 text-sm leading-relaxed text-cocoa-600">
-                            Setiap kartu langsung menampilkan bagian isi undangan dari halaman kedua dan seterusnya. Ketuk Demo untuk membuka isi lengkapnya.
+                            Setiap tema punya harga masing-masing layaknya katalog produk. Pratinjau langsung menampilkan bagian isi, lalu pilih foto atau video saat checkout.
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+                    <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+                        <button
+                            type="button"
+                            onClick={() => setActiveFilter('all')}
+                            className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
+                                activeFilter === 'all'
+                                    ? 'bg-crimson-700 text-white shadow-md'
+                                    : 'bg-crimson-50 text-cocoa-700'
+                            }`}
+                        >
+                            Semua ({themes.length})
+                        </button>
+                        {eventTypes.map((et) => (
                             <button
+                                key={et.id}
                                 type="button"
-                                onClick={() => setActiveFilter('all')}
+                                onClick={() => setActiveFilter(String(et.id))}
                                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
-                                    activeFilter === 'all'
+                                    activeFilter === String(et.id)
                                         ? 'bg-crimson-700 text-white shadow-md'
                                         : 'bg-crimson-50 text-cocoa-700'
                                 }`}
                             >
-                                Semua ({themes.length})
+                                {et.name}
                             </button>
-                            {eventTypes.map((et) => (
-                                <button
-                                    key={et.id}
-                                    type="button"
-                                    onClick={() => setActiveFilter(String(et.id))}
-                                    className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
-                                        activeFilter === String(et.id)
-                                            ? 'bg-crimson-700 text-white shadow-md'
-                                            : 'bg-crimson-50 text-cocoa-700'
-                                    }`}
-                                >
-                                    {et.name}
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 text-xs">
-                            {[
-                                { value: 'all', label: 'Semua Paket' },
-                                { value: 'basic', label: 'Dasar' },
-                                { value: 'plus', label: 'Lengkap' },
-                                { value: 'exclusive', label: 'Prioritas' },
-                            ].map((tier) => (
-                                <button
-                                    key={tier.value}
-                                    type="button"
-                                    onClick={() => setTierFilter(tier.value)}
-                                    className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition ${
-                                        tierFilter === tier.value
-                                            ? 'bg-cocoa-900 text-white'
-                                            : 'bg-cream-200 text-cocoa-700 hover:bg-cream-300'
-                                    }`}
-                                >
-                                    {tier.label}
-                                </button>
-                            ))}
-                        </div>
+                        ))}
                     </div>
                 </div>
 
                 <div className="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-                    {filtered.map((theme, idx) => (
-                        <article
-                            key={theme.id}
-                            data-lp-reveal="1"
-                            className={`${theme.styleToken} lp-reveal lp-d${(idx % 4) + 1} ui-elevated ui-hover-lift flex flex-col overflow-hidden rounded-2xl bg-white`}
-                        >
-                            <div className="relative aspect-[4/5] w-full overflow-hidden">
-                                <ThemeMiniPreview theme={theme} />
-                            </div>
+                    {filtered.map((theme, idx) => {
+                        const hasStrike = !!theme.strikePrice && theme.strikePrice > theme.basePrice;
+                        return (
+                            <article
+                                key={theme.id}
+                                data-lp-reveal="1"
+                                className={`${theme.styleToken} lp-reveal lp-d${(idx % 4) + 1} ui-elevated ui-hover-lift flex flex-col overflow-hidden rounded-2xl bg-white`}
+                            >
+                                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                                    <ThemeMiniPreview theme={theme} />
+                                </div>
 
-                            <div className="flex flex-1 flex-col justify-between p-4">
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <h3 className="truncate text-sm font-semibold text-cocoa-900">{theme.name}</h3>
-                                            <div className="text-[11px] text-cocoa-500">
-                                                {theme.eventTypeName} • Paket {themeTierLabel(theme.tierLevel)}
+                                <div className="flex flex-1 flex-col justify-between p-4">
+                                    <div className="space-y-2">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <h3 className="truncate text-sm font-semibold text-cocoa-900">{theme.name}</h3>
+                                                <div className="text-[11px] text-cocoa-500">
+                                                    {theme.eventTypeName} • {conceptLabel(theme.layoutStyle)}
+                                                </div>
                                             </div>
+                                            <span className="inv-accent-btn mt-1 h-3.5 w-3.5 shrink-0 rounded-full shadow-sm" />
                                         </div>
-                                        <span className="inv-accent-btn h-3.5 w-3.5 shrink-0 rounded-full shadow-sm" />
+                                        <div className="flex flex-wrap items-baseline gap-2">
+                                            {hasStrike && (
+                                                <span className="text-xs text-cocoa-400 line-through tabular-nums">{formatRupiah(theme.strikePrice!)}</span>
+                                            )}
+                                            <span className="text-sm font-semibold text-crimson-700 tabular-nums">{formatRupiah(theme.basePrice)}</span>
+                                        </div>
+                                        <div className="text-[11px] text-cocoa-500">
+                                            +Foto {formatRupiah(theme.photoPrice)} • +Video {formatRupiah(theme.videoPrice)}
+                                        </div>
                                     </div>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        <span className="rounded-full bg-crimson-50 px-2.5 py-0.5 text-[10px] font-medium text-cocoa-700">
-                                            {conceptLabel(theme.layoutStyle)}
-                                        </span>
+                                    <div className="mt-4 grid grid-cols-2 gap-2">
+                                        <a
+                                            href={`/demo/${theme.slug}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="ui-btn ui-btn-secondary ui-btn-sm w-full"
+                                        >
+                                            Demo Isi
+                                        </a>
+                                        <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-sm w-full">
+                                            Pakai
+                                        </Link>
                                     </div>
                                 </div>
-                                <div className="mt-4 grid grid-cols-2 gap-2">
-                                    <a
-                                        href={`/demo/${theme.slug}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="ui-btn ui-btn-secondary ui-btn-sm w-full"
-                                    >
-                                        Demo Isi
-                                    </a>
-                                    <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-sm w-full">
-                                        Pakai
-                                    </Link>
-                                </div>
-                            </div>
-                        </article>
-                    ))}
+                            </article>
+                        );
+                    })}
                 </div>
             </div>
         </section>

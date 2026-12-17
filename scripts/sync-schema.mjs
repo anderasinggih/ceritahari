@@ -60,14 +60,8 @@ async function main() {
             await conn.execute('ALTER TABLE wishes ADD INDEX wishes_inv_guest_idx (invitation_id, guest_id)');
         }
 
-        if (!(await columnExists(conn, 'themes', 'tier_level'))) {
-            await conn.execute("ALTER TABLE themes ADD COLUMN tier_level ENUM('basic','plus','exclusive') NOT NULL DEFAULT 'basic' AFTER map_style_variant");
-        }
-        if (!(await indexExists(conn, 'themes', 'themes_tier_idx'))) {
-            await conn.execute('ALTER TABLE themes ADD INDEX themes_tier_idx (tier_level)');
-        }
         if (!(await columnExists(conn, 'themes', 'base_price'))) {
-            await conn.execute('ALTER TABLE themes ADD COLUMN base_price BIGINT NOT NULL DEFAULT 0 AFTER tier_level');
+            await conn.execute('ALTER TABLE themes ADD COLUMN base_price BIGINT NOT NULL DEFAULT 0 AFTER map_style_variant');
         }
         if (!(await columnExists(conn, 'themes', 'strike_price'))) {
             await conn.execute('ALTER TABLE themes ADD COLUMN strike_price BIGINT NULL AFTER base_price');
@@ -78,14 +72,15 @@ async function main() {
         if (!(await columnExists(conn, 'themes', 'video_price'))) {
             await conn.execute('ALTER TABLE themes ADD COLUMN video_price BIGINT NOT NULL DEFAULT 0 AFTER photo_price');
         }
+        if (await indexExists(conn, 'themes', 'themes_tier_idx')) {
+            await conn.execute('ALTER TABLE themes DROP INDEX themes_tier_idx');
+        }
+        if (await columnExists(conn, 'themes', 'tier_level')) {
+            await conn.execute('ALTER TABLE themes DROP COLUMN tier_level');
+        }
 
-        if (!(await columnExists(conn, 'packages', 'allowed_theme_tiers_json'))) {
-            await conn.execute('ALTER TABLE packages ADD COLUMN allowed_theme_tiers_json JSON NULL AFTER remove_branding');
-            await conn.execute("UPDATE packages SET allowed_theme_tiers_json = '[\"basic\"]' WHERE code = 'dasar'");
-            await conn.execute("UPDATE packages SET allowed_theme_tiers_json = '[\"basic\",\"plus\"]' WHERE code = 'lengkap'");
-            await conn.execute("UPDATE packages SET allowed_theme_tiers_json = '[\"basic\",\"plus\",\"exclusive\"]' WHERE code = 'prioritas'");
-            await conn.execute("UPDATE packages SET allowed_theme_tiers_json = '[\"basic\"]' WHERE allowed_theme_tiers_json IS NULL");
-            await conn.execute('ALTER TABLE packages MODIFY COLUMN allowed_theme_tiers_json JSON NOT NULL');
+        if (await columnExists(conn, 'packages', 'allowed_theme_tiers_json')) {
+            await conn.execute('ALTER TABLE packages DROP COLUMN allowed_theme_tiers_json');
         }
 
         if (!(await columnExists(conn, 'promos', 'strike_price'))) {

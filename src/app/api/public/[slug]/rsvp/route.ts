@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
-import { guests, invitations, packages } from '@/db/schema';
+import { guests, invitations } from '@/db/schema';
 import { slugify } from '@/lib/format';
 import { jsonError, jsonOk } from '@/lib/http';
 import { isInvitationActive } from '@/lib/invitations';
@@ -25,14 +25,6 @@ export async function POST(
     const inv = invRows[0];
     if (!inv || !isInvitationActive(inv)) {
         return jsonError('Undangan tidak ditemukan atau tidak aktif.', 404);
-    }
-
-    const pkgRows = inv.packageId
-        ? await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1)
-        : [];
-    const pkg = pkgRows[0] ?? null;
-    if (pkg && !pkg.allowRsvp) {
-        return jsonError('Fitur konfirmasi kehadiran tidak aktif pada undangan ini.', 403);
     }
 
     const body = await request.json().catch(() => null);
@@ -70,16 +62,6 @@ export async function POST(
             message: 'Terima kasih, konfirmasi kehadiran Anda sudah tercatat.',
             checkinToken: guestRow.checkinToken,
         });
-    }
-
-    if (pkg && pkg.maxGuests !== null) {
-        const [cnt] = await db
-            .select({ total: sql<number>`count(*)` })
-            .from(guests)
-            .where(eq(guests.invitationId, inv.id));
-        if (Number(cnt?.total ?? 0) >= pkg.maxGuests) {
-            return jsonError('Kuota daftar tamu untuk undangan ini sudah penuh.', 422);
-        }
     }
 
     const baseSlug = slugify(data.name) || 'tamu';

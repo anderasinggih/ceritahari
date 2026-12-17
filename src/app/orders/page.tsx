@@ -1,25 +1,35 @@
 import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, orders, packages, themes } from '@/db/schema';
+import { chatConversations, invitations, orders, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { formatDateTimeId, formatRupiah } from '@/lib/format';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 
 export const dynamic = 'force-dynamic';
 
+function formatSelectedOptions(opts: string[] | null | undefined): string {
+    if (!opts || opts.length === 0) return 'Standar';
+    return opts
+        .map((o) => {
+            if (o === 'dengan_foto' || o === 'foto') return 'Dengan Foto';
+            if (o === 'tanpa_foto') return 'Tanpa Foto';
+            if (o === 'video') return 'Add-on Video';
+            return o;
+        })
+        .join(' + ');
+}
+
 export default async function CustomerOrdersPage() {
     const user = await requireUser();
-    const [orderRows, invRows, pkgRows, themeRows, convRows] = await Promise.all([
+    const [orderRows, invRows, themeRows, convRows] = await Promise.all([
         db.select().from(orders).where(eq(orders.userId, user.id)).orderBy(desc(orders.id)),
         db.select().from(invitations).where(eq(invitations.userId, user.id)),
-        db.select({ id: packages.id, name: packages.name }).from(packages),
         db.select({ id: themes.id, name: themes.name }).from(themes),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
     const invMap = new Map(invRows.map((i) => [i.id, i]));
-    const pkgMap = new Map(pkgRows.map((p) => [p.id, p.name]));
     const themeMap = new Map(themeRows.map((t) => [t.id, t.name]));
 
     const statusLabelMap: Record<string, string> = {
@@ -43,15 +53,14 @@ export default async function CustomerOrdersPage() {
                     <div className="divide-y divide-cream-300 dark:divide-zinc-800">
                         {orderRows.map((o) => {
                             const inv = invMap.get(o.invitationId);
-                            const pkgName = o.packageId ? pkgMap.get(o.packageId) : null;
                             const themeName = inv ? themeMap.get(inv.themeId) : null;
+                            const optsLabel = formatSelectedOptions(o.selectedOptionsJson);
                             return (
                                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
                                     <div className="min-w-0 space-y-1">
                                         <div className="font-semibold tabular-nums">{o.orderCode}</div>
                                         <div className="text-xs text-cocoa-600 dark:text-zinc-300">
-                                            {inv?.title || 'Undangan'} • {pkgName ? `Paket ${pkgName}` : 'Aktivasi Tema'}
-                                            {themeName ? ` (${themeName})` : ''}
+                                            {inv?.title || 'Undangan'} • Tema {themeName || '-'} ({optsLabel})
                                         </div>
                                         <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">
                                             Dibuat: {formatDateTimeId(o.createdAt)}

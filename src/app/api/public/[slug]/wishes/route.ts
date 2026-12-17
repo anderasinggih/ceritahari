@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
-import { guests, invitations, packages, wishes } from '@/db/schema';
+import { guests, invitations, wishes } from '@/db/schema';
 import { getClientIp, jsonError, jsonOk } from '@/lib/http';
 import { hashVisitor, isInvitationActive } from '@/lib/invitations';
 import { ALLOWED_EMOJIS } from '@/lib/themes';
@@ -21,13 +21,6 @@ export async function POST(
     const inv = invRows[0];
     if (!inv || !isInvitationActive(inv)) {
         return jsonError('Undangan tidak ditemukan atau tidak aktif.', 404);
-    }
-
-    const pkgRows = inv.packageId
-        ? await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1)
-        : [];
-    if (pkgRows[0] && !pkgRows[0].allowRsvp) {
-        return jsonError('Buku ucapan tidak aktif pada undangan ini.', 403);
     }
 
     const body = await request.json().catch(() => null);

@@ -460,7 +460,7 @@ export function GuestStudioClient({
                             </>
                         ) : (
                             <p className="text-xs leading-relaxed text-cocoa-500 dark:text-zinc-400">
-                                Pemindai QR tersedia di Paket Prioritas atau paket yang menyertakan check-in tamu.
+                                Pemindai QR check-in tamu belum diaktifkan pada undangan ini.
                             </p>
                         )}
                     </div>

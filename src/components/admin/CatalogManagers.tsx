@@ -14,113 +14,8 @@ import {
     RIBBON_VARIANTS,
     SLIDE_BG_MODES,
     THEME_STYLE_TOKENS,
-    THEME_TIERS,
-    themeTierLabel,
 } from '@/lib/themes';
 import { ImageCropperInput } from '@/components/ui/ImageCropperModal';
-
-export function PackagesManager({
-    items,
-}: {
-    items: Array<{ id: number; code: string; name: string; tagline: string; price: number; activeDays: number | null; maxGuests: number | null; maxGalleryPhotos: number; allowQrCheckin: boolean; allowedThemeTiersJson: string[]; isFeatured: boolean }>;
-}) {
-    const router = useRouter();
-    const [form, setForm] = useState({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false, allowedThemeTiersJson: ['basic'] as string[] });
-    const [err, setErr] = useState('');
-
-    const toggleTier = (tier: string) => {
-        setForm((prev) => ({
-            ...prev,
-            allowedThemeTiersJson: prev.allowedThemeTiersJson.includes(tier)
-                ? prev.allowedThemeTiersJson.filter((t) => t !== tier)
-                : [...prev.allowedThemeTiersJson, tier],
-        }));
-    };
-
-    const create = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setErr('');
-        const res = await fetch('/api/admin/packages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                ...form,
-                allowYoutubeMusic: true,
-                allowRsvp: true,
-                allowDigitalGift: true,
-            }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            setErr(data.error || 'Gagal menambah paket.');
-            return;
-        }
-        setForm({ name: '', tagline: '', price: 99000, activeDays: '180', maxGuests: '300', maxGalleryPhotos: 12, allowQrCheckin: false, isFeatured: false, allowedThemeTiersJson: ['basic'] });
-        router.refresh();
-    };
-
-    const remove = async (id: number) => {
-        const res = await fetch(`/api/admin/packages?id=${id}`, { method: 'DELETE' });
-        if (!res.ok) {
-            const data = await res.json();
-            setErr(data.error || 'Gagal menghapus paket.');
-            return;
-        }
-        router.refresh();
-    };
-
-    return (
-        <div className="grid gap-6 lg:grid-cols-12">
-            <form onSubmit={create} className="ui-card space-y-3 p-5 lg:col-span-4">
-                <h2 className="text-sm font-semibold">Tambah Paket</h2>
-                {err && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{err}</div>}
-                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama paket" className="ui-input" />
-                <input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} required placeholder="Deskripsi singkat" className="ui-input" />
-                <input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} required placeholder="Harga (IDR)" className="ui-input" />
-                <div className="grid grid-cols-2 gap-2.5">
-                    <input value={form.activeDays} onChange={(e) => setForm({ ...form, activeDays: e.target.value })} placeholder="Aktif (hari / kosong=selamanya)" className="ui-input" />
-                    <input value={form.maxGuests} onChange={(e) => setForm({ ...form, maxGuests: e.target.value })} placeholder="Maks tamu" className="ui-input" />
-                </div>
-                <input type="number" value={form.maxGalleryPhotos} onChange={(e) => setForm({ ...form, maxGalleryPhotos: Number(e.target.value) })} placeholder="Maks foto galeri" className="ui-input" />
-                <div className="space-y-1.5">
-                    <div className="text-xs font-medium text-cocoa-700 dark:text-zinc-300">Kategori Tema yang Didukung</div>
-                    <div className="flex flex-wrap gap-3 text-xs">
-                        {Object.entries(THEME_TIERS).map(([k, label]) => (
-                            <label key={k} className="flex items-center gap-1.5">
-                                <input type="checkbox" checked={form.allowedThemeTiersJson.includes(k)} onChange={() => toggleTier(k)} />
-                                <span>{label}</span>
-                            </label>
-                        ))}
-                    </div>
-                </div>
-                <label className="flex items-center gap-2 text-xs">
-                    <input type="checkbox" checked={form.allowQrCheckin} onChange={(e) => setForm({ ...form, allowQrCheckin: e.target.checked })} />
-                    <span>Aktifkan QR Check-in</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs">
-                    <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
-                    <span>Tandai Populer</span>
-                </label>
-                <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Simpan Paket</button>
-            </form>
-
-            <div className="ui-card divide-y divide-cream-300 lg:col-span-8 dark:divide-zinc-800">
-                {items.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between gap-4 p-5 text-sm">
-                        <div>
-                            <div className="font-semibold">{p.name} ({formatRupiah(p.price)})</div>
-                            <div className="text-xs text-cocoa-500 dark:text-zinc-400">{p.tagline}</div>
-                            <div className="mt-1 text-[11px] text-cocoa-400">
-                                Aktif: {p.activeDays ? `${p.activeDays} hari` : 'Selamanya'} | Tamu: {p.maxGuests ?? 'Tanpa batas'} | Galeri: {p.maxGalleryPhotos} foto | Tema: {(p.allowedThemeTiersJson ?? []).map(themeTierLabel).join(', ')}
-                            </div>
-                        </div>
-                        <button type="button" onClick={() => remove(p.id)} className="text-xs text-red-600 underline">Hapus</button>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 export function PromosManager({
     items,
@@ -129,6 +24,9 @@ export function PromosManager({
 }) {
     const router = useRouter();
     const [form, setForm] = useState({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [editDraft, setEditDraft] = useState({ name: '', discountType: 'percent', discountValue: 0, strike_price: '', usageLimit: '', isActive: true });
+    const [savingId, setSavingId] = useState<number | null>(null);
     const [err, setErr] = useState('');
 
     const create = async (e: React.FormEvent) => {
@@ -146,6 +44,40 @@ export function PromosManager({
         }
         setForm({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
         router.refresh();
+    };
+
+    const startEdit = (p: (typeof items)[number]) => {
+        setEditingId(editingId === p.id ? null : p.id);
+        setEditDraft({
+            name: p.name,
+            discountType: p.discountType,
+            discountValue: p.discountValue,
+            strike_price: p.strikePrice ? String(p.strikePrice) : '',
+            usageLimit: p.usageLimit ? String(p.usageLimit) : '',
+            isActive: p.isActive,
+        });
+        setErr('');
+    };
+
+    const saveEdit = async (id: number) => {
+        setSavingId(id);
+        setErr('');
+        try {
+            const res = await fetch('/api/admin/promos', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, ...editDraft }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal memperbarui promo.');
+                return;
+            }
+            setEditingId(null);
+            router.refresh();
+        } finally {
+            setSavingId(null);
+        }
     };
 
     const remove = async (id: number) => {
@@ -167,21 +99,57 @@ export function PromosManager({
                     </select>
                     <input type="number" value={form.discountValue} onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })} required className="ui-input" />
                 </div>
-                <input value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret (opsional)" className="ui-input" />
-                <input value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="Batas pemakaian" className="ui-input" />
+                <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret promo (opsional)" className="ui-input" />
+                <input type="number" min={1} value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="Batas pemakaian" className="ui-input" />
                 <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Simpan Promo</button>
             </form>
 
             <div className="ui-card divide-y divide-cream-300 lg:col-span-8 dark:divide-zinc-800">
                 {items.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between gap-4 p-5 text-sm">
-                        <div>
-                            <div className="font-semibold">{p.code} | {p.name}</div>
-                            <div className="text-xs text-cocoa-500">
-                                Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)}{p.strikePrice ? ` • Coret ${formatRupiah(p.strikePrice)}` : ''} | Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
+                    <div key={p.id} className="space-y-3 p-5 text-sm">
+                        <div className="flex items-center justify-between gap-4">
+                            <div>
+                                <div className="flex flex-wrap items-center gap-2 font-semibold">
+                                    <span>{p.code} | {p.name}</span>
+                                    <span className="rounded-full bg-cream-200 px-2 py-0.5 text-[10px] font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300">
+                                        {p.isActive ? 'Aktif' : 'Nonaktif'}
+                                    </span>
+                                </div>
+                                <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                    Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)}{p.strikePrice ? ` • Coret ${formatRupiah(p.strikePrice)}` : ''} | Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
+                                </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-3">
+                                <button type="button" onClick={() => startEdit(p)} className="text-xs font-medium text-crimson-700 underline dark:text-crimson-400">
+                                    {editingId === p.id ? 'Tutup' : 'Ubah'}
+                                </button>
+                                <button type="button" onClick={() => remove(p.id)} className="text-xs text-red-600 underline">Hapus</button>
                             </div>
                         </div>
-                        <button type="button" onClick={() => remove(p.id)} className="text-xs text-red-600 underline">Hapus</button>
+
+                        {editingId === p.id && (
+                            <div className="grid gap-2.5 rounded-xl border border-cream-300 bg-cream-100 p-3.5 text-xs sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} placeholder="Nama promo" className="ui-input" />
+                                <div className="grid grid-cols-2 gap-2">
+                                    <select value={editDraft.discountType} onChange={(e) => setEditDraft({ ...editDraft, discountType: e.target.value })} className="ui-input ui-select">
+                                        <option value="percent">Persen (%)</option>
+                                        <option value="fixed">Potongan (Rp)</option>
+                                    </select>
+                                    <input type="number" value={editDraft.discountValue} onChange={(e) => setEditDraft({ ...editDraft, discountValue: Number(e.target.value) })} className="ui-input" />
+                                </div>
+                                <input type="number" min={0} value={editDraft.strike_price} onChange={(e) => setEditDraft({ ...editDraft, strike_price: e.target.value })} placeholder="Harga coret promo (opsional)" className="ui-input" />
+                                <input type="number" min={1} value={editDraft.usageLimit} onChange={(e) => setEditDraft({ ...editDraft, usageLimit: e.target.value })} placeholder="Batas pakai (kosong=∞)" className="ui-input" />
+                                <label className="flex items-center gap-2 sm:col-span-2">
+                                    <input type="checkbox" checked={editDraft.isActive} onChange={(e) => setEditDraft({ ...editDraft, isActive: e.target.checked })} />
+                                    <span>Promo aktif</span>
+                                </label>
+                                <div className="sm:col-span-2">
+                                    <button type="button" disabled={savingId === p.id} onClick={() => void saveEdit(p.id)} className="ui-btn ui-btn-primary ui-btn-sm disabled:opacity-60">
+                                        {savingId === p.id ? 'Menyimpan...' : 'Simpan Perubahan'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -255,14 +223,13 @@ export function ThemesManager({
     items,
     eventTypes,
 }: {
-    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; tierLevel: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
     eventTypes: Array<{ id: number; name: string }>;
 }) {
     const router = useRouter();
     const [form, setForm] = useState({
         name: '',
         event_type_id: String(eventTypes[0]?.id ?? ''),
-        tier_level: 'basic',
         style_token: 'theme-crimson-ribbon',
         layout_style: 'editorial',
         opening_variant: 'envelope',
@@ -273,12 +240,15 @@ export function ThemesManager({
         card_elevation: 'deep',
         animation_variant: 'fade_up',
         map_style_variant: 'crimson',
-        base_price: '0',
+        base_price: '79000',
         strike_price: '',
-        photo_price: '0',
-        video_price: '0',
+        photo_price: '25000',
+        video_price: '20000',
     });
     const [previewFile, setPreviewFile] = useState<File | null>(null);
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [priceDraft, setPriceDraft] = useState({ basePrice: 0, strikePrice: '', photoPrice: 0, videoPrice: 0 });
+    const [savingId, setSavingId] = useState<number | null>(null);
     const [err, setErr] = useState('');
 
     const create = async (e: React.FormEvent) => {
@@ -299,6 +269,44 @@ export function ThemesManager({
         router.refresh();
     };
 
+    const startPriceEdit = (t: (typeof items)[number]) => {
+        setEditingId(editingId === t.id ? null : t.id);
+        setPriceDraft({
+            basePrice: t.basePrice,
+            strikePrice: t.strikePrice ? String(t.strikePrice) : '',
+            photoPrice: t.photoPrice,
+            videoPrice: t.videoPrice,
+        });
+        setErr('');
+    };
+
+    const savePrices = async (id: number) => {
+        setSavingId(id);
+        setErr('');
+        try {
+            const res = await fetch('/api/admin/themes', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id,
+                    basePrice: Number(priceDraft.basePrice) || 0,
+                    strikePrice: priceDraft.strikePrice ? Number(priceDraft.strikePrice) : null,
+                    photoPrice: Number(priceDraft.photoPrice) || 0,
+                    videoPrice: Number(priceDraft.videoPrice) || 0,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal memperbarui harga tema.');
+                return;
+            }
+            setEditingId(null);
+            router.refresh();
+        } finally {
+            setSavingId(null);
+        }
+    };
+
     const remove = async (id: number) => {
         const res = await fetch(`/api/admin/themes?id=${id}`, { method: 'DELETE' });
         if (!res.ok) {
@@ -315,17 +323,26 @@ export function ThemesManager({
                 <h2 className="text-sm font-semibold">Template Builder (Buat Tema Baru)</h2>
                 {err && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{err}</div>}
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama tema baru" className="ui-input" />
+                <select value={form.event_type_id} onChange={(e) => setForm({ ...form, event_type_id: e.target.value })} className="ui-input ui-select">
+                    {eventTypes.map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
+                </select>
                 <div className="grid grid-cols-2 gap-2.5">
-                    <select value={form.event_type_id} onChange={(e) => setForm({ ...form, event_type_id: e.target.value })} className="ui-input ui-select">
-                        {eventTypes.map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
-                    </select>
-                    <select value={form.tier_level} onChange={(e) => setForm({ ...form, tier_level: e.target.value })} className="ui-input ui-select">
-                        {Object.entries(THEME_TIERS).map(([k, v]) => <option key={k} value={k}>Kategori {v}</option>)}
-                    </select>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                    <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} placeholder="Add-on foto (opsional, 0)" className="ui-input" />
-                    <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} placeholder="Add-on video (opsional, 0)" className="ui-input" />
+                    <div>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Harga tema (IDR)</label>
+                        <input type="number" min={0} required value={form.base_price} onChange={(e) => setForm({ ...form, base_price: e.target.value })} className="ui-input" />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Harga coret (opsional)</label>
+                        <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Mis. 129000" className="ui-input" />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Dengan Foto</label>
+                        <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} className="ui-input" />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Video Sampul</label>
+                        <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} className="ui-input" />
+                    </div>
                 </div>
                 <select value={form.style_token} onChange={(e) => setForm({ ...form, style_token: e.target.value })} className="ui-input ui-select">
                     {Object.entries(THEME_STYLE_TOKENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -366,21 +383,56 @@ export function ThemesManager({
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
                 {items.map((t) => (
-                    <div key={t.id} className="ui-card flex items-center gap-3.5 p-3.5">
-                        <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-cream-200">
-                            {t.previewUrl && <img src={t.previewUrl} alt={t.name} className="h-full w-full object-cover" />}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-semibold">{t.name}</div>
-                            <div className="text-[11px] text-cocoa-500">{t.layoutStyle} • Kategori {themeTierLabel(t.tierLevel)}</div>
-                            {(t.photoPrice > 0 || t.videoPrice > 0) && (
-                                <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
-                            )}
-                            <div className="mt-1.5 flex gap-3 text-xs">
-                                <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline">Demo</a>
-                                <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>
+                    <div key={t.id} className="ui-card flex flex-col gap-3 p-3.5">
+                        <div className="flex items-center gap-3.5">
+                            <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-cream-200 dark:bg-zinc-800">
+                                {t.previewUrl && <img src={t.previewUrl} alt={t.name} className="h-full w-full object-cover" />}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <div className="truncate text-sm font-semibold">{t.name}</div>
+                                <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">{t.layoutStyle}</div>
+                                <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5 text-xs">
+                                    {t.strikePrice && t.strikePrice > t.basePrice && (
+                                        <span className="text-[11px] text-cocoa-400 line-through">{formatRupiah(t.strikePrice)}</span>
+                                    )}
+                                    <span className="font-semibold text-crimson-700 dark:text-crimson-300">{formatRupiah(t.basePrice)}</span>
+                                </div>
+                                {(t.photoPrice > 0 || t.videoPrice > 0) && (
+                                    <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
+                                )}
+                                <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
+                                    <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline dark:text-crimson-400">Demo</a>
+                                    <button type="button" onClick={() => startPriceEdit(t)} className="text-cocoa-700 underline dark:text-zinc-300">
+                                        {editingId === t.id ? 'Tutup' : 'Ubah Harga'}
+                                    </button>
+                                    <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>
+                                </div>
                             </div>
                         </div>
+
+                        {editingId === t.id && (
+                            <div className="grid grid-cols-2 gap-2 rounded-xl border border-cream-300 bg-cream-100 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <div>
+                                    <label className="mb-1 block text-[10px] text-cocoa-500">Harga Tema</label>
+                                    <input type="number" min={0} value={priceDraft.basePrice} onChange={(e) => setPriceDraft({ ...priceDraft, basePrice: Number(e.target.value) })} className="ui-input" />
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-[10px] text-cocoa-500">Harga Coret</label>
+                                    <input type="number" min={0} value={priceDraft.strikePrice} onChange={(e) => setPriceDraft({ ...priceDraft, strikePrice: e.target.value })} placeholder="Kosong" className="ui-input" />
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-[10px] text-cocoa-500">Add-on Foto</label>
+                                    <input type="number" min={0} value={priceDraft.photoPrice} onChange={(e) => setPriceDraft({ ...priceDraft, photoPrice: Number(e.target.value) })} className="ui-input" />
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-[10px] text-cocoa-500">Add-on Video</label>
+                                    <input type="number" min={0} value={priceDraft.videoPrice} onChange={(e) => setPriceDraft({ ...priceDraft, videoPrice: Number(e.target.value) })} className="ui-input" />
+                                </div>
+                                <button type="button" disabled={savingId === t.id} onClick={() => void savePrices(t.id)} className="ui-btn ui-btn-primary ui-btn-sm col-span-2 disabled:opacity-60">
+                                    {savingId === t.id ? 'Menyimpan...' : 'Simpan Harga'}
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>

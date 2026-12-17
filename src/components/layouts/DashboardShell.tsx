@@ -14,7 +14,6 @@ import {
     MessageCircle,
     Moon,
     Music,
-    Package,
     Palette,
     PlusCircle,
     QrCode,
@@ -178,10 +177,6 @@ export function DashboardShell({
                                 <span>Log Aktivitas</span>
                             </Link>
                             <div className="px-3 pt-4 pb-1 text-[11px] font-medium text-cocoa-400 dark:text-zinc-500">Katalog</div>
-                            <Link href="/admin/packages" className={navLinkClass('/admin/packages')}>
-                                <Package className="h-4 w-4 shrink-0" />
-                                <span>Paket</span>
-                            </Link>
                             <Link href="/admin/promos" className={navLinkClass('/admin/promos')}>
                                 <Tag className="h-4 w-4 shrink-0" />
                                 <span>Promo</span>
@@ -372,10 +367,6 @@ export function DashboardShell({
                                 <div>
                                     <div className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-cocoa-400 dark:text-zinc-500">Katalog</div>
                                     <div className="grid grid-cols-2 gap-1.5">
-                                        <Link href="/admin/packages" className={sheetTileClass('/admin/packages')}>
-                                            <Package className="h-4 w-4 shrink-0" />
-                                            <span>Paket</span>
-                                        </Link>
                                         <Link href="/admin/promos" className={sheetTileClass('/admin/promos')}>
                                             <Tag className="h-4 w-4 shrink-0" />
                                             <span>Promo</span>

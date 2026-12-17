@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { desc, eq, gte, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { activityLogs, invitations, orders, packages, themes, users } from '@/db/schema';
+import { activityLogs, invitations, orders, themes, users } from '@/db/schema';
 import { getAdminShellBadges } from '@/lib/admin-shell';
 import { requireAdmin } from '@/lib/auth';
 import { formatDateTimeId, formatRupiah, formatShortDate, formatShortTime } from '@/lib/format';
@@ -28,7 +28,6 @@ export default async function AdminDashboardPage() {
         pendingOrderRows,
         recentLogRows,
         allUsers,
-        allPackages,
         allThemes,
         allInvs,
         paidOrders14d,
@@ -48,9 +47,8 @@ export default async function AdminDashboardPage() {
             .limit(6),
         db.select().from(activityLogs).orderBy(desc(activityLogs.id)).limit(6),
         db.select({ id: users.id, name: users.name }).from(users),
-        db.select({ id: packages.id, name: packages.name }).from(packages),
-        db.select({ id: themes.id, name: themes.name }).from(themes).limit(6),
-        db.select({ themeId: invitations.themeId }).from(invitations),
+        db.select({ id: themes.id, name: themes.name }).from(themes),
+        db.select({ id: invitations.id, themeId: invitations.themeId }).from(invitations),
         db
             .select({ totalAmount: orders.totalAmount, paidAt: orders.paidAt })
             .from(orders)
@@ -69,7 +67,8 @@ export default async function AdminDashboardPage() {
     }
 
     const userMap = new Map(allUsers.map((u) => [u.id, u.name]));
-    const pkgMap = new Map(allPackages.map((p) => [p.id, p.name]));
+    const themeMap = new Map(allThemes.map((t) => [t.id, t.name]));
+    const invThemeMap = new Map(allInvs.map((inv) => [inv.id, inv.themeId]));
 
     const revLabels: string[] = [];
     const revData: number[] = [];
@@ -83,8 +82,9 @@ export default async function AdminDashboardPage() {
         revData.push(dayTotal);
     }
 
-    const themeLabels = allThemes.map((t) => t.name);
-    const themeCounts = allThemes.map((t) => allInvs.filter((inv) => inv.themeId === t.id).length);
+    const topThemes = allThemes.slice(0, 6);
+    const themeLabels = topThemes.map((t) => t.name);
+    const themeCounts = topThemes.map((t) => allInvs.filter((inv) => inv.themeId === t.id).length);
 
     return (
         <DashboardShell
@@ -153,7 +153,7 @@ export default async function AdminDashboardPage() {
                                     <div className="min-w-0">
                                         <div className="truncate text-xs font-semibold">{userMap.get(o.userId) || 'Pelanggan'}</div>
                                         <div className="mt-0.5 truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                            {o.orderCode} • {(o.packageId ? pkgMap.get(o.packageId) : null) || 'Tema'} • {formatDateTimeId(o.createdAt)}
+                                            {o.orderCode} • {(() => { const tid = invThemeMap.get(o.invitationId); return (tid ? themeMap.get(tid) : null) || 'Tema'; })()} • {formatDateTimeId(o.createdAt)}
                                         </div>
                                     </div>
                                     <div className="shrink-0 text-right">

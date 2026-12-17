@@ -1,6 +1,6 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { guests, invitations, packages } from '@/db/schema';
+import { guests, invitations } from '@/db/schema';
 import { formatShortTime } from '@/lib/format';
 import { jsonError, jsonOk, requireApiUser } from '@/lib/http';
 
@@ -19,13 +19,6 @@ export async function POST(
     const inv = invRows[0];
     if (!inv || (auth.user.role !== 'admin' && inv.userId !== auth.user.id)) {
         return jsonError('Undangan tidak ditemukan.', 404);
-    }
-
-    const pkgRows = inv.packageId
-        ? await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1)
-        : [];
-    if (!pkgRows[0]?.allowQrCheckin) {
-        return jsonOk({ status: 'error', message: 'Fitur QR Check-in belum aktif pada paket undangan ini.' }, 422);
     }
 
     const body = await request.json().catch(() => null);
@@ -54,7 +47,6 @@ export async function POST(
 
     const guestPayload = (g: typeof guest, time: Date) => ({
         name: g.name,
-        group: g.groupLabel || 'Umum',
         pax: g.rsvpStatus === 'attending' && g.attendingCount > 0 ? g.attendingCount : g.quota,
         time: formatShortTime(time),
     });

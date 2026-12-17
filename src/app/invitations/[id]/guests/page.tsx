@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, guests, invitations, packages, wishes } from '@/db/schema';
+import { chatConversations, guests, invitations, wishes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { formatShortTime, toWhatsappIntl } from '@/lib/format';
 import { requireSetting } from '@/lib/settings';
@@ -28,8 +28,7 @@ export default async function GuestsPage({
         redirect('/dashboard');
     }
 
-    const [pkgRows, guestRows, wishRows, waTemplate, convRows] = await Promise.all([
-        inv.packageId ? db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1) : Promise.resolve([]),
+    const [guestRows, wishRows, waTemplate, convRows] = await Promise.all([
         db.select().from(guests).where(eq(guests.invitationId, inv.id)).orderBy(desc(guests.id)),
         db.select().from(wishes).where(eq(wishes.invitationId, inv.id)).orderBy(desc(wishes.createdAt)),
         requireSetting('wa_share_template'),
@@ -71,7 +70,7 @@ export default async function GuestsPage({
         <DashboardShell title={`Tamu & QR | ${inv.title}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <GuestStudioClient
                 invitationId={inv.id}
-                canCheckIn={Boolean(pkgRows[0]?.allowQrCheckin)}
+                canCheckIn={true}
                 summary={summary}
                 guests={mappedGuests}
                 wishes={wishRows.map((w) => ({

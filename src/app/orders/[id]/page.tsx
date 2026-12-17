@@ -1,13 +1,25 @@
 import { notFound, redirect } from 'next/navigation';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, invitations, orders, packages, paymentConfirmations, promos, themes } from '@/db/schema';
+import { chatConversations, invitations, orders, paymentConfirmations, promos, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { formatDateTimeId } from '@/lib/format';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { OrderDetailClient } from '@/components/customer/OrderDetailClient';
 
 export const dynamic = 'force-dynamic';
+
+function formatSelectedOptions(opts: string[] | null | undefined): string {
+    if (!opts || opts.length === 0) return 'Standar';
+    return opts
+        .map((o) => {
+            if (o === 'dengan_foto' || o === 'foto') return 'Dengan Foto';
+            if (o === 'tanpa_foto') return 'Tanpa Foto';
+            if (o === 'video') return 'Add-on Video';
+            return o;
+        })
+        .join(' + ');
+}
 
 export default async function OrderDetailPage({
     params,
@@ -23,22 +35,19 @@ export default async function OrderDetailPage({
     if (!order) notFound();
     if (user.role !== 'admin' && order.userId !== user.id) redirect('/orders');
 
-    const [invRows, pkgRows, confRows, promoRows, convRows] = await Promise.all([
+    const [invRows, confRows, promoRows, convRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.id, order.invitationId)).limit(1),
-        order.packageId ? db.select().from(packages).where(eq(packages.id, order.packageId)).limit(1) : Promise.resolve([]),
         db.select().from(paymentConfirmations).where(eq(paymentConfirmations.orderId, order.id)).orderBy(desc(paymentConfirmations.id)).limit(1),
         order.promoId ? db.select().from(promos).where(eq(promos.id, order.promoId)).limit(1) : Promise.resolve([]),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
     const themeRows = invRows[0] ? await db.select().from(themes).where(eq(themes.id, invRows[0].themeId)).limit(1) : [];
-    const selected = (order.selectedOptionsJson ?? []) as string[];
-    const pkg = pkgRows[0] ?? null;
     const conf = confRows[0] ?? null;
+    const themeName = themeRows[0]?.name || 'Tema';
+    const optsLabel = formatSelectedOptions(order.selectedOptionsJson);
 
     const appUrl = (process.env.APP_URL || 'https://ceritahariini.my.id').replace(/[/]+$/, '');
-    const pkgBase = pkg ? `Paket ${pkg.name}` : themeRows[0]?.name || 'Tema';
-    const packageLabel = selected.length ? `${pkgBase} (+${selected.join(', ')})` : pkgBase;
 
     return (
         <DashboardShell title={`Pembayaran ${order.orderCode}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
@@ -57,7 +66,7 @@ export default async function OrderDetailPage({
                     invitationId: order.invitationId,
                     invitationTitle: invRows[0]?.title || 'Undangan',
                     invitationSlug: invRows[0]?.slug || '',
-                    themeName: themeRows[0]?.name || 'Tema',
+                    themeName,
                     invitationExpiresAt: invRows[0]?.expiresAt ? invRows[0].expiresAt.toISOString() : null,
                     createdAtFormatted: formatDateTimeId(order.createdAt),
                     expiresAtFormatted: formatDateTimeId(order.expiresAt),
@@ -65,7 +74,7 @@ export default async function OrderDetailPage({
                     proofSubmittedFormatted: conf ? formatDateTimeId(conf.submittedAt) : null,
                     payerName: conf?.payerName ?? null,
                     paidAt: order.paidAt ? order.paidAt.toISOString() : null,
-                    packageName: packageLabel,
+                    packageName: `${themeName} (${optsLabel})`,
                     appUrl,
                 }}
             />

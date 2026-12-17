@@ -53,7 +53,6 @@ export const themes = mysqlTable(
         cardElevation: varchar('card_elevation', { length: 32 }).notNull().default('soft'),
         animationVariant: varchar('animation_variant', { length: 32 }).notNull().default('fade_up'),
         mapStyleVariant: varchar('map_style_variant', { length: 32 }).notNull().default('crimson'),
-        tierLevel: mysqlEnum('tier_level', ['basic', 'plus', 'exclusive']).notNull().default('basic'),
         basePrice: bigint('base_price', { mode: 'number' }).notNull().default(0),
         strikePrice: bigint('strike_price', { mode: 'number' }),
         photoPrice: bigint('photo_price', { mode: 'number' }).notNull().default(0),
@@ -63,7 +62,7 @@ export const themes = mysqlTable(
         createdAt: timestamp('created_at').notNull().defaultNow(),
         updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
     },
-    (t) => [index('themes_active_idx').on(t.isActive), index('themes_tier_idx').on(t.tierLevel)],
+    (t) => [index('themes_active_idx').on(t.isActive)],
 );
 
 export const packages = mysqlTable(
@@ -85,7 +84,6 @@ export const packages = mysqlTable(
         allowDigitalGift: boolean('allow_digital_gift').notNull().default(true),
         allowQrCheckin: boolean('allow_qr_checkin').notNull().default(false),
         removeBranding: boolean('remove_branding').notNull().default(false),
-        allowedThemeTiersJson: json('allowed_theme_tiers_json').$type<string[]>().notNull(),
         isFeatured: boolean('is_featured').notNull().default(false),
         isActive: boolean('is_active').notNull().default(true),
         sortOrder: int('sort_order').notNull().default(0),

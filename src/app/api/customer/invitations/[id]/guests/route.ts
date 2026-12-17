@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { guests, invitations, packages, wishes } from '@/db/schema';
+import { guests, invitations, wishes } from '@/db/schema';
 import { escapeCsvCell, isIndonesianPhone, slugify } from '@/lib/format';
 import { jsonError, jsonOk, requireApiUser } from '@/lib/http';
 
@@ -86,20 +86,6 @@ export async function POST(
     const owned = await checkOwnership(invId, auth.user.id, auth.user.role === 'admin');
     if ('error' in owned) {
         return owned.error;
-    }
-
-    if (owned.inv.packageId) {
-        const pkgRows = await db.select().from(packages).where(eq(packages.id, owned.inv.packageId)).limit(1);
-        const pkg = pkgRows[0];
-        if (pkg && pkg.maxGuests !== null) {
-            const [cnt] = await db
-                .select({ total: sql<number>`count(*)` })
-                .from(guests)
-                .where(eq(guests.invitationId, invId));
-            if (Number(cnt?.total ?? 0) >= pkg.maxGuests) {
-                return jsonError(`Kuota tamu paket ini maksimal ${pkg.maxGuests} orang.`, 422);
-            }
-        }
     }
 
     const body = await request.json().catch(() => null);

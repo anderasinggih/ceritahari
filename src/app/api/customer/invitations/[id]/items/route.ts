@@ -1,11 +1,10 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import {
     invitationEvents,
     invitationGalleries,
     invitationGifts,
     invitations,
-    packages,
 } from '@/db/schema';
 import { parseMapCoordinates } from '@/lib/format';
 import { jsonError, jsonOk, requireApiUser } from '@/lib/http';
@@ -53,22 +52,6 @@ export async function POST(
 
             if (rawPhotos.length === 0) {
                 return jsonError('Pilih minimal satu file foto terlebih dahulu.', 422);
-            }
-
-            if (inv.packageId) {
-                const pkgRows = await db.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1);
-                const pkg = pkgRows[0];
-                if (pkg) {
-                    const [cnt] = await db
-                        .select({ total: sql<number>`count(*)` })
-                        .from(invitationGalleries)
-                        .where(eq(invitationGalleries.invitationId, inv.id));
-                    const existing = Number(cnt?.total ?? 0);
-                    if (existing + rawPhotos.length > pkg.maxGalleryPhotos) {
-                        const remain = Math.max(0, pkg.maxGalleryPhotos - existing);
-                        return jsonError(`Kuota galeri paket ini maksimal ${pkg.maxGalleryPhotos} foto (sisa ${remain} foto).`, 422);
-                    }
-                }
             }
 
             const caption = String(form.get('caption') || '').trim().slice(0, 180) || null;

@@ -48,9 +48,6 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
 
     const eventTypeRaw = String(form.get('event_type_id') || '').trim();
 
-    const rawTier = String(form.get('tier_level') || 'basic');
-    const tierLevel = (rawTier === 'plus' || rawTier === 'exclusive' ? rawTier : 'basic') as 'basic' | 'plus' | 'exclusive';
-
     return {
         code,
         name,
@@ -67,7 +64,6 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
         cardElevation: String(form.get('card_elevation') || 'soft'),
         animationVariant: String(form.get('animation_variant') || 'fade_up'),
         mapStyleVariant: String(form.get('map_style_variant') || 'crimson'),
-        tierLevel,
         basePrice: parseNumber(form.get('base_price'), 0),
         strikePrice: parseOptionalNumber(form.get('strike_price')),
         photoPrice: parseNumber(form.get('photo_price'), 0),
@@ -128,6 +124,41 @@ export async function PUT(request: Request) {
     } catch (err) {
         return jsonError(err instanceof Error ? err.message : 'Gagal memperbarui tema.', 422);
     }
+}
+
+export async function PATCH(request: Request) {
+    const auth = await requireApiAdmin();
+    if ('response' in auth) {
+        return auth.response;
+    }
+
+    const body = await request.json().catch(() => null);
+    const id = parseInt(String(body?.id || 0), 10);
+    if (!id || !body) {
+        return jsonError('ID tema tidak valid.', 422);
+    }
+
+    const basePrice = Math.max(0, Math.round(Number(body.basePrice ?? 0) || 0));
+    const strikeRaw = body.strikePrice !== '' && body.strikePrice !== null && body.strikePrice !== undefined ? Number(body.strikePrice) : null;
+    const strikePrice = strikeRaw !== null && Number.isFinite(strikeRaw) && strikeRaw > 0 ? Math.round(strikeRaw) : null;
+    const photoPrice = Math.max(0, Math.round(Number(body.photoPrice ?? 0) || 0));
+    const videoPrice = Math.max(0, Math.round(Number(body.videoPrice ?? 0) || 0));
+
+    await db
+        .update(themes)
+        .set({ basePrice, strikePrice, photoPrice, videoPrice })
+        .where(eq(themes.id, id));
+
+    await recordActivity({
+        actorUserId: auth.user.id,
+        module: 'themes',
+        action: 'update_price',
+        entityType: 'theme',
+        entityId: String(id),
+        summary: `Memperbarui harga tema #${id} (dasar Rp ${basePrice.toLocaleString('id-ID')})`,
+    });
+
+    return jsonOk({ ok: true });
 }
 
 export async function DELETE(request: Request) {

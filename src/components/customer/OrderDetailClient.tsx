@@ -201,8 +201,8 @@ export function OrderDetailClient({
                         <span className="font-mono text-[11px] text-cocoa-500 dark:text-zinc-400">{order.orderCode}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-cocoa-500 dark:text-zinc-400">Paket &amp; Tema</span>
-                        <span className="font-medium">{order.packageName} • {order.themeName}</span>
+                        <span className="text-cocoa-500 dark:text-zinc-400">Tema &amp; Opsi</span>
+                        <span className="font-medium">{order.packageName}</span>
                     </div>
                     <div className="flex justify-between">
                         <span className="text-cocoa-500 dark:text-zinc-400">Waktu pesan</span>

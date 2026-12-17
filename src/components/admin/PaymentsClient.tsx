@@ -166,7 +166,7 @@ export function PaymentsClient({ orders }: { orders: PaymentRow[] }) {
                                                 {statusLabel(o.status)}
                                             </span>
                                             <span className="rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
-                                                Paket {o.packageName}
+                                                {o.packageName}
                                             </span>
                                         </div>
                                         <div className="text-xs text-cocoa-700 dark:text-zinc-300">
@@ -194,7 +194,7 @@ export function PaymentsClient({ orders }: { orders: PaymentRow[] }) {
                                     </div>
 
                                     <div className="min-w-[180px] space-y-1 text-left text-xs sm:text-right">
-                                        <div className="text-cocoa-500 dark:text-zinc-400">Harga paket {formatRupiah(o.baseAmount)}</div>
+                                        <div className="text-cocoa-500 dark:text-zinc-400">Subtotal {formatRupiah(o.baseAmount)}</div>
                                         {o.discountAmount > 0 && (
                                             <div className="text-emerald-700 dark:text-emerald-400">
                                                 Promo {o.promoCode || ''} -{formatRupiah(o.discountAmount)}

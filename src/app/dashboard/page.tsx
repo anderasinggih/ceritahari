@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { chatConversations, eventTypes, invitations, packages, themes } from '@/db/schema';
+import { chatConversations, eventTypes, invitations, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 
@@ -10,17 +10,15 @@ export const dynamic = 'force-dynamic';
 export default async function CustomerDashboardPage() {
     const user = await requireUser();
 
-    const [invRows, themeRows, etRows, pkgRows, convRows] = await Promise.all([
+    const [invRows, themeRows, etRows, convRows] = await Promise.all([
         db.select().from(invitations).where(eq(invitations.userId, user.id)).orderBy(desc(invitations.id)),
         db.select().from(themes),
         db.select().from(eventTypes),
-        db.select().from(packages),
         db.select().from(chatConversations).where(eq(chatConversations.userId, user.id)).limit(1),
     ]);
 
     const themeMap = new Map(themeRows.map((t) => [t.id, t]));
     const etMap = new Map(etRows.map((e) => [e.id, e]));
-    const pkgMap = new Map(pkgRows.map((p) => [p.id, p]));
     const unreadChat = convRows[0]?.customerUnreadCount ?? 0;
 
     return (
@@ -45,7 +43,6 @@ export default async function CustomerDashboardPage() {
                     {invRows.map((inv) => {
                         const theme = themeMap.get(inv.themeId);
                         const et = etMap.get(inv.eventTypeId);
-                        const pkg = inv.packageId ? pkgMap.get(inv.packageId) : null;
                         return (
                             <div key={inv.id} className="ui-card flex flex-col justify-between p-5">
                                 <div>
@@ -60,9 +57,6 @@ export default async function CustomerDashboardPage() {
                                             {inv.status}
                                         </span>
                                     </div>
-                                    {pkg && (
-                                        <div className="mt-2 text-xs text-cocoa-500 dark:text-zinc-400">Paket {pkg.name}</div>
-                                    )}
                                 </div>
 
                                 <div className="mt-5 flex flex-wrap gap-2">

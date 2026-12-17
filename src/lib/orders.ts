@@ -1,33 +1,23 @@
 import crypto from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { invitations, orders, packages, promos, themes } from '@/db/schema';
+import { invitations, orders, promos, themes } from '@/db/schema';
 import { convertStaticToDynamicQris } from './qris';
 import { optionalSetting, recordActivity, requireSetting } from './settings';
-import { themeTierLabel } from './themes';
 
 export interface ThemeOrderSelection {
     includePhoto: boolean;
     includeVideo: boolean;
 }
 
-export function calculatePackageOrderSubtotal(
-    pkg: { price: number },
-    theme: { photoPrice: number; videoPrice: number },
+export function calculateThemeSubtotal(
+    theme: { basePrice: number; photoPrice: number; videoPrice: number },
     selection: ThemeOrderSelection,
 ): number {
-    let total = pkg.price;
-    if (selection.includePhoto && theme.photoPrice > 0) total += theme.photoPrice;
-    if (selection.includeVideo && theme.videoPrice > 0) total += theme.videoPrice;
+    let total = theme.basePrice;
+    if (selection.includePhoto) total += theme.photoPrice;
+    if (selection.includeVideo) total += theme.videoPrice;
     return Math.max(0, total);
-}
-
-export function isPackageCompatibleWithTheme(
-    pkg: { allowedThemeTiersJson: string[] | null },
-    themeTier: string,
-): boolean {
-    const allowed = pkg.allowedThemeTiersJson ?? [];
-    return allowed.includes(themeTier);
 }
 
 export async function evaluatePromoCode(codeRaw: string, baseAmount: number): Promise<{
@@ -90,34 +80,22 @@ async function nextUniqueCode(minCode: number, maxCode: number): Promise<number>
 export async function createOrderWithDynamicQris(input: {
     userId: number;
     invitationId: number;
-    packageId: number;
     includePhoto: boolean;
     includeVideo: boolean;
     promoCode: string | null;
 }): Promise<number> {
-    const [invRows, pkgRows] = await Promise.all([
-        db.select().from(invitations).where(eq(invitations.id, input.invitationId)).limit(1),
-        db.select().from(packages).where(eq(packages.id, input.packageId)).limit(1),
-    ]);
-
+    const invRows = await db.select().from(invitations).where(eq(invitations.id, input.invitationId)).limit(1);
     const inv = invRows[0];
     if (!inv || inv.userId !== input.userId) {
         throw new Error('Undangan tidak ditemukan.');
-    }
-    const pkg = pkgRows[0];
-    if (!pkg || !pkg.isActive) {
-        throw new Error('Paket undangan tidak ditemukan atau tidak aktif.');
     }
     const themeRows = await db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1);
     const theme = themeRows[0];
     if (!theme || !theme.isActive) {
         throw new Error('Tema undangan tidak ditemukan.');
     }
-    if (!isPackageCompatibleWithTheme(pkg, theme.tierLevel)) {
-        throw new Error(`Tema ${theme.name} termasuk kategori ${themeTierLabel(theme.tierLevel)}. Pilih Paket ${themeTierLabel(theme.tierLevel)} atau yang setingkat di atasnya.`);
-    }
 
-    const baseAmount = calculatePackageOrderSubtotal(pkg, theme, {
+    const baseAmount = calculateThemeSubtotal(theme, {
         includePhoto: input.includePhoto,
         includeVideo: input.includeVideo,
     });
@@ -141,16 +119,15 @@ export async function createOrderWithDynamicQris(input: {
 
     const orderCode = generateOrderCode();
     const expiresAt = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
-    const selectedOptions: string[] = [];
-    if (input.includePhoto && theme.photoPrice > 0) selectedOptions.push('foto');
-    if (input.includeVideo && theme.videoPrice > 0) selectedOptions.push('video');
+    const selectedOptions: string[] = [input.includePhoto ? 'dengan_foto' : 'tanpa_foto'];
+    if (input.includeVideo) selectedOptions.push('video');
 
     const existing = await db.select().from(orders).where(eq(orders.invitationId, inv.id)).limit(1);
     let orderId: number;
     if (existing[0] && (existing[0].status === 'unpaid' || existing[0].status === 'rejected' || existing[0].status === 'expired')) {
         orderId = existing[0].id;
         await db.update(orders).set({
-            packageId: pkg.id,
+            packageId: null,
             promoId,
             baseAmount,
             discountAmount,
@@ -165,7 +142,7 @@ export async function createOrderWithDynamicQris(input: {
             selectedOptionsJson: selectedOptions,
         }).where(eq(orders.id, orderId));
         await db.update(invitations)
-            .set({ status: 'pending_payment', packageId: pkg.id })
+            .set({ status: 'pending_payment', packageId: null })
             .where(eq(invitations.id, inv.id));
     } else if (existing[0]) {
         throw new Error('Pesanan untuk undangan ini sudah ada. Lanjutkan dari halaman pesanan.');
@@ -174,7 +151,7 @@ export async function createOrderWithDynamicQris(input: {
             orderCode,
             userId: input.userId,
             invitationId: inv.id,
-            packageId: pkg.id,
+            packageId: null,
             promoId,
             baseAmount,
             discountAmount,
@@ -187,7 +164,7 @@ export async function createOrderWithDynamicQris(input: {
         });
         orderId = res.insertId;
         await db.update(invitations)
-            .set({ status: 'pending_payment', packageId: pkg.id })
+            .set({ status: 'pending_payment', packageId: null })
             .where(eq(invitations.id, inv.id));
     }
 
@@ -203,13 +180,16 @@ export async function createOrderWithDynamicQris(input: {
         action: 'create',
         entityType: 'order',
         entityId: String(orderId),
-        summary: `Membuat pesanan ${existing[0]?.orderCode || orderCode} (${pkg.name}) untuk undangan ${inv.title}`,
+        summary: `Membuat pesanan ${existing[0]?.orderCode || orderCode} (${theme.name}) untuk undangan ${inv.title}`,
     });
 
     return orderId;
 }
 
 export async function approveOrderAtomically(orderId: number, adminUserId: number): Promise<void> {
+    const activeDaysRaw = await optionalSetting('invitation_active_days');
+    const activeDays = activeDaysRaw !== null && activeDaysRaw !== '' ? parseInt(activeDaysRaw, 10) : 365;
+
     await db.transaction(async (tx) => {
         const lockedRows = await tx
             .select()
@@ -225,17 +205,10 @@ export async function approveOrderAtomically(orderId: number, adminUserId: numbe
             throw new Error('Status pesanan tidak dapat disetujui lagi.');
         }
 
-        const pkgRows = order.packageId
-            ? await tx.select().from(packages).where(eq(packages.id, order.packageId)).limit(1)
-            : [];
-        const pkg = pkgRows[0] ?? null;
-
         const now = new Date();
-        const expiresAt = pkg
-            ? pkg.activeDays
-                ? new Date(now.getTime() + pkg.activeDays * 24 * 60 * 60 * 1000)
-                : null
-            : new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
+        const expiresAt = Number.isFinite(activeDays) && activeDays > 0
+            ? new Date(now.getTime() + activeDays * 24 * 60 * 60 * 1000)
+            : null;
 
         await tx
             .update(orders)
@@ -251,7 +224,7 @@ export async function approveOrderAtomically(orderId: number, adminUserId: numbe
             .update(invitations)
             .set({
                 status: 'active',
-                packageId: order.packageId,
+                packageId: null,
                 publishedAt: now,
                 expiresAt,
             })
