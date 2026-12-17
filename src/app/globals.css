@@ -34,23 +34,35 @@
 }
 
 html {
+    --page-bg: #ffffff;
     margin: 0;
     padding: 0;
-    min-height: 100%;
+    min-height: var(--app-vh, 100vh);
     max-width: 100%;
-    background-color: #ffffff;
+    background-color: var(--page-bg);
     scroll-behavior: smooth;
     touch-action: manipulation;
     overscroll-behavior: none;
 }
 
+.viewport-backdrop {
+    position: fixed;
+    top: var(--app-vv-top, 0px);
+    right: 0;
+    left: 0;
+    height: var(--app-vh, 100vh);
+    z-index: -1;
+    background-color: var(--page-bg);
+    pointer-events: none;
+}
+
 body {
     margin: 0;
     padding: 0;
-    min-height: 100%;
+    min-height: var(--app-vh, 100vh);
     max-width: 100%;
     overflow-x: hidden;
-    background-color: #ffffff;
+    background-color: transparent;
     touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -59,47 +71,47 @@ body {
 }
 
 html.dashboard-root,
-html.dashboard-root body,
+html:has(.ui-shell-dashboard) {
+    --page-bg: #fdf7f8;
+}
+
+html.dashboard-root,
 html:has(.ui-shell-dashboard),
+html.dashboard-root body,
 html:has(.ui-shell-dashboard) body {
-    background-color: #fdf7f8;
     overscroll-behavior: none;
 }
 
 html.dark,
-html.dark body,
 html.dark.dashboard-root,
-html.dark.dashboard-root body,
-html.dark:has(.ui-shell-dashboard),
-html.dark:has(.ui-shell-dashboard) body {
-    background-color: #0f0f12;
+html.dark:has(.ui-shell-dashboard) {
+    --page-bg: #0f0f12;
 }
 
-html.dark {
-    background-color: #0f0f12;
+html:has(.ui-shell-public) {
+    --page-bg: #ffffff;
 }
 
 html:has(.ui-shell-public),
 html:has(.ui-shell-public) body {
-    background-color: #ffffff;
     overscroll-behavior: none;
+}
+
+html.chat-root,
+html:has(.chat-shell) {
+    --page-bg: #f7f0f1;
 }
 
 html.chat-root,
 html.chat-root body,
 html:has(.chat-shell),
 html:has(.chat-shell) body {
-    min-height: 100%;
-    background-color: #f7f0f1;
     overscroll-behavior: none;
 }
 
 html.dark.chat-root,
-html.dark.chat-root body,
-html.dark:has(.chat-shell),
-html.dark:has(.chat-shell) body {
-    min-height: 100%;
-    background-color: #0b0b0e;
+html.dark:has(.chat-shell) {
+    --page-bg: #0b0b0e;
 }
 
 @media (min-width: 1024px) {
@@ -107,34 +119,35 @@ html.dark:has(.chat-shell) body {
     html.chat-root body,
     html:has(.chat-shell),
     html:has(.chat-shell) body {
-        height: 100%;
+        height: var(--app-vh, 100vh);
         overflow: hidden;
         overscroll-behavior: none;
     }
 }
 
 html.inv-theme-root,
+html:has(.inv-stage) {
+    --page-bg: var(--inv-bg);
+}
+
+html.inv-theme-root,
 html.inv-theme-root body,
 html:has(.inv-stage),
 html:has(.inv-stage) body {
-    min-height: 100%;
-    background-color: var(--inv-bg);
     overscroll-behavior: none;
 }
 
 html.inv-theme-opened {
     scroll-snap-type: y proximity;
-    scroll-padding-top: 0px;
+    scroll-padding-top: var(--app-vv-top, 0px);
 }
 
 .full-lvh {
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
 }
 
 .inv-full-h {
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
 }
 
 .safe-pt {
@@ -191,15 +204,17 @@ html.inv-theme-opened {
 }
 
 .ui-shell-public {
+    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
-    background-color: #ffffff;
+    background-color: var(--page-bg);
     color: var(--color-cocoa-900);
 }
 
 .ui-shell-dashboard {
     position: relative;
+    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
-    background-color: #fdf7f8;
+    background-color: var(--page-bg);
     color: var(--color-cocoa-900);
 }
 
@@ -750,13 +765,13 @@ html:has(.theme-boarding) {
 
 .inv-stage {
     position: relative;
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
     background-color: var(--inv-bg);
 }
 
 .inv-sheet {
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
     background-color: var(--inv-bg);
     color: var(--inv-text);
     box-shadow: 0 24px 70px -24px rgba(24, 15, 10, 0.28);
@@ -1142,12 +1157,12 @@ html:has(.theme-boarding) {
 }
 
 .inv-snap-root {
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
     overflow-x: clip;
 }
 
 .inv-slide {
-    min-height: 100dvh;
+    min-height: var(--app-vh, 100vh);
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }
@@ -3859,6 +3874,6 @@ html:has(.theme-ocean) {
     .inv-sheet,
     .inv-snap-root,
     .full-lvh {
-        min-height: -webkit-fill-available;
+        min-height: var(--app-vh, -webkit-fill-available);
     }
 }

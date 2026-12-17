@@ -468,7 +468,7 @@ export function GuestStudioClient({
             </div>
 
             {scannerOpen && (
-                <div className="fixed inset-0 z-[70] flex min-h-dvh w-full flex-col overflow-hidden bg-black text-white">
+                <div className="fixed inset-0 z-[70] flex min-h-[var(--app-vh,100vh)] w-full flex-col overflow-hidden bg-black text-white">
                     <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
                     <canvas ref={canvasRef} className="hidden" />
                     <div className="absolute inset-0 bg-black/45" />
