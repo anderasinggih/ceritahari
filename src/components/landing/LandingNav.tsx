@@ -61,7 +61,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
                         <a href="#cerita" className="transition hover:text-crimson-700">Preview</a>
                         <a href="#tema" className="transition hover:text-crimson-700">Tema</a>
                         <a href="#fitur" className="transition hover:text-crimson-700">Fitur</a>
-                        <a href="#paket" className="transition hover:text-crimson-700">Harga</a>
+                        <a href="#harga" className="transition hover:text-crimson-700">Harga</a>
                         <a href="#faq" className="transition hover:text-crimson-700">FAQ</a>
                     </nav>
 
@@ -105,7 +105,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
                             <a href="#cerita" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Preview</a>
                             <a href="#tema" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Pilihan Tema</a>
                             <a href="#fitur" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Fitur</a>
-                            <a href="#paket" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Harga</a>
+                            <a href="#harga" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">Harga</a>
                             <a href="#faq" onClick={() => setNavOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-crimson-50 hover:text-crimson-800">FAQ</a>
                             {!authHref && (
                                 <Link href="/login" className="mt-2 rounded-lg bg-crimson-50 px-3 py-2.5 text-center font-medium text-crimson-800">
@@ -127,7 +127,7 @@ export function LandingNav({ authHref }: LandingNavProps) {
                             <a href="#cerita" className="transition hover:text-crimson-700">Preview</a>
                             <a href="#tema" className="transition hover:text-crimson-700">Tema</a>
                             <a href="#fitur" className="transition hover:text-crimson-700">Fitur</a>
-                            <a href="#paket" className="transition hover:text-crimson-700">Harga</a>
+                            <a href="#harga" className="transition hover:text-crimson-700">Harga</a>
                             <a href="#faq" className="transition hover:text-crimson-700">FAQ</a>
                         </nav>
                         <div className="flex shrink-0 items-center gap-2">

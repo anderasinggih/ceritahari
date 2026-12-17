@@ -118,7 +118,7 @@ export function DashboardShell({
         }`;
 
     return (
-        <div className="ui-shell-dashboard full-lvh overflow-x-clip lg:grid lg:grid-cols-[236px_1fr]">
+        <div className="ui-shell-dashboard full-lvh lg:grid lg:grid-cols-[236px_1fr]">
             <aside className="hidden border-r border-cream-300 bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col dark:border-zinc-800 dark:bg-[#141418]">
                 <div className="flex h-16 items-center justify-between border-b border-cream-300 px-5 dark:border-zinc-800">
                     <Link href={area === 'admin' ? '/admin' : '/dashboard'} className="flex items-center">

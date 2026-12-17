@@ -34,19 +34,21 @@
 }
 
 html {
-    scroll-behavior: smooth;
-}
-
-html,
-body {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
-    min-height: 100svh;
-    min-height: 100lvh;
+    min-height: 100%;
     max-width: 100%;
     overflow-x: clip;
     background-color: #ffffff;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    max-width: 100%;
+    background-color: inherit;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -66,16 +68,25 @@ html.dark.dashboard-root body {
 
 html.chat-root,
 html.chat-root body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background-color: #f7f0f1;
 }
 
 html.dark.chat-root,
 html.dark.chat-root body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background-color: #0b0b0e;
 }
 
 html.inv-theme-root,
 html.inv-theme-root body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background-color: var(--inv-bg);
 }
 
@@ -653,7 +664,11 @@ select.ui-input,
 
 .inv-stage {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 100lvh;
     overflow: hidden;
     background-color: var(--inv-bg);
 }
