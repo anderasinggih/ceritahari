@@ -9,6 +9,7 @@
     "start": "NODE_ENV=production node server.js",
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push --force",
+    "db:sync": "node scripts/sync-schema.mjs",
     "db:seed": "tsx src/db/seed.ts",
     "test": "vitest run",
     "check:rules": "node scripts/check-rules.mjs"

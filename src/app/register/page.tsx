@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function RegisterPage() {
-    const router = useRouter();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -31,14 +29,21 @@ export default function RegisterPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, phone: phone || null, password }),
             });
-            const data = await res.json();
+            const raw = await res.text();
+            let data: { error?: string; redirectTo?: string } = {};
+            try {
+                data = raw ? JSON.parse(raw) : {};
+            } catch {
+                data = {};
+            }
             if (!res.ok) {
-                setError(data.error || 'Gagal mendaftar.');
+                setError(data.error || 'Gagal mendaftar. Silakan coba lagi.');
+                setBusy(false);
                 return;
             }
-            router.push(data.redirectTo || '/dashboard');
-            router.refresh();
-        } finally {
+            window.location.assign(data.redirectTo || '/dashboard');
+        } catch {
+            setError('Terjadi gangguan koneksi ke server. Silakan coba lagi.');
             setBusy(false);
         }
     };

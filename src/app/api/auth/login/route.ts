@@ -18,7 +18,18 @@ export async function POST(request: Request) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
-    const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const rows = await db
+        .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            role: users.role,
+            passwordHash: users.passwordHash,
+            isActive: users.isActive,
+        })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
     const user = rows[0];
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
         return jsonError('Email atau kata sandi tidak cocok.', 401);
