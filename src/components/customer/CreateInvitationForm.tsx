@@ -96,6 +96,9 @@ export function CreateInvitationForm({ eventTypes, themes }: CreateInvitationFor
                         <p className="text-[11px] text-cocoa-500 dark:text-zinc-400">
                             Terpilih: <strong className="text-cocoa-900 dark:text-zinc-100">{selectedTheme?.name || '-'}</strong>
                         </p>
+                        <p className="mt-1 text-[11px] text-cocoa-500 dark:text-zinc-400">
+                            Harga yang tampil adalah harga dasar tema. Pilihan pakai foto atau video bisa dipilih nanti saat pembayaran.
+                        </p>
                     </div>
                     <button
                         type="button"

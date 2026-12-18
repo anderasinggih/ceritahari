@@ -256,6 +256,10 @@ export function OrderDetailClient({
 
                 <QrisCanvas payload={order.qrisPayload} orderCode={order.orderCode} />
 
+                <div className="rounded-xl bg-cream-100 px-4 py-3 text-left text-[11px] leading-relaxed text-cocoa-700 dark:bg-zinc-900 dark:text-zinc-300">
+                    <strong>Cara bayar:</strong> scan QRIS ini dari aplikasi bank/e-wallet, pastikan nominalnya <strong>persis {formatRupiah(order.totalAmount)}</strong> (termasuk kode unik), lalu kirim foto bukti bayar di formulir sebelah.
+                </div>
+
                 <div className="space-y-1 border-t border-cream-300 pt-3 text-left text-xs dark:border-zinc-800">
                     <div className="flex justify-between"><span>Waktu transaksi</span><span className="tabular-nums">{order.createdAtFormatted}</span></div>
                     <div className="flex justify-between"><span>Batas bayar</span><span className="tabular-nums">{order.expiresAtFormatted}</span></div>
@@ -311,14 +315,16 @@ export function OrderDetailClient({
                     <div>
                         <label className="ui-label">Foto Bukti Transfer QRIS</label>
                         <input type="file" accept="image/*" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="ui-file mt-1.5" />
+                        <p className="mt-1.5 text-[11px] text-cocoa-500 dark:text-zinc-400">Screenshot/ foto layar yang jelas. Nominal transfer harus sama: {formatRupiah(order.totalAmount)}.</p>
                     </div>
                     <div>
                         <label className="ui-label">Catatan (opsional)</label>
                         <input value={note} onChange={(e) => setNote(e.target.value)} className="ui-input mt-1.5" placeholder="Misal: Bayar lewat BCA Mobile" />
                     </div>
                     <button type="submit" disabled={busy} className="ui-btn ui-btn-primary ui-btn-md w-full">
-                        {busy ? 'Mengirim...' : order.status === 'pending_verification' ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran'}
+                        {busy ? 'Mengirim...' : order.status === 'pending_verification' ? 'Kirim Ulang Bukti Pembayaran' : 'Saya Sudah Bayar, Kirim Bukti'}
                     </button>
+                    <p className="text-center text-[11px] text-cocoa-500 dark:text-zinc-400">Setelah dikirim, admin akan cek dan undanganmu aktif otomatis.</p>
                 </form>
             </div>
         </div>

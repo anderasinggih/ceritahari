@@ -38,7 +38,7 @@ export default async function CreateOrderPage({
     if (!theme) notFound();
 
     const prevOpts = existingOrder?.selectedOptionsJson ?? null;
-    const initialIncludePhoto = prevOpts ? (prevOpts.includes('dengan_foto') || prevOpts.includes('foto')) : true;
+    const initialIncludePhoto = prevOpts ? (prevOpts.includes('dengan_foto') || prevOpts.includes('foto')) : false;
     const initialIncludeVideo = prevOpts ? prevOpts.includes('video') : false;
 
     return (

@@ -122,63 +122,70 @@ export function OrderCreateClient({
 
             <div className="ui-card space-y-3.5 p-5">
                 <div>
-                    <h2 className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Pilih Isi Undangan</h2>
-                    <p className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
-                        Semua pilihan sudah termasuk RSVP, ucapan doa, peta lokasi, musik YouTube, dan check-in QR tamu.
+                    <p className="text-[11px] font-semibold text-crimson-700 dark:text-crimson-400">Langkah 1 dari 2</p>
+                    <h2 className="mt-1 text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Pilih Isi Undangan</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-cocoa-500 dark:text-zinc-400">
+                        Pilih sesuai kebutuhan. Harga dasar tema sudah termasuk teks, jadwal, peta Google Maps, RSVP, ucapan doa, musik YouTube, dan check-in QR tamu.
                     </p>
                 </div>
 
-                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${!includePhoto ? 'border-crimson-500 bg-crimson-50/50 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
-                    <div>
-                        <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Tanpa foto</div>
-                        <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
-                            Fokus ke teks pembuka, jadwal acara, peta Google Maps, tanda kasih, RSVP, dan doa.
+                <div className="space-y-2">
+                    <div className="text-[11px] font-medium text-cocoa-600 dark:text-zinc-400">Pilih salah satu:</div>
+                    <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${!includePhoto ? 'border-crimson-500 bg-crimson-50/50 ring-1 ring-crimson-500/30 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
+                        <div>
+                            <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Tanpa foto</div>
+                            <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                Tampilan fokus ke teks, jadwal, peta, RSVP, dan ucapan. Cocok kalau tidak ingin pakai foto.
+                            </div>
                         </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                        <span className="text-xs font-semibold text-cocoa-700 tabular-nums dark:text-zinc-300">Harga tema</span>
-                        <input
-                            type="radio"
-                            name="photoOption"
-                            checked={!includePhoto}
-                            onChange={() => {
-                                setIncludePhoto(false);
-                                resetPromo();
-                            }}
-                            className="mt-0.5"
-                        />
-                    </div>
-                </label>
-
-                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${includePhoto ? 'border-crimson-500 bg-crimson-50/50 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
-                    <div>
-                        <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Dengan foto</div>
-                        <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
-                            Tampilkan foto sampul, foto tiap halaman, serta galeri slideshow momen spesial kalian.
+                        <div className="flex shrink-0 items-center gap-3">
+                            <span className="text-xs font-semibold text-cocoa-700 tabular-nums dark:text-zinc-300">Tidak ada tambahan</span>
+                            <input
+                                type="radio"
+                                name="photoOption"
+                                checked={!includePhoto}
+                                onChange={() => {
+                                    setIncludePhoto(false);
+                                    resetPromo();
+                                }}
+                                className="mt-0.5 h-4 w-4 accent-crimson-700"
+                            />
                         </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                        <span className="text-xs font-semibold text-crimson-700 tabular-nums dark:text-crimson-300">
-                            {theme.photoPrice > 0 ? `+${formatRupiah(theme.photoPrice)}` : 'Termasuk'}
-                        </span>
-                        <input
-                            type="radio"
-                            name="photoOption"
-                            checked={includePhoto}
-                            onChange={() => {
-                                setIncludePhoto(true);
-                                resetPromo();
-                            }}
-                            className="mt-0.5"
-                        />
-                    </div>
-                </label>
+                    </label>
 
-                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${includeVideo ? 'border-crimson-500 bg-crimson-50/50 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
+                    <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${includePhoto ? 'border-crimson-500 bg-crimson-50/50 ring-1 ring-crimson-500/30 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
+                        <div>
+                            <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Pakai foto</div>
+                            <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                Tampilkan foto sampul, foto tiap halaman, dan galeri slideshow. Foto bisa diunggah dari menu Edit setelah ini.
+                            </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                            <span className="text-xs font-semibold text-crimson-700 tabular-nums dark:text-crimson-300">
+                                {theme.photoPrice > 0 ? `+${formatRupiah(theme.photoPrice)}` : 'Termasuk'}
+                            </span>
+                            <input
+                                type="radio"
+                                name="photoOption"
+                                checked={includePhoto}
+                                onChange={() => {
+                                    setIncludePhoto(true);
+                                    resetPromo();
+                                }}
+                                className="mt-0.5 h-4 w-4 accent-crimson-700"
+                            />
+                        </div>
+                    </label>
+                </div>
+
+                <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${includeVideo ? 'border-crimson-500 bg-crimson-50/50 ring-1 ring-crimson-500/30 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
                     <div>
-                        <div className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Add-on Video Sampul</div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">Tambah video sampul</span>
+                            <span className="rounded-full bg-cream-200 px-2 py-0.5 text-[10px] font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300">Opsional</span>
+                        </div>
                         <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
-                            Tambahkan video pendek looping otomatis di halaman pembuka undangan.
+                            Video pendek berputar otomatis di halaman pembuka. Bisa dipilih sekarang atau dilewati.
                         </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
@@ -192,16 +199,24 @@ export function OrderCreateClient({
                                 setIncludeVideo(e.target.checked);
                                 resetPromo();
                             }}
-                            className="mt-0.5"
+                            className="mt-0.5 h-4 w-4 accent-crimson-700"
                         />
                     </div>
                 </label>
+
+                <p className="text-[11px] leading-relaxed text-cocoa-500 dark:text-zinc-400">
+                    Tenang, pilihan ini bisa diubah selama belum bayar. Kalau sudah buat pesanan dan ingin ganti, cukup buat QRIS baru dari halaman pesanan.
+                </p>
             </div>
 
             <div className="ui-card space-y-3 p-5">
-                <label className="ui-label">Kode Promo (opsional)</label>
+                <div>
+                    <p className="text-[11px] font-semibold text-crimson-700 dark:text-crimson-400">Langkah 2 dari 2</p>
+                    <label className="ui-label mt-1 block">Kode Promo (opsional)</label>
+                    <p className="mt-1 text-[11px] text-cocoa-500 dark:text-zinc-400">Punya kode promo? Masukkan lalu tekan Cek Promo. Kalau tidak punya, langsung lewati.</p>
+                </div>
                 <div className="flex gap-2">
-                    <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Misal: CERITA20" className="ui-input uppercase" />
+                    <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Contoh: CERITA20" className="ui-input uppercase" />
                     <button type="button" onClick={checkPromo} className="ui-btn ui-btn-secondary ui-btn-sm shrink-0">
                         Cek Promo
                     </button>
