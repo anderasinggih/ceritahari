@@ -20,6 +20,12 @@ export default async function CustomerDashboardPage() {
     const themeMap = new Map(themeRows.map((t) => [t.id, t]));
     const etMap = new Map(etRows.map((e) => [e.id, e]));
     const unreadChat = convRows[0]?.customerUnreadCount ?? 0;
+    const statusLabel: Record<string, string> = {
+        draft: 'Draft',
+        pending_payment: 'Menunggu Pembayaran',
+        active: 'Aktif',
+        expired: 'Kedaluwarsa',
+    };
 
     return (
         <DashboardShell title="Undangan Saya" area="customer" user={user} unreadChatCount={unreadChat}>
@@ -54,7 +60,7 @@ export default async function CustomerDashboardPage() {
                                             </div>
                                         </div>
                                         <span className="rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
-                                            {inv.status}
+                                            {statusLabel[inv.status] ?? inv.status}
                                         </span>
                                     </div>
                                 </div>
@@ -71,7 +77,7 @@ export default async function CustomerDashboardPage() {
                                     </a>
                                     {inv.status !== 'active' && (
                                         <Link href={`/orders/create/${inv.id}`} className="ui-btn ui-btn-secondary ui-btn-sm">
-                                            Aktifkan
+                                            Bayar &amp; Aktifkan
                                         </Link>
                                     )}
                                 </div>

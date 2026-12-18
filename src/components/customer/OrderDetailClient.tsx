@@ -298,11 +298,11 @@ export function OrderDetailClient({
                 {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">{msg}</div>}
                 {err && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{err}</div>}
 
-                {(order.status === 'rejected' || order.status === 'expired') && (
+                {(order.status === 'unpaid' || order.status === 'rejected' || order.status === 'expired') && (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-cream-200/80 px-4 py-3 text-xs dark:bg-zinc-900">
-                        <span className="text-cocoa-700 dark:text-zinc-300">Ingin ubah pilihan atau buat kode QRIS baru?</span>
+                        <span className="text-cocoa-700 dark:text-zinc-300">Ingin ubah pilihan foto/video atau pakai kode promo?</span>
                         <Link href={`/orders/create/${order.invitationId}`} className="font-semibold text-crimson-700 underline dark:text-crimson-400">
-                            Buat QRIS Baru
+                            Ubah Pilihan / Buat QRIS Baru
                         </Link>
                     </div>
                 )}
