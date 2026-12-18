@@ -4,6 +4,7 @@ export const THEME_STYLE_TOKENS: Record<string, string> = {
     'theme-photobooth': 'Photobooth Strip (Kertas Foto & Kamera Studio)',
     'theme-boarding': 'Boarding Pass (Putih Tiket & Navy Merah)',
     'theme-editorial-ivory': 'Krem Klasik (Putih & Coklat Kopi)',
+    'theme-ivory-silk': 'Sutra Gading (Gading Hangat & Champagne Emas)',
     'theme-botanical-sage': 'Zaitun Taman (Putih & Hijau Zaitun)',
     'theme-porcelain-navy': 'Biru Porselen (Putih & Biru Navy)',
     'theme-terracotta-dusk': 'Terakota Senja (Krem & Bata Hangat)',

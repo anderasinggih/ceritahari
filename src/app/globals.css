@@ -530,6 +530,19 @@ html:has(.theme-editorial-ivory) {
     --inv-accent-ink: #ffffff;
 }
 
+.theme-ivory-silk,
+html:has(.theme-ivory-silk) {
+    --inv-bg: #fbf7f1;
+    --inv-surface: #fffdfa;
+    --inv-tint: #f6efe4;
+    --inv-border: #e8dcc8;
+    --inv-text: #2b2118;
+    --inv-muted: #7a6a57;
+    --inv-accent: #b08958;
+    --inv-accent-soft: #f6eee2;
+    --inv-accent-ink: #fffaf3;
+}
+
 .theme-botanical-sage,
 html:has(.theme-botanical-sage) {
     --inv-bg: #ffffff;
@@ -1689,6 +1702,29 @@ html:has(.theme-boarding) {
 .curtain-right-open {
     transform: translateX(140%);
     opacity: 0;
+}
+
+.veil-curtain {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: linear-gradient(180deg, rgba(251, 247, 241, 0.96) 0%, rgba(246, 239, 228, 0.9) 48%, rgba(251, 247, 241, 0.96) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
+    pointer-events: none;
+}
+
+.veil-curtain-open {
+    transform: translateY(-102%);
+    opacity: 0;
+}
+
+.veil-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 70%);
+    opacity: 0.6;
 }
 
 .petal-field {

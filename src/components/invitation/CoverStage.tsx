@@ -49,7 +49,7 @@ export function CoverStage({
     envStage,
     onOpen,
 }: CoverStageProps) {
-    const { layoutStyle, openingVariant, ribbonVariant } = data.theme;
+    const { layoutStyle, openingVariant, ribbonVariant, coverLayout } = data.theme;
     const { coverUrl, coverVideoUrl, guestName, eventTypeName } = data;
     const [pbStep, setPbStep] = useState<'idle' | 'c3' | 'c2' | 'c1' | 'flash' | 'printed'>('idle');
 
@@ -932,6 +932,55 @@ export function CoverStage({
         );
     }
 
+    if (openingVariant === 'petal_veil' && !coverVideoUrl) {
+        return (
+            <>
+                <div className={coverLayerClass}>
+                    <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="anim-cover-zoom absolute inset-0 h-full w-full object-cover" />
+                    <div className="inv-cover-scrim absolute inset-0" />
+                </div>
+                <div className={`veil-curtain ${opened ? 'veil-curtain-open' : ''}`} aria-hidden="true">
+                    <div className="veil-sheen" />
+                </div>
+                <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-8 text-center text-white">
+                    <div className="flex flex-col items-center gap-3">
+                        <span className="rounded-full border border-white/30 bg-black/25 px-4 py-1 text-[11px] font-medium tracking-[0.16em] uppercase backdrop-blur-sm">{eventTypeName}</span>
+                        <Ribbon variant={ribbonVariant} className="opacity-95" />
+                    </div>
+                    <div className="space-y-4">
+                        <p className="text-[11px] font-medium tracking-[0.28em] uppercase text-white/80">The Wedding Of</p>
+                        <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{coverHeading}</h1>
+                        {coverSubheading && <p className="text-sm tracking-wide text-white/90">{coverSubheading}</p>}
+                        <div className="mx-auto flex items-center justify-center gap-3 text-white/70">
+                            <span className="h-px w-10 bg-white/45" />
+                            <span className="text-[10px] tracking-[0.3em] uppercase">{eventYear}</span>
+                            <span className="h-px w-10 bg-white/45" />
+                        </div>
+                        {guestName && (
+                            <div className="mx-auto mt-2 max-w-xs rounded-2xl border border-white/20 bg-white/12 px-5 py-4 backdrop-blur-md">
+                                <div className="text-[10px] tracking-[0.18em] uppercase text-white/75">Kepada Yth.</div>
+                                <div className="mt-1 text-base font-semibold">{guestName}</div>
+                            </div>
+                        )}
+                        {coverBody && <p className="mx-auto max-w-xs text-xs leading-relaxed text-white/85">{coverBody}</p>}
+                        <div className="pt-2">
+                            {!opened ? (
+                                <button type="button" onClick={onOpen} className="inv-accent-btn inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-medium shadow-xl">
+                                    Buka Undangan
+                                </button>
+                            ) : (
+                                <div className="text-xs text-white/85">Gulir ke bawah</div>
+                            )}
+                        </div>
+                    </div>
+                    <div className="text-[10px] tracking-[0.24em] uppercase text-white/60">Cerita Hari Ini</div>
+                </div>
+            </>
+        );
+    }
+
+    const isArch = coverLayout === 'arch_frame' && coverUrl && !coverVideoUrl;
+
     return (
         <>
             <div className={coverLayerClass}>
@@ -940,28 +989,40 @@ export function CoverStage({
             </div>
             <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-8 text-center text-white">
                 <div className="flex justify-center">
-                    <span className="rounded-full bg-black/50 px-4 py-1 text-xs font-medium">{eventTypeName}</span>
+                    <span className="rounded-full border border-white/25 bg-black/35 px-4 py-1 text-[11px] font-medium tracking-wide backdrop-blur-sm">{eventTypeName}</span>
                 </div>
-                <div className="space-y-3">
-                    <h1 className="text-4xl font-semibold leading-tight tracking-tight">{coverHeading}</h1>
-                    {coverSubheading && <p className="text-sm opacity-90">{coverSubheading}</p>}
+                <div className="space-y-4">
+                    {isArch ? (
+                        <div className="mx-auto mb-1 w-44 overflow-hidden rounded-t-[999px] border border-white/45 shadow-2xl sm:w-52">
+                            <img src={coverUrl} alt={data.title} className="aspect-[3/4] w-full object-cover" />
+                        </div>
+                    ) : null}
+                    <p className="text-[11px] font-medium tracking-[0.26em] uppercase text-white/75">The Wedding Of</p>
+                    <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{coverHeading}</h1>
+                    {coverSubheading && <p className="text-sm tracking-wide text-white/90">{coverSubheading}</p>}
+                    <div className="mx-auto flex items-center justify-center gap-3 text-white/65">
+                        <span className="h-px w-10 bg-white/40" />
+                        <span className="text-[10px] tracking-[0.3em] uppercase">{eventYear}</span>
+                        <span className="h-px w-10 bg-white/40" />
+                    </div>
                     {guestName && (
-                        <div className="mx-auto mt-4 max-w-xs rounded-2xl bg-white/95 px-5 py-4 text-cocoa-900 shadow-xl">
-                            <div className="text-xs text-cocoa-500">Kepada Yth.</div>
-                            <div className="mt-0.5 text-base font-semibold">{guestName}</div>
+                        <div className="mx-auto mt-2 max-w-xs rounded-2xl border border-white/20 bg-white/12 px-5 py-4 text-white backdrop-blur-md">
+                            <div className="text-[10px] tracking-[0.18em] uppercase text-white/75">Kepada Yth.</div>
+                            <div className="mt-1 text-base font-semibold">{guestName}</div>
                         </div>
                     )}
-                    {coverBody && <p className="mx-auto max-w-xs text-xs leading-relaxed opacity-90">{coverBody}</p>}
+                    {coverBody && <p className="mx-auto max-w-xs text-xs leading-relaxed text-white/85">{coverBody}</p>}
                     <div className="pt-2">
                         {!opened ? (
-                            <button type="button" onClick={onOpen} className="inv-accent-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-medium shadow-xl">
+                            <button type="button" onClick={onOpen} className="inv-accent-btn inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-medium shadow-xl">
                                 Buka Undangan
                             </button>
                         ) : (
-                            <div className="text-xs opacity-85">Gulir ke bawah</div>
+                            <div className="text-xs text-white/85">Gulir ke bawah</div>
                         )}
                     </div>
                 </div>
+                <div className="text-[10px] tracking-[0.24em] uppercase text-white/55">Cerita Hari Ini</div>
             </div>
         </>
     );
