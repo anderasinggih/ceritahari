@@ -39,9 +39,7 @@ html {
     min-height: 100%;
     max-width: 100%;
     background-color: #ffffff;
-    scroll-behavior: smooth;
     touch-action: manipulation;
-    overscroll-behavior: none;
 }
 
 body {
@@ -127,17 +125,29 @@ html:has(.inv-stage) body {
     --inv-accent-soft: #f7ecee;
     --inv-accent-ink: #ffffff;
     position: relative;
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     overflow-x: clip;
     background-color: var(--inv-bg);
+    isolation: isolate;
+}
+
+.inv-bg-fill {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--inv-bg);
+    pointer-events: none;
 }
 
 .full-lvh {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
 }
 
 .inv-full-h {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     background-color: var(--inv-bg);
 }
 
@@ -752,15 +762,10 @@ html:has(.theme-boarding) {
     border: 1px solid var(--inv-border);
 }
 
-.inv-stage {
-    position: relative;
-    min-height: 100dvh;
-    overflow-x: clip;
-    background-color: var(--inv-bg);
-}
 
 .inv-sheet {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     background-color: var(--inv-bg);
     color: var(--inv-text);
     box-shadow: 0 24px 70px -24px rgba(24, 15, 10, 0.28);
@@ -1138,13 +1143,15 @@ html:has(.theme-boarding) {
 }
 
 .inv-content-root {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     overflow-x: clip;
     background-color: var(--inv-bg);
 }
 
 .inv-slide {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     background-color: var(--inv-bg);
 }
 

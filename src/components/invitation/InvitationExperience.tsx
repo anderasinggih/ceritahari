@@ -18,7 +18,6 @@ import { ThemeMap } from '@/components/ui/ThemeMap';
 import { CoverStage } from './CoverStage';
 import { GallerySlideshow, SlidePhotoBackdrop, type SlideTransitionMode } from './SlidePhotoBackdrop';
 import { ThemeDecor } from './ThemeDecor';
-import { VelocityCameraRig } from './VelocityCameraRig';
 
 interface InvitationExperienceProps {
     data: PublicInvitationViewModel;
@@ -95,6 +94,19 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         }, 520);
         return () => window.clearTimeout(timer);
     }, []);
+
+    useEffect(() => {
+        if (!initialOpened) {
+            return;
+        }
+        const id = window.requestAnimationFrame(() => {
+            const target = contentRootRef.current?.querySelector<HTMLElement>('[data-content-start]');
+            if (target) {
+                window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: 'auto' });
+            }
+        });
+        return () => window.cancelAnimationFrame(id);
+    }, [initialOpened]);
 
     useEffect(() => {
         const root = contentRootRef.current;
@@ -338,6 +350,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
     return (
         <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage font-sans antialiased`}>
+            <div className="inv-bg-fill" aria-hidden="true" />
             {data.isPreview && (
                 <div className="safe-top-pill fixed left-1/2 z-50 w-[min(calc(100%-1.5rem),416px)] -translate-x-1/2 rounded-full bg-cocoa-950/80 px-4 py-2 text-[11px] text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
                     <div className="flex items-center justify-between gap-2">
@@ -447,17 +460,12 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     </div>
                 )}
 
-                <VelocityCameraRig
-                    containerRef={contentRootRef}
-                    enabled={opened && is3dWorld}
-                    mode={isVelocity3d ? 'velocity_3d' : 'stage_3d'}
-                />
 
                 <div
                     ref={contentRootRef}
                     className={opened ? 'inv-content-root' : 'inv-full-h'}
                 >
-                    <section className="inv-slide relative flex min-h-[100dvh] flex-col justify-between overflow-hidden">
+                    <section className="inv-slide relative flex min-h-[100svh] min-h-[100dvh] flex-col justify-between overflow-hidden">
                         <CoverStage
                             data={data}
                             coverHeading={coverHeading}
@@ -471,7 +479,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     </section>
 
                     {opened && (
-                        <div className="bg-[var(--inv-bg)]">
+                        <div data-content-start className="bg-[var(--inv-bg)]">
                             {contentSections.map((section, idx) => {
                                 const c = section.contentJson || {};
                                 const slideMedia = resolveSlideMedia(c, idx);
