@@ -114,8 +114,22 @@ html.inv-theme-root body,
 html:has(.inv-stage),
 html:has(.inv-stage) body {
     min-height: 100%;
+    background-color: var(--inv-bg, #f8f3ee);
+}
+
+.inv-stage {
+    --inv-bg: #f8f3ee;
+    --inv-surface: #fffdfb;
+    --inv-text: #1e1714;
+    --inv-muted: #6f625b;
+    --inv-border: #e7d9d2;
+    --inv-accent: #8b1a2b;
+    --inv-accent-soft: #f7ecee;
+    --inv-accent-ink: #ffffff;
+    position: relative;
+    min-height: 100dvh;
+    overflow-x: clip;
     background-color: var(--inv-bg);
-    overscroll-behavior: none;
 }
 
 .full-lvh {
@@ -124,6 +138,7 @@ html:has(.inv-stage) body {
 
 .inv-full-h {
     min-height: 100dvh;
+    background-color: var(--inv-bg);
 }
 
 .safe-pt {
@@ -1125,10 +1140,12 @@ html:has(.theme-boarding) {
 .inv-content-root {
     min-height: 100dvh;
     overflow-x: clip;
+    background-color: var(--inv-bg);
 }
 
 .inv-slide {
     min-height: 100dvh;
+    background-color: var(--inv-bg);
 }
 
 .ui-progress {

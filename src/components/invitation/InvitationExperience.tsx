@@ -457,7 +457,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     ref={contentRootRef}
                     className={opened ? 'inv-content-root' : 'inv-full-h'}
                 >
-                    <section className="inv-slide relative flex flex-col justify-between overflow-hidden">
+                    <section className="inv-slide relative flex min-h-[100dvh] flex-col justify-between overflow-hidden">
                         <CoverStage
                             data={data}
                             coverHeading={coverHeading}
@@ -471,7 +471,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     </section>
 
                     {opened && (
-                        <div>
+                        <div className="bg-[var(--inv-bg)]">
                             {contentSections.map((section, idx) => {
                                 const c = section.contentJson || {};
                                 const slideMedia = resolveSlideMedia(c, idx);

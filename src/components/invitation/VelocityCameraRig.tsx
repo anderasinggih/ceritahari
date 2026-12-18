@@ -45,6 +45,9 @@ export function VelocityCameraRig({ containerRef, enabled, mode }: VelocityCamer
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;
         }
+        if (window.matchMedia('(pointer: coarse)').matches) {
+            return;
+        }
 
         const scenes = Array.from(root.querySelectorAll<HTMLElement>('.vel3d-scene'));
         if (scenes.length === 0) {
