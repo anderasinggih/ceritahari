@@ -113,6 +113,7 @@ html:has(.inv-stage),
 html:has(.inv-stage) body {
     min-height: 100%;
     background-color: var(--inv-bg, #f8f3ee);
+    overscroll-behavior: none;
 }
 
 .inv-stage {
@@ -138,6 +139,38 @@ html:has(.inv-stage) body {
     z-index: -1;
     background-color: var(--inv-bg);
     pointer-events: none;
+}
+
+.inv-netflix-cover {
+    background-color: var(--inv-bg);
+}
+
+.inv-netflix-cover-fixed {
+    position: fixed;
+    inset: 0;
+    right: 0;
+    left: 0;
+    max-width: none;
+    margin-inline: 0;
+}
+
+.font-wedding-serif {
+    --inv-display-font: var(--font-wedding-serif), Georgia, serif;
+}
+
+.font-wedding-script {
+    --inv-display-font: var(--font-wedding-script), cursive;
+}
+
+.inv-stage.font-wedding-serif h1,
+.inv-stage.font-wedding-serif h2,
+.inv-stage.font-wedding-serif h3,
+.inv-stage.font-wedding-script h1,
+.inv-stage.font-wedding-script h2,
+.inv-stage.font-wedding-script h3 {
+    font-family: var(--inv-display-font);
+    font-weight: 400;
+    letter-spacing: 0.01em;
 }
 
 .full-lvh {
@@ -248,6 +281,22 @@ html:has(.inv-stage) body {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
+@media (max-width: 640px) {
+    .ui-shell-dashboard .ui-card:not(.overflow-hidden),
+    .ui-shell-dashboard .ui-card-muted:not(.overflow-hidden) {
+        padding: 0.9rem;
+        border-radius: 0.75rem;
+    }
+
+    .ui-shell-dashboard h1 {
+        font-size: 1.25rem;
+    }
+
+    .ui-shell-dashboard h2 {
+        font-size: 1rem;
+    }
+}
+
 .ui-elevated {
     box-shadow: 0 2px 6px rgba(37, 23, 15, 0.05), 0 16px 36px -16px rgba(37, 23, 15, 0.16);
 }
@@ -286,8 +335,8 @@ html:has(.inv-stage) body {
 }
 
 .ui-btn-md {
-    padding: 0.7rem 1.35rem;
-    font-size: 0.875rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.8125rem;
 }
 
 .ui-btn-primary {
@@ -365,8 +414,8 @@ html:has(.inv-stage) body {
     border-radius: 0.6rem;
     border: 1px solid #edd9dd;
     background-color: #ffffff;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.875rem;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.8125rem;
     color: var(--color-cocoa-900);
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }

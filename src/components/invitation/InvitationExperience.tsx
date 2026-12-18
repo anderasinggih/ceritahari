@@ -8,6 +8,7 @@ import {
     ALLOWED_EMOJIS,
     FRESH_LAYOUTS,
     SPECIAL_COVER_LAYOUTS,
+    THEME_FONT_TOKENS,
     elevationClass,
     isDarkStyle,
     mapToneClass,
@@ -348,8 +349,10 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
     const contentSections = data.sections.filter((s) => s.sectionKey !== 'cover');
 
+    const fontClass = THEME_FONT_TOKENS[data.theme.styleToken] ?? '';
+
     return (
-        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage font-sans antialiased`}>
+        <div className={`${data.theme.styleToken} inv-lay-${layoutStyle} inv-stage ${fontClass} font-sans antialiased`}>
             <div className="inv-bg-fill" aria-hidden="true" />
             {data.isPreview && (
                 <div className="safe-top-pill fixed left-1/2 z-50 w-[min(calc(100%-1.5rem),416px)] -translate-x-1/2 rounded-full bg-cocoa-950/80 px-4 py-2 text-[11px] text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">

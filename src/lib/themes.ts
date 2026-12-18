@@ -192,3 +192,16 @@ export function elevationClass(variant: string): string {
     }
     return 'inv-elev-soft';
 }
+
+export const THEME_FONT_TOKENS: Record<string, string> = {
+    'theme-ivory-silk': 'font-wedding-script',
+    'theme-editorial-ivory': 'font-wedding-serif',
+    'theme-dusty-rose': 'font-wedding-script',
+    'theme-botanical-sage': 'font-wedding-serif',
+    'theme-terracotta-dusk': 'font-wedding-serif',
+    'theme-emerald-silk': 'font-wedding-serif',
+    'theme-monochrome-ink': 'font-wedding-serif',
+    'theme-rose-garden': 'font-wedding-script',
+    'theme-ocean': 'font-wedding-serif',
+    'theme-forest': 'font-wedding-serif',
+};

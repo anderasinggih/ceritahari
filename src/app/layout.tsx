@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Poppins } from 'next/font/google';
+import { Cormorant_Garamond, Pinyon_Script, Poppins } from 'next/font/google';
 import { PwaRegistrar } from '@/components/ui/PwaRegistrar';
 import './globals.css';
 
@@ -7,6 +7,20 @@ const poppins = Poppins({
     subsets: ['latin'],
     weight: ['400', '500', '600', '700'],
     variable: '--font-poppins',
+    display: 'swap',
+});
+
+const weddingSerif = Cormorant_Garamond({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-wedding-serif',
+    display: 'swap',
+});
+
+const weddingScript = Pinyon_Script({
+    subsets: ['latin'],
+    weight: ['400'],
+    variable: '--font-wedding-script',
     display: 'swap',
 });
 
@@ -46,7 +60,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="id" className={poppins.variable} suppressHydrationWarning>
+        <html lang="id" className={`${poppins.variable} ${weddingSerif.variable} ${weddingScript.variable}`} suppressHydrationWarning>
             <body className="full-lvh font-sans antialiased selection:bg-crimson-700 selection:text-white">
                 <PwaRegistrar />
                 {children}

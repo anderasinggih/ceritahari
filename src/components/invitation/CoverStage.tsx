@@ -562,9 +562,12 @@ export function CoverStage({
 
     if (layoutStyle === 'netflix') {
         const reel = data.slidePhotoPool;
+        const netflixCoverClass = !opened
+            ? `${coverLayerClass} inv-netflix-cover inv-netflix-cover-fixed`
+            : `${coverLayerClass} inv-netflix-cover`;
         return (
             <>
-                <div className={coverLayerClass}>
+                <div className={netflixCoverClass}>
                     {coverVideoUrl ? (
                         <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover">
                             <source src={coverVideoUrl} />
