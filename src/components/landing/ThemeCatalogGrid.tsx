@@ -122,32 +122,74 @@ export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalog
                 <div
                     className={
                         viewMode === 'list'
-                            ? 'mt-8 grid gap-4 sm:grid-cols-2'
-                            : 'mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'
+                            ? 'mt-6 grid gap-2.5 sm:grid-cols-2 sm:gap-3'
+                            : 'mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'
                     }
                 >
-                    {visibleThemes.map((theme, idx) => {
+                    {visibleThemes.map((theme) => {
                         const hasStrike = !!theme.strikePrice && theme.strikePrice > theme.basePrice;
                         const useHref =
                             createUrl === '/invitations/create'
                                 ? `/invitations/create?theme=${encodeURIComponent(theme.slug)}`
                                 : `${createUrl}?next=${encodeURIComponent(`/invitations/create?theme=${theme.slug}`)}`;
 
+                        if (viewMode === 'list') {
+                            return (
+                                <article
+                                    key={theme.id}
+                                    className={`${theme.styleToken} ui-hover-lift flex h-[108px] flex-row overflow-hidden rounded-2xl border border-cream-300/80 bg-white sm:h-[112px]`}
+                                >
+                                    <div className="relative h-full w-[88px] shrink-0 overflow-hidden sm:w-[96px]">
+                                        <ThemeCoverArt theme={theme} />
+                                    </div>
+
+                                    <div className="flex min-w-0 flex-1 flex-col justify-between px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3 sm:px-4">
+                                        <div className="min-w-0">
+                                            <h3 className="truncate text-sm font-semibold leading-tight text-cocoa-900">
+                                                {theme.name}
+                                            </h3>
+                                            <div className="mt-0.5 truncate text-[11px] text-cocoa-500">
+                                                {theme.eventTypeName} • {conceptLabel(theme.layoutStyle)}
+                                            </div>
+                                            <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                                                {hasStrike && (
+                                                    <span className="text-[10px] text-cocoa-400 line-through tabular-nums">
+                                                        {formatRupiah(theme.strikePrice!)}
+                                                    </span>
+                                                )}
+                                                <span className="text-sm font-semibold text-crimson-700 tabular-nums">
+                                                    {formatRupiah(theme.basePrice)}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-1.5 sm:flex-col sm:items-stretch sm:min-w-[92px]">
+                                            <a
+                                                href={`/demo/${theme.slug}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="ui-btn ui-btn-secondary ui-btn-sm flex-1 px-2.5 py-1.5 text-[11px] sm:flex-none"
+                                            >
+                                                Demo
+                                            </a>
+                                            <Link
+                                                href={useHref}
+                                                className="ui-btn ui-btn-primary ui-btn-sm flex-1 px-2.5 py-1.5 text-[11px] sm:flex-none"
+                                            >
+                                                Pakai
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </article>
+                            );
+                        }
+
                         return (
                             <article
                                 key={theme.id}
-                                data-lp-reveal="1"
-                                className={`${theme.styleToken} lp-reveal lp-d${(idx % 4) + 1} ui-hover-lift overflow-hidden rounded-2xl border border-cream-300/80 bg-white ${
-                                    viewMode === 'list' ? 'flex flex-row' : 'flex flex-col'
-                                }`}
+                                className={`${theme.styleToken} ui-hover-lift flex flex-col overflow-hidden rounded-2xl border border-cream-300/80 bg-white`}
                             >
-                                <div
-                                    className={`relative overflow-hidden ${
-                                        viewMode === 'list'
-                                            ? 'w-[40%] shrink-0 sm:w-[200px]'
-                                            : 'aspect-[4/5] w-full'
-                                    }`}
-                                >
+                                <div className="relative aspect-[4/5] w-full overflow-hidden">
                                     <ThemeCoverArt theme={theme} />
                                 </div>
 
