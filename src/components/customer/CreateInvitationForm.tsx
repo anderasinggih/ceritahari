@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatRupiah, slugify } from '@/lib/format';
 import { ThemeCoverArt } from '@/components/landing/ThemeCoverArt';
 
@@ -38,12 +38,53 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
 
     const [title, setTitle] = useState('');
     const [slug, setSlug] = useState('');
+    const [slugEdited, setSlugEdited] = useState(false);
+    const [slugNote, setSlugNote] = useState('');
+    const [slugTaken, setSlugTaken] = useState(false);
     const [eventTypeId, setEventTypeId] = useState<number>(initialEventTypeId);
     const [showAllThemes, setShowAllThemes] = useState(false);
     const [themeId, setThemeId] = useState<number>(presetTheme?.id ?? themes[0]?.id ?? 0);
     const [eventDate, setEventDate] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+
+    useEffect(() => {
+        const clean = slugify(slug);
+        if (clean.length < 3) {
+            setSlugNote('');
+            setSlugTaken(false);
+            return;
+        }
+        let cancelled = false;
+        const timer = window.setTimeout(async () => {
+            const res = await fetch(`/api/customer/invitations/suggest-slug?slug=${encodeURIComponent(clean)}`);
+            if (!res.ok || cancelled) {
+                return;
+            }
+            const data = (await res.json()) as { slug?: string; available?: boolean; adjusted?: boolean };
+            if (cancelled || !data.slug) {
+                return;
+            }
+            if (data.adjusted) {
+                if (!slugEdited) {
+                    setSlug(data.slug);
+                    setSlugTaken(false);
+                    setSlugNote(`Tautan sudah dipakai, otomatis disesuaikan ke ${data.slug}`);
+                } else {
+                    setSlugTaken(true);
+                    setSlugNote(`Sudah dipakai. Coba ${data.slug}`);
+                }
+            } else {
+                setSlugTaken(false);
+                setSlugNote('Tautan tersedia');
+            }
+        }, 350);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [slug, slugEdited]);
 
     const matchingThemes = themes.filter((t) => t.eventTypeId === eventTypeId || t.eventTypeId === null);
     const visibleThemes = showAllThemes || matchingThemes.length === 0 ? themes : matchingThemes;
@@ -88,17 +129,45 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
                     <input
                         value={title}
                         onChange={(e) => {
-                            setTitle(e.target.value);
-                            if (!slug) setSlug(slugify(e.target.value));
+                            const nextTitle = e.target.value;
+                            setTitle(nextTitle);
+                            if (!slugEdited) {
+                                setSlug(slugify(nextTitle));
+                                setSlugNote('');
+                                setSlugTaken(false);
+                            }
                         }}
                         required
-                        placeholder="Misal: Raka & Naya"
+                        placeholder="Misal: Andera & Dewi"
                         className="ui-input mt-1.5"
                     />
                 </div>
                 <div>
                     <label className="ui-label">Alamat Tautan (Slug)</label>
-                    <input value={slug} onChange={(e) => setSlug(slugify(e.target.value))} required placeholder="raka-naya" className="ui-input mt-1.5" />
+                    <input
+                        value={slug}
+                        onChange={(e) => {
+                            const raw = e.target.value;
+                            const next = slugify(raw);
+                            setSlug(next);
+                            setSlugEdited(raw.trim() !== '');
+                            setSlugNote('');
+                            setSlugTaken(false);
+                        }}
+                        required
+                        placeholder="andera-dewi"
+                        className="ui-input mt-1.5"
+                    />
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                        <span className="truncate text-cocoa-500 dark:text-zinc-400">
+                            ceritahariini.my.id/{slug || 'andera-dewi'}
+                        </span>
+                        {slugNote && (
+                            <span className={slugTaken ? 'font-medium text-amber-600 dark:text-amber-400' : 'font-medium text-emerald-700 dark:text-emerald-400'}>
+                                {slugNote}
+                            </span>
+                        )}
+                    </div>
                 </div>
                 <div>
                     <label className="ui-label">Jenis Acara</label>
