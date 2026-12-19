@@ -17,24 +17,23 @@ export interface HeroSlide {
     priceLabel: string;
 }
 
-const ORDER_STEP_DURATIONS = [2800, 3600, 3100, 3400];
-const THEME_DURATION_MS = 2300;
-const AUTO_THEME_COUNT = 3;
+const ORDER_STEP_DURATIONS = [2900, 3800, 3400, 3600];
+const THEME_DURATION_MS = 2100;
+const AUTO_THEME_COUNT = 2;
 
 export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
     const reduceMotion = useReducedMotion();
     const [mode, setMode] = useState<'theme' | 'order'>('theme');
     const [activeSlide, setActiveSlide] = useState(0);
     const [orderStep, setOrderStep] = useState(0);
-    const [hoverPaused, setHoverPaused] = useState(false);
 
     const safeSlides = slides.length > 0 ? slides : [];
     const current = safeSlides[activeSlide] ?? safeSlides[0];
     const autoCycleSlides = safeSlides.slice(0, Math.min(AUTO_THEME_COUNT, safeSlides.length));
-    const currentOrderDuration = ORDER_STEP_DURATIONS[orderStep] ?? 3000;
+    const currentOrderDuration = ORDER_STEP_DURATIONS[orderStep] ?? 3200;
 
     useEffect(() => {
-        if (hoverPaused || safeSlides.length === 0) {
+        if (safeSlides.length === 0) {
             return;
         }
         if (mode === 'theme') {
@@ -58,14 +57,10 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
             }
         }, currentOrderDuration);
         return () => window.clearTimeout(id);
-    }, [activeSlide, autoCycleSlides.length, currentOrderDuration, hoverPaused, mode, orderStep, safeSlides.length]);
+    }, [activeSlide, autoCycleSlides.length, currentOrderDuration, mode, orderStep, safeSlides.length]);
 
     return (
-        <div
-            className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5"
-            onMouseEnter={() => setHoverPaused(true)}
-            onMouseLeave={() => setHoverPaused(false)}
-        >
+        <div className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5">
             <div className="mb-4 flex justify-center">
                 <div className="inline-flex rounded-full border border-cream-300 bg-white p-1 shadow-sm">
                     {[
