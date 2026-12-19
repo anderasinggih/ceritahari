@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { eventTypes, guests, invitations, themes } from '@/db/schema';
+import { eventTypes, guests, invitationGalleries, invitations, themes } from '@/db/schema';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatDateId } from '@/lib/format';
 import { renderOgCoverJpeg } from '@/lib/media';
@@ -20,6 +20,7 @@ export async function GET(request: Request): Promise<Response> {
     let eventLabel = 'Undangan Online';
     let guestName: string | null = toParam !== '' ? toParam : null;
     let imagePath: string | null = 'images/demo/landing-hd-1.jpg';
+    let imagePaths: Array<string | null> = [];
 
     if (isDemo && slug !== '') {
         const themeRows = await db.select().from(themes).where(eq(themes.slug, slug)).limit(1);
@@ -35,19 +36,35 @@ export async function GET(request: Request): Promise<Response> {
             eventLabel = preview.badge;
             guestName = guestName || 'Budi Santoso';
             imagePath = theme.previewImagePath || imagePath;
+            imagePaths = [
+                imagePath,
+                'images/demo/landing-hd-1.jpg',
+                'images/demo/landing-hd-2.jpg',
+                'images/demo/couple-editorial-1.jpg',
+            ];
         }
     } else if (slug !== '') {
         const invRows = await db.select().from(invitations).where(eq(invitations.slug, slug)).limit(1);
         const inv = invRows[0];
         if (inv) {
-            const [etRows, themeRows] = await Promise.all([
+            const [etRows, galleryRows] = await Promise.all([
                 db.select().from(eventTypes).where(eq(eventTypes.id, inv.eventTypeId)).limit(1),
-                db.select().from(themes).where(eq(themes.id, inv.themeId)).limit(1),
+                db
+                    .select({ imagePath: invitationGalleries.imagePath })
+                    .from(invitationGalleries)
+                    .where(eq(invitationGalleries.invitationId, inv.id))
+                    .orderBy(asc(invitationGalleries.sortOrder))
+                    .limit(4),
             ]);
             title = inv.title;
             eventLabel = etRows[0]?.name || 'Undangan';
             subtitle = inv.eventDate ? formatDateId(inv.eventDate) : `Undangan ${eventLabel}`;
             imagePath = inv.ogCoverPath || inv.coverImagePath || null;
+            imagePaths = [
+                imagePath,
+                inv.coverImagePath,
+                ...galleryRows.map((g) => g.imagePath),
+            ];
 
             if (guestToken !== '') {
                 const gRows = await db
@@ -69,6 +86,7 @@ export async function GET(request: Request): Promise<Response> {
         guestName,
         siteName,
         imagePath,
+        imagePaths,
     });
 
     return new NextResponse(new Uint8Array(jpeg), {

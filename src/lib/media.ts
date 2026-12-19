@@ -118,21 +118,70 @@ export async function renderOgCoverJpeg(input: {
     guestName: string | null;
     siteName: string;
     imagePath: string | null;
+    imagePaths?: Array<string | null | undefined>;
 }): Promise<Buffer> {
     const width = OG_IMAGE_WIDTH;
     const height = OG_IMAGE_HEIGHT;
     const safeHeight = OG_SAFE_HEIGHT;
     const safeTop = OG_SAFE_TOP;
-    const imgPath = resolvePublicImagePath(input.imagePath);
+
+    const candidateList = [
+        ...(input.imagePaths ?? []),
+        input.imagePath,
+    ];
+    const resolvedPaths: string[] = [];
+    const seenPaths = new Set<string>();
+    for (const raw of candidateList) {
+        const resolved = resolvePublicImagePath(raw ?? null);
+        if (resolved && !seenPaths.has(resolved)) {
+            seenPaths.add(resolved);
+            resolvedPaths.push(resolved);
+        }
+        if (resolvedPaths.length >= 3) {
+            break;
+        }
+    }
 
     let baseBuffer: Buffer;
-    if (!imgPath) {
+    if (resolvedPaths.length === 0) {
         baseBuffer = await sharp({
             create: { width, height, channels: 3, background: { r: 133, g: 27, b: 43 } },
         })
             .jpeg()
             .toBuffer();
+    } else if (resolvedPaths.length >= 2) {
+        try {
+            const count = resolvedPaths.length;
+            const gap = 4;
+            const totalGap = gap * (count - 1);
+            const tileWidth = Math.floor((width - totalGap) / count);
+            const composites: Array<{ input: Buffer; top: number; left: number }> = [];
+
+            for (let i = 0; i < count; i++) {
+                const isLast = i === count - 1;
+                const w = isLast ? width - (tileWidth + gap) * (count - 1) : tileWidth;
+                const buf = await sharp(resolvedPaths[i])
+                    .resize(w, height, { fit: 'cover', position: 'attention' })
+                    .jpeg({ quality: 88 })
+                    .toBuffer();
+                composites.push({ input: buf, top: 0, left: i * (tileWidth + gap) });
+            }
+
+            baseBuffer = await sharp({
+                create: { width, height, channels: 3, background: { r: 255, g: 255, b: 255 } },
+            })
+                .composite(composites)
+                .jpeg({ quality: 88 })
+                .toBuffer();
+        } catch {
+            baseBuffer = await sharp({
+                create: { width, height, channels: 3, background: { r: 133, g: 27, b: 43 } },
+            })
+                .jpeg()
+                .toBuffer();
+        }
     } else {
+        const imgPath = resolvedPaths[0];
         try {
             const backdrop = await sharp(imgPath)
                 .resize(width, height, { fit: 'cover', position: 'centre' })

@@ -1,39 +1,102 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { HeroOrderMotion } from './HeroOrderMotion';
+import { ThemeCoverArt } from './ThemeCoverArt';
 
-interface HeroSlide {
+export interface HeroSlide {
     label: string;
     title: string;
     sub: string;
     eventLabel: string;
     image: string;
     url: string;
+    styleToken: string;
+    layoutStyle: string;
+    priceLabel: string;
 }
 
 export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
+    const reduceMotion = useReducedMotion();
+    const [mode, setMode] = useState<'theme' | 'order'>('theme');
     const [activeSlide, setActiveSlide] = useState(0);
-    const [reelStep, setReelStep] = useState(0);
+    const [orderStep, setOrderStep] = useState(0);
     const [paused, setPaused] = useState(false);
-    const current = slides[activeSlide] ?? slides[0];
+
+    const safeSlides = slides.length > 0 ? slides : [];
+    const current = safeSlides[activeSlide] ?? safeSlides[0];
 
     useEffect(() => {
-        if (paused) {
+        if (paused || safeSlides.length === 0) {
             return;
         }
-        const id = window.setInterval(() => {
-            setReelStep((prev) => (prev + 1) % 3);
-        }, 4400);
-        return () => window.clearInterval(id);
-    }, [paused, activeSlide]);
+        if (mode === 'theme') {
+            const id = window.setTimeout(() => {
+                if (activeSlide < safeSlides.length - 1) {
+                    setActiveSlide((prev) => prev + 1);
+                } else {
+                    setMode('order');
+                    setOrderStep(0);
+                }
+            }, 3000);
+            return () => window.clearTimeout(id);
+        }
+        const id = window.setTimeout(() => {
+            if (orderStep < 3) {
+                setOrderStep((prev) => prev + 1);
+            } else {
+                setMode('theme');
+                setActiveSlide(0);
+            }
+        }, 2600);
+        return () => window.clearTimeout(id);
+    }, [activeSlide, mode, orderStep, paused, safeSlides.length]);
 
     return (
         <div
             className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
+            onTouchStart={() => setPaused(true)}
+            onTouchEnd={() => setPaused(false)}
         >
+            <div className="mb-4 flex justify-center">
+                <div className="inline-flex rounded-full border border-cream-300 bg-white p-1 shadow-sm">
+                    {[
+                        { key: 'theme' as const, label: 'Tema' },
+                        { key: 'order' as const, label: 'Cara Pesan' },
+                    ].map((tab) => {
+                        const active = mode === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => {
+                                    setMode(tab.key);
+                                    if (tab.key === 'order') {
+                                        setOrderStep(0);
+                                    }
+                                }}
+                                className={`relative cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-semibold transition-colors ${
+                                    active ? 'text-white' : 'text-cocoa-600 hover:text-cocoa-900'
+                                }`}
+                            >
+                                {active && (
+                                    <motion.span
+                                        layoutId="hero-mode-pill"
+                                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                        className="absolute inset-0 rounded-full bg-crimson-700"
+                                    />
+                                )}
+                                <span className="relative z-10">{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
             <div className="phone-ip18-3d">
                 <span className="phone-3d-slice phone-3d-slice-1" aria-hidden="true" />
                 <span className="phone-3d-slice phone-3d-slice-2" aria-hidden="true" />
@@ -68,68 +131,62 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                         <span className="phone-glass-sheen" />
                         <span className="phone-ip18-island" />
 
-                        {current && (
-                            <div key={current.label} className="absolute inset-0 overflow-hidden">
-                                <div className={`phone-reel-slide ${reelStep === 0 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
-                                    <img src={current.image} alt={current.label} className="h-full w-full object-cover" />
-                                    <div className="inv-cover-scrim absolute inset-0 flex flex-col justify-between px-5 pt-14 pb-7 text-center text-white">
-                                        <div>
-                                            <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-medium">
-                                                {current.eventLabel}
-                                            </span>
-                                        </div>
-                                        <div>
-                                            <div className="text-2xl font-semibold tracking-tight">{current.title}</div>
-                                            <div className="mt-1 text-[11px] text-white/85">{current.sub}</div>
-                                            <div className="mt-3 rounded-xl bg-white/95 px-3 py-2 text-cocoa-900 shadow-lg">
-                                                <div className="text-[10px] text-cocoa-500">Kepada Yth.</div>
-                                                <div className="text-xs font-semibold">Budi Santoso</div>
+                        <AnimatePresence mode="wait">
+                            {mode === 'theme' && current ? (
+                                <motion.div
+                                    key={`theme-${current.label}`}
+                                    initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18, scale: 0.98 }}
+                                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -18, scale: 0.98 }}
+                                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                                    className="absolute inset-0 overflow-hidden"
+                                >
+                                    <ThemeCoverArt
+                                        theme={{
+                                            name: current.label,
+                                            styleToken: current.styleToken,
+                                            layoutStyle: current.layoutStyle,
+                                            previewUrl: current.image,
+                                            previewTitle: current.title,
+                                            previewSubtitle: current.sub,
+                                            previewBadge: current.eventLabel,
+                                        }}
+                                    />
+                                    <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 pt-8 pb-6">
+                                        <div className="flex items-center justify-between gap-2 text-white">
+                                            <div className="min-w-0">
+                                                <div className="truncate text-xs font-semibold">{current.label}</div>
+                                                <div className="text-[10px] text-white/85">{current.priceLabel}</div>
                                             </div>
                                             <a
                                                 href={current.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="mt-2.5 block w-full rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white shadow-lg"
+                                                className="shrink-0 rounded-full bg-crimson-700 px-3 py-1.5 text-[10px] font-semibold text-white shadow"
                                             >
-                                                Lihat Demo
+                                                Demo
                                             </a>
                                         </div>
                                     </div>
-                                </div>
-
-                                <div className={`phone-reel-slide flex flex-col justify-center bg-[#fdf5f6] px-5 pt-12 pb-7 text-center text-cocoa-900 ${reelStep === 1 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
-                                    <img src={current.image} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                                    <div className="inv-slide-photo-scrim-light" />
-                                    <div className="relative z-10 rounded-2xl bg-white/95 p-4 shadow-md">
-                                        <div className="text-[11px] font-semibold text-crimson-700">Mempelai</div>
-                                        <div className="mt-2 text-lg font-semibold">Raka Pratama</div>
-                                        <div className="text-[10px] text-cocoa-500">Putra Bapak Hendra &amp; Ibu Ratna</div>
-                                        <div className="my-1.5 text-sm font-semibold text-crimson-700">&amp;</div>
-                                        <div className="text-lg font-semibold">Naya Putri</div>
-                                        <div className="text-[10px] text-cocoa-500">Putri Bapak Bambang &amp; Ibu Sri</div>
-                                    </div>
-                                </div>
-
-                                <div className={`phone-reel-slide flex flex-col justify-center bg-white px-5 pt-12 pb-7 text-center text-cocoa-900 ${reelStep === 2 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
-                                    <div className="rounded-2xl bg-crimson-50 p-4 shadow-sm">
-                                        <div className="text-[11px] font-semibold text-crimson-700">Jadwal &amp; Peta Merah</div>
-                                        <div className="mt-1 text-base font-semibold">Akad &amp; Resepsi</div>
-                                        <div className="mt-1 text-[11px] text-cocoa-600">Pendopo Ciumbuleuit, Bandung</div>
-                                        <div className="mt-3 rounded-xl bg-crimson-700/12 px-3 py-5 text-[11px] font-medium text-crimson-800">
-                                            Peta Merah Interaktif
-                                        </div>
-                                        <a
-                                            href={current.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="mt-3 block rounded-lg bg-crimson-700 py-2 text-xs font-medium text-white"
-                                        >
-                                            Coba Demo
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="order-flow"
+                                    initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                                    className="absolute inset-0 overflow-hidden"
+                                >
+                                    <HeroOrderMotion
+                                        step={orderStep}
+                                        sampleThemeName={current?.label || 'Pita Merah'}
+                                        samplePriceLabel={current?.priceLabel || 'Harga terjangkau'}
+                                        sampleDemoUrl={current?.url || '#tema'}
+                                    />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         <span className="phone-ip18-home-bar" aria-hidden="true" />
                     </div>
@@ -138,34 +195,59 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
 
             <span className="phone-3d-shadow" />
 
-            <div className="mt-8 flex flex-wrap justify-center gap-1.5">
-                {slides.map((slide, idx) => {
-                    const isActive = activeSlide === idx;
-                    return (
-                        <button
-                            key={slide.label}
-                            type="button"
-                            aria-pressed={isActive}
-                            onClick={() => {
-                                setActiveSlide(idx);
-                                setReelStep(0);
-                            }}
-                            className={`relative cursor-pointer whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700/50 ${
-                                isActive ? 'text-white' : 'bg-crimson-50 text-cocoa-700 hover:bg-crimson-100'
-                            }`}
-                        >
-                            {isActive && (
-                                <motion.span
-                                    layoutId="hero-theme-pill"
-                                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                                    className="absolute inset-0 rounded-full bg-crimson-700 shadow-sm"
-                                />
-                            )}
-                            <span className="relative z-10">{slide.label}</span>
-                        </button>
-                    );
-                })}
-            </div>
+            {mode === 'theme' ? (
+                <div className="mt-7 flex flex-wrap justify-center gap-1.5">
+                    {safeSlides.map((slide, idx) => {
+                        const isActive = activeSlide === idx;
+                        return (
+                            <button
+                                key={slide.label}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => setActiveSlide(idx)}
+                                className={`relative cursor-pointer whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700/50 ${
+                                    isActive ? 'text-white' : 'bg-crimson-50 text-cocoa-700 hover:bg-crimson-100'
+                                }`}
+                            >
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="hero-theme-pill"
+                                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                        className="absolute inset-0 rounded-full bg-crimson-700 shadow-sm"
+                                    />
+                                )}
+                                <span className="relative z-10">{slide.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : (
+                <div className="mt-7 flex justify-center gap-1.5">
+                    {['1. Tema', '2. Detail', '3. QRIS', '4. Kirim'].map((label, idx) => {
+                        const isActive = orderStep === idx;
+                        return (
+                            <button
+                                key={label}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => setOrderStep(idx)}
+                                className={`relative cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                    isActive ? 'text-white' : 'bg-crimson-50 text-cocoa-700 hover:bg-crimson-100'
+                                }`}
+                            >
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="hero-order-pill"
+                                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                        className="absolute inset-0 rounded-full bg-crimson-700 shadow-sm"
+                                    />
+                                )}
+                                <span className="relative z-10">{label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 }

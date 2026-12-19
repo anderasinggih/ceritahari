@@ -139,40 +139,29 @@ export default async function LandingPage() {
         };
     });
 
-    const heroSlides = [
-        {
-            label: 'Pita Merah',
-            title: 'Raka & Naya',
-            sub: 'Sabtu, 14 November di Bandung',
-            eventLabel: 'Akad & Resepsi',
-            image: '/images/demo/couple-editorial-1.jpg',
-            url: featuredTheme ? `/demo/${featuredTheme.slug}` : '#tema',
-        },
-        {
-            label: 'Koran',
-            title: 'Kabar Bahagia',
-            sub: 'Edisi Khusus Hitam Putih',
-            eventLabel: 'Koran Cerita Hari Ini',
-            image: mediaUrl(koranTheme?.previewImagePath) || '/images/demo/wedding-espresso.jpg',
-            url: koranTheme ? `/demo/${koranTheme.slug}` : '#tema',
-        },
-        {
-            label: 'Photobooth',
-            title: 'Raka & Naya',
-            sub: 'Strip 4 Foto & Flash Kamera',
-            eventLabel: 'Photobooth Strip',
-            image: mediaUrl(photoboothTheme?.previewImagePath) || '/images/demo/landing-hd-2.jpg',
-            url: photoboothTheme ? `/demo/${photoboothTheme.slug}` : '#tema',
-        },
-        {
-            label: '3D Velocity',
-            title: 'Raka & Naya',
-            sub: 'Gerak Kamera 3D Saat Scroll',
-            eventLabel: '3D Camera Cut',
-            image: mediaUrl(velocityTheme?.previewImagePath) || '/images/demo/wedding-crimson.jpg',
-            url: velocityTheme ? `/demo/${velocityTheme.slug}` : '#tema',
-        },
-    ];
+    const heroCandidates = [
+        featuredTheme,
+        koranTheme,
+        nikahflixTheme,
+        spotifyTheme,
+        photoboothTheme ?? velocityTheme,
+    ].filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+    const heroSlides = heroCandidates.map((t) => {
+        const et = t.eventTypeId ? etMap.get(t.eventTypeId) : null;
+        const preview = cardPreviewForEventCode(et?.code);
+        return {
+            label: t.name,
+            title: preview.title,
+            sub: preview.subtitle,
+            eventLabel: preview.badge,
+            image: mediaUrl(t.previewImagePath) || '/images/demo/couple-editorial-1.jpg',
+            url: `/demo/${t.slug}`,
+            styleToken: t.styleToken,
+            layoutStyle: t.layoutStyle,
+            priceLabel: formatRupiah(t.basePrice),
+        };
+    });
 
     const authHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : null;
     const createUrl = user ? '/invitations/create' : '/register';
