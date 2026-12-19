@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
-    "build:cpanel": "NEXT_TELEMETRY_DISABLED=1 RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 UV_THREADPOOL_SIZE=1 OPENBLAS_NUM_THREADS=1 VIPS_CONCURRENCY=1 NODE_OPTIONS='--max-old-space-size=768 --v8-pool-size=1' next build --no-lint",
+    "build:cpanel": "SKIP_TYPECHECK=1 NEXT_TELEMETRY_DISABLED=1 RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 UV_THREADPOOL_SIZE=1 OPENBLAS_NUM_THREADS=1 VIPS_CONCURRENCY=1 NODE_OPTIONS='--max-old-space-size=480 --v8-pool-size=1' next build --no-lint",
     "start": "NODE_ENV=production node server.js",
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push --force",

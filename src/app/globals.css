@@ -163,6 +163,49 @@ html:has(.inv-stage) body {
     font-weight: 400;
 }
 
+.inv-stage:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide h2 {
+    font-family: var(--inv-display-font);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.16;
+}
+
+.inv-stage.font-wedding-script:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide h2,
+.inv-stage.font-wedding-script-alt:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide h2 {
+    font-size: clamp(2.15rem, 8.2vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: 0.005em;
+}
+
+.inv-stage.font-wedding-latin:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide h2 {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+}
+
+.inv-stage:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide .inv-accent-text {
+    font-family: var(--font-poppins), Arial, sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.inv-stage:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide div.inv-accent-text::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    margin: 8px auto 0;
+    background-color: currentColor;
+    opacity: 0.38;
+}
+
+.inv-stage:not(.inv-lay-newspaper):not(.inv-lay-netflix):not(.inv-lay-spotify):not(.inv-lay-boarding_pass):not(.inv-lay-photobooth):not(.inv-lay-retro) .inv-slide p {
+    letter-spacing: 0.015em;
+    line-height: 1.78;
+}
+
 .font-wedding-latin .inv-display-font {
     letter-spacing: 0.08em;
     text-transform: uppercase;
