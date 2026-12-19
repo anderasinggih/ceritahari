@@ -30,6 +30,7 @@ export const guests = mysqlTable(
         rsvpSession: varchar('rsvp_session', { length: 80 }),
         rsvpNote: varchar('rsvp_note', { length: 300 }),
         rsvpAt: timestamp('rsvp_at'),
+        waSentAt: timestamp('wa_sent_at'),
         checkedInAt: timestamp('checked_in_at'),
         checkinToken: varchar('checkin_token', { length: 64 }).notNull().unique(),
         createdAt: timestamp('created_at').notNull().defaultNow(),

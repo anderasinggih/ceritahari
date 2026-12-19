@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
+import { WA_TEMPLATE_PRESETS, buildGuestWhatsappUrl, renderWaMessage } from '@/lib/wa-template';
 
 interface GuestRow {
     id: number;
     name: string;
+    phone: string | null;
     quota: number;
     rsvpStatus: string;
     attendingCount: number;
@@ -15,6 +17,7 @@ interface GuestRow {
     rsvpNote: string | null;
     checkinToken: string;
     checkedInTime: string | null;
+    waSentLabel: string | null;
     shareUrl: string;
     whatsappUrl: string;
 }
@@ -34,23 +37,94 @@ interface ScanResult {
 
 export function GuestStudioClient({
     invitationId,
+    eventTitle,
+    eventDateLabel,
+    defaultWaTemplate,
     canCheckIn,
     summary,
     guests,
     wishes,
 }: {
     invitationId: number;
+    eventTitle: string;
+    eventDateLabel: string;
+    defaultWaTemplate: string;
     canCheckIn: boolean;
     summary: { total: number; attending: number; declined: number; checkedIn: number; totalPax: number };
     guests: GuestRow[];
     wishes: WishRow[];
 }) {
     const router = useRouter();
+    const waStorageKey = `ceritahari_wa_tpl_${invitationId}`;
     const [copiedId, setCopiedId] = useState<number | null>(null);
+    const [waTemplate, setWaTemplate] = useState(defaultWaTemplate || WA_TEMPLATE_PRESETS[0].body);
+    const [waFilter, setWaFilter] = useState<'all' | 'unsent' | 'sent' | 'attending'>('all');
+    const [sentLabels, setSentLabels] = useState<Record<number, string | null>>({});
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
     const [quotaText, setQuotaText] = useState('2');
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        try {
+            const saved = window.localStorage.getItem(waStorageKey);
+            if (saved && saved.trim() !== '') {
+                setWaTemplate(saved);
+            }
+        } catch {
+            return;
+        }
+    }, [waStorageKey]);
+
+    const updateWaTemplate = (next: string) => {
+        setWaTemplate(next);
+        try {
+            window.localStorage.setItem(waStorageKey, next);
+        } catch {
+            return;
+        }
+    };
+
+    const getGuestSentLabel = (g: GuestRow): string | null =>
+        g.id in sentLabels ? sentLabels[g.id] : g.waSentLabel;
+
+    const markGuestWaSent = async (guestId: number, waSent: boolean) => {
+        const res = await fetch(`/api/customer/invitations/${invitationId}/guests`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guestId, waSent }),
+        });
+        if (!res.ok) {
+            return;
+        }
+        const nowLabel = new Intl.DateTimeFormat('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        }).format(new Date());
+        setSentLabels((prev) => ({ ...prev, [guestId]: waSent ? nowLabel : null }));
+    };
+
+    const buildMessageForGuest = (g: GuestRow) =>
+        renderWaMessage(waTemplate, {
+            guestName: g.name,
+            eventTitle,
+            eventDateLabel,
+            invitationUrl: g.shareUrl,
+        });
+
+    const filteredGuests = guests.filter((g) => {
+        const sent = Boolean(getGuestSentLabel(g));
+        if (waFilter === 'unsent') return !sent;
+        if (waFilter === 'sent') return sent;
+        if (waFilter === 'attending') return g.rsvpStatus === 'attending';
+        return true;
+    });
+
+    const sentCount = guests.filter((g) => Boolean(getGuestSentLabel(g))).length;
+    const unsentCount = Math.max(0, guests.length - sentCount);
 
     const [scannerOpen, setScannerOpen] = useState(false);
     const [phase, setPhase] = useState<'idle' | 'starting' | 'scanning' | 'denied'>('idle');
@@ -242,12 +316,12 @@ export function GuestStudioClient({
         router.refresh();
     };
 
-    const copyShareText = async (id: number, guestName: string, url: string) => {
-        const text = `Halo ${guestName}, kami mengundang Anda untuk hadir di momen spesial kami.\nInfo waktu dan lokasi ada di sini ya:\n${url}`;
+    const copyShareText = async (g: GuestRow) => {
+        const text = buildMessageForGuest(g);
         try {
             await navigator.clipboard.writeText(text);
-            setCopiedId(id);
-            window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000);
+            setCopiedId(g.id);
+            window.setTimeout(() => setCopiedId((cur) => (cur === g.id ? null : cur)), 2000);
         } catch {
             return;
         }
@@ -280,9 +354,45 @@ export function GuestStudioClient({
 
             <div className="grid gap-6 lg:grid-cols-12">
                 <div className="min-w-0 space-y-6 lg:col-span-8">
+                    <div className="ui-card space-y-3 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 className="text-sm font-semibold">Template Pesan WhatsApp</h2>
+                                <p className="text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                    Atur sekali saja, otomatis terisi nama &amp; link unik tiap tamu.
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {WA_TEMPLATE_PRESETS.map((preset) => (
+                                    <button
+                                        key={preset.id}
+                                        type="button"
+                                        onClick={() => updateWaTemplate(preset.body)}
+                                        className="cursor-pointer rounded-full bg-crimson-50 px-2.5 py-1 text-[11px] font-medium text-crimson-700 transition hover:bg-crimson-100 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                    >
+                                        {preset.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <textarea
+                            rows={4}
+                            value={waTemplate}
+                            onChange={(e) => updateWaTemplate(e.target.value)}
+                            className="ui-input w-full text-xs leading-relaxed"
+                        />
+                        <div className="flex flex-wrap gap-1.5 text-[10px] text-cocoa-500 dark:text-zinc-400">
+                            {['{nama_tamu}', '{judul_acara}', '{tanggal_acara}', '{link_undangan}'].map((tag) => (
+                                <span key={tag} className="rounded-md bg-cream-200/80 px-2 py-0.5 font-mono dark:bg-zinc-800">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
                     <div className="ui-card overflow-hidden">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 px-5 py-4 dark:border-zinc-800">
-                            <h2 className="text-sm font-semibold">Daftar Tamu</h2>
+                            <h2 className="text-sm font-semibold">Daftar Tamu ({filteredGuests.length})</h2>
                             <div className="flex flex-wrap items-center gap-3 text-xs">
                                 <Link href={`/invitations/${invitationId}/guests/rekap`} className="font-medium text-crimson-700 underline dark:text-crimson-400">
                                     Rekap &amp; PDF
@@ -296,11 +406,36 @@ export function GuestStudioClient({
                             </div>
                         </div>
 
+                        <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-cream-300 px-4 py-2.5 dark:border-zinc-800">
+                            {[
+                                { id: 'all' as const, label: `Semua (${guests.length})` },
+                                { id: 'unsent' as const, label: `Belum Dikirim (${unsentCount})` },
+                                { id: 'sent' as const, label: `Terkirim (${sentCount})` },
+                                { id: 'attending' as const, label: `Hadir H-1 (${summary.attending})` },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setWaFilter(tab.id)}
+                                    className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                                        waFilter === tab.id
+                                            ? 'bg-crimson-700 text-white'
+                                            : 'bg-cream-200/70 text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
                         <div className="divide-y divide-cream-300 md:hidden dark:divide-zinc-800">
-                            {guests.length === 0 ? (
-                                <div className="px-5 py-8 text-center text-sm text-cocoa-500">Belum ada tamu ditambahkan.</div>
+                            {filteredGuests.length === 0 ? (
+                                <div className="px-5 py-8 text-center text-sm text-cocoa-500">Tidak ada tamu pada filter ini.</div>
                             ) : (
-                                guests.map((g) => (
+                                filteredGuests.map((g) => {
+                                    const sentLabel = getGuestSentLabel(g);
+                                    const waUrl = buildGuestWhatsappUrl(g.phone, buildMessageForGuest(g));
+                                    return (
                                     <div key={g.id} className="space-y-3 p-4 text-sm">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
@@ -313,25 +448,44 @@ export function GuestStudioClient({
                                                 {g.rsvpStatus === 'attending' ? `Hadir (${g.attendingCount})` : g.rsvpStatus === 'declined' ? 'Berhalangan' : 'Menunggu'}
                                             </span>
                                         </div>
-                                        {(g.rsvpSession || g.checkedInTime) && (
-                                            <div className="flex flex-wrap gap-3 text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                        {(g.rsvpSession || g.checkedInTime || sentLabel) && (
+                                            <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                                {sentLabel && (
+                                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                        Terkirim · {sentLabel}
+                                                    </span>
+                                                )}
                                                 {g.rsvpSession && <span>Sesi: {g.rsvpSession}</span>}
                                                 {g.checkedInTime && <span className="text-emerald-700 dark:text-emerald-400">Check-in {g.checkedInTime}</span>}
                                             </div>
                                         )}
                                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                                            <button type="button" onClick={() => copyShareText(g.id, g.name, g.shareUrl)} className="rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                            <button type="button" onClick={() => copyShareText(g)} className="cursor-pointer rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
                                                 {copiedId === g.id ? 'Tersalin' : 'Salin Pesan'}
                                             </button>
-                                            <a href={g.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white">
-                                                Kirim WhatsApp
+                                            <a
+                                                href={waUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                onClick={() => {
+                                                    void markGuestWaSent(g.id, true);
+                                                }}
+                                                className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white"
+                                            >
+                                                {sentLabel ? 'Kirim Ulang WA' : 'Kirim WA'}
                                             </a>
-                                            <button type="button" onClick={() => deleteGuest(g.id)} className="ml-auto px-1.5 py-1.5 text-red-600 hover:underline">
+                                            {sentLabel && (
+                                                <button type="button" onClick={() => markGuestWaSent(g.id, false)} className="cursor-pointer px-1.5 py-1.5 text-cocoa-500 hover:underline dark:text-zinc-400">
+                                                    Reset
+                                                </button>
+                                            )}
+                                            <button type="button" onClick={() => deleteGuest(g.id)} className="ml-auto cursor-pointer px-1.5 py-1.5 text-red-600 hover:underline">
                                                 Hapus
                                             </button>
                                         </div>
                                     </div>
-                                ))
+                                    );
+                                })
                             )}
                         </div>
 
@@ -341,51 +495,76 @@ export function GuestStudioClient({
                                     <tr>
                                         <th className="px-4 py-3">Tamu</th>
                                         <th className="px-4 py-3">RSVP</th>
-                                        <th className="px-4 py-3">Check-in</th>
+                                        <th className="px-4 py-3">Status WA</th>
                                         <th className="px-4 py-3 text-right">Bagikan</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-cream-300 dark:divide-zinc-800">
-                                    {guests.length === 0 ? (
+                                    {filteredGuests.length === 0 ? (
                                         <tr>
                                             <td colSpan={4} className="px-4 py-8 text-center text-sm text-cocoa-500">
-                                                Belum ada tamu ditambahkan.
+                                                Tidak ada tamu pada filter ini.
                                             </td>
                                         </tr>
                                     ) : (
-                                        guests.map((g) => (
+                                        filteredGuests.map((g) => {
+                                            const sentLabel = getGuestSentLabel(g);
+                                            const waUrl = buildGuestWhatsappUrl(g.phone, buildMessageForGuest(g));
+                                            return (
                                             <tr key={g.id}>
                                                 <td className="px-4 py-3">
                                                     <div className="font-medium">{g.name}</div>
                                                     <div className="text-xs text-cocoa-500 dark:text-zinc-400">
-                                                        Kuota {g.quota} orang
+                                                        Kuota {g.quota} • {g.checkinToken}
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-3 text-xs">
                                                     <span className="rounded-full bg-crimson-50 px-2.5 py-0.5 font-medium text-crimson-700 dark:bg-zinc-800 dark:text-zinc-200">
                                                         {g.rsvpStatus === 'attending' ? `Hadir (${g.attendingCount})` : g.rsvpStatus === 'declined' ? 'Berhalangan' : 'Menunggu'}
                                                     </span>
-                                                    {g.rsvpSession && <div className="mt-1 text-[11px] text-cocoa-500">Sesi: {g.rsvpSession}</div>}
+                                                    {g.checkedInTime && <div className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">Check-in {g.checkedInTime}</div>}
                                                 </td>
-                                                <td className="px-4 py-3 text-xs tabular-nums">
-                                                    <div>{g.checkinToken}</div>
-                                                    {g.checkedInTime && <div className="text-emerald-700 dark:text-emerald-400">Hadir {g.checkedInTime}</div>}
+                                                <td className="px-4 py-3 text-xs">
+                                                    {sentLabel ? (
+                                                        <div className="space-y-0.5">
+                                                            <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                Terkirim
+                                                            </span>
+                                                            <div className="text-[10px] text-cocoa-500 dark:text-zinc-400">{sentLabel}</div>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-cocoa-400 dark:text-zinc-500">Belum dikirim</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-xs">
                                                     <div className="flex justify-end gap-2">
-                                                        <button type="button" onClick={() => copyShareText(g.id, g.name, g.shareUrl)} className="rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
-                                                            {copiedId === g.id ? 'Tersalin' : 'Salin Pesan'}
+                                                        <button type="button" onClick={() => copyShareText(g)} className="cursor-pointer rounded-lg bg-cream-200 px-2.5 py-1.5 font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                            {copiedId === g.id ? 'Tersalin' : 'Salin'}
                                                         </button>
-                                                        <a href={g.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white">
-                                                            Kirim WhatsApp
+                                                        <a
+                                                            href={waUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            onClick={() => {
+                                                                void markGuestWaSent(g.id, true);
+                                                            }}
+                                                            className="rounded-lg bg-crimson-700 px-2.5 py-1.5 font-medium text-white"
+                                                        >
+                                                            {sentLabel ? 'Kirim Ulang' : 'Kirim WA'}
                                                         </a>
-                                                        <button type="button" onClick={() => deleteGuest(g.id)} className="px-1.5 py-1.5 text-red-600 hover:underline">
+                                                        {sentLabel && (
+                                                            <button type="button" onClick={() => markGuestWaSent(g.id, false)} className="cursor-pointer px-1 py-1.5 text-cocoa-500 hover:underline dark:text-zinc-400">
+                                                                Reset
+                                                            </button>
+                                                        )}
+                                                        <button type="button" onClick={() => deleteGuest(g.id)} className="cursor-pointer px-1.5 py-1.5 text-red-600 hover:underline">
                                                             Hapus
                                                         </button>
                                                     </div>
                                                 </td>
                                             </tr>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </tbody>
                             </table>

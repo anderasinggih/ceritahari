@@ -149,6 +149,21 @@ export async function PATCH(
     }
 
     const body = await request.json().catch(() => null);
+    const guestId = parseInt(String(body?.guestId || 0), 10);
+    if (guestId > 0 && typeof body?.waSent === 'boolean') {
+        const gRows = await db
+            .select({ id: guests.id })
+            .from(guests)
+            .where(and(eq(guests.id, guestId), eq(guests.invitationId, invId)))
+            .limit(1);
+        if (!gRows[0]) {
+            return jsonError('Tamu tidak ditemukan.', 404);
+        }
+        const nextSentAt = body.waSent ? new Date() : null;
+        await db.update(guests).set({ waSentAt: nextSentAt }).where(eq(guests.id, guestId));
+        return jsonOk({ ok: true, waSentAt: nextSentAt ? nextSentAt.toISOString() : null });
+    }
+
     const wishId = parseInt(String(body?.wishId || 0), 10);
     const wRows = await db
         .select()

@@ -17,6 +17,7 @@ import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildGoogleCalendarUrl, buildIcsContent, buildMonthGrid } from '@/lib/calendar';
 import { SEO_EVENT_PAGES, SEO_FEATURE_PAGES, SEO_GUIDE_PAGES, SEO_SERVICE_PAGES } from '@/lib/seo-content';
+import { buildGuestWhatsappUrl, renderWaMessage } from '@/lib/wa-template';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -299,5 +300,23 @@ describe('SEO hubs and reserved slugs integrity', () => {
             expect(g.metaDescription.length).toBeGreaterThan(20);
             expect(g.sections.length).toBeGreaterThan(0);
         });
+    });
+});
+
+describe('WhatsApp guest share template helper', () => {
+    it('renders Indonesian and legacy placeholders and builds wa.me URL', () => {
+        const msg = renderWaMessage('Halo {nama_tamu}, acara {judul_acara} ({tanggal_acara}) di {link_undangan}', {
+            guestName: 'Budi Santoso',
+            eventTitle: 'Andera & Dewi',
+            eventDateLabel: '25 Desember 2026',
+            invitationUrl: 'https://ceritahariini.my.id/andera-dewi?g=budi',
+        });
+        expect(msg).toContain('Budi Santoso');
+        expect(msg).toContain('Andera & Dewi');
+        expect(msg).toContain('25 Desember 2026');
+        expect(msg).toContain('https://ceritahariini.my.id/andera-dewi?g=budi');
+
+        const url = buildGuestWhatsappUrl('081234567890', msg);
+        expect(url.startsWith('https://wa.me/6281234567890?text=')).toBe(true);
     });
 });

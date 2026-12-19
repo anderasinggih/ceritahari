@@ -4,8 +4,9 @@ import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { chatConversations, guests, invitations, wishes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
-import { formatShortTime, resolvePublicAppUrl, toWhatsappIntl } from '@/lib/format';
+import { formatDateId, formatShortDate, formatShortTime, resolvePublicAppUrl } from '@/lib/format';
 import { requireSetting } from '@/lib/settings';
+import { buildGuestWhatsappUrl, renderWaMessage } from '@/lib/wa-template';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { GuestStudioClient } from '@/components/customer/GuestStudioClient';
 
@@ -37,16 +38,19 @@ export default async function GuestsPage({
     ]);
 
     const appUrl = resolvePublicAppUrl(await headers());
+    const eventDateLabel = formatDateId(inv.eventDate);
     const mappedGuests = guestRows.map((g) => {
         const shareUrl = `${appUrl}/${inv.slug}?to=${encodeURIComponent(g.name)}&g=${encodeURIComponent(g.slugToken)}`;
-        const msg = waTemplate
-            .replaceAll('{guest_name}', g.name)
-            .replaceAll('{event_title}', inv.title)
-            .replaceAll('{invitation_url}', shareUrl);
-        const waBase = g.phone ? `https://wa.me/${toWhatsappIntl(g.phone)}` : 'https://wa.me/';
+        const msg = renderWaMessage(waTemplate, {
+            guestName: g.name,
+            eventTitle: inv.title,
+            eventDateLabel,
+            invitationUrl: shareUrl,
+        });
         return {
             id: g.id,
             name: g.name,
+            phone: g.phone,
             quota: g.quota,
             rsvpStatus: g.rsvpStatus,
             attendingCount: g.attendingCount,
@@ -54,8 +58,9 @@ export default async function GuestsPage({
             rsvpNote: g.rsvpNote,
             checkinToken: g.checkinToken,
             checkedInTime: g.checkedInAt ? formatShortTime(g.checkedInAt) : null,
+            waSentLabel: g.waSentAt ? `${formatShortDate(g.waSentAt)}, ${formatShortTime(g.waSentAt)}` : null,
             shareUrl,
-            whatsappUrl: `${waBase}?text=${encodeURIComponent(msg)}`,
+            whatsappUrl: buildGuestWhatsappUrl(g.phone, msg),
         };
     });
 
@@ -71,6 +76,9 @@ export default async function GuestsPage({
         <DashboardShell title={`Tamu & QR | ${inv.title}`} area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <GuestStudioClient
                 invitationId={inv.id}
+                eventTitle={inv.title}
+                eventDateLabel={eventDateLabel}
+                defaultWaTemplate={waTemplate}
                 canCheckIn={true}
                 summary={summary}
                 guests={mappedGuests}
