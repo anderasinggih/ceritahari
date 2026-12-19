@@ -856,17 +856,18 @@ html:has(.theme-boarding) {
 }
 
 .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 78%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(125%);
-    backdrop-filter: blur(10px) saturate(125%);
-    border: 1px solid color-mix(in srgb, var(--inv-border) 55%, rgba(255, 255, 255, 0.22));
+    background-color: transparent;
+    border: 0 solid transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     color: var(--inv-text);
 }
 
 .inv-tint {
-    background-color: color-mix(in srgb, var(--inv-tint) 68%, transparent);
-    -webkit-backdrop-filter: blur(8px) saturate(120%);
-    backdrop-filter: blur(8px) saturate(120%);
+    background-color: color-mix(in srgb, var(--inv-text) 6%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .inv-surface .inv-tint,
@@ -907,16 +908,20 @@ html:has(.theme-boarding) {
     transform: scale(0.98);
 }
 
-.inv-elev-soft {
-    box-shadow: 0 2px 6px rgba(24, 15, 10, 0.04), 0 14px 32px -14px rgba(24, 15, 10, 0.14);
-}
-
-.inv-elev-deep {
-    box-shadow: 0 6px 14px -4px rgba(24, 15, 10, 0.08), 0 24px 48px -18px rgba(24, 15, 10, 0.24);
-}
-
+.inv-elev-soft,
+.inv-elev-deep,
 .inv-elev-flat {
-    border: 1px solid var(--inv-border);
+    box-shadow: none;
+    border-color: transparent;
+}
+
+.inv-lay-boarding_pass .inv-elev-soft,
+.inv-lay-boarding_pass .inv-elev-deep,
+.inv-lay-photobooth .inv-elev-soft,
+.inv-lay-photobooth .inv-elev-deep,
+.inv-lay-retro .inv-elev-soft,
+.inv-lay-retro .inv-elev-deep {
+    box-shadow: 0 12px 30px -18px rgba(24, 15, 10, 0.22);
 }
 
 
@@ -1589,14 +1594,24 @@ html:has(.theme-boarding) {
 .inv-slide-photo-scrim-light {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.28) 100%);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--inv-bg) 82%, transparent) 0%,
+        color-mix(in srgb, var(--inv-bg) 66%, transparent) 50%,
+        color-mix(in srgb, var(--inv-bg) 86%, transparent) 100%
+    );
     pointer-events: none;
 }
 
 .inv-slide-photo-scrim-dark {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(13, 13, 13, 0.46) 0%, rgba(13, 13, 13, 0.24) 50%, rgba(13, 13, 13, 0.52) 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(10, 8, 10, 0.72) 0%,
+        rgba(10, 8, 10, 0.54) 50%,
+        rgba(10, 8, 10, 0.76) 100%
+    );
     pointer-events: none;
 }
 
@@ -2661,8 +2676,10 @@ html:has(.theme-ocean) {
 }
 
 .inv-lay-mono .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 80%, transparent);
-    border: 1px solid var(--inv-text);
+    background-color: transparent;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--inv-text) 28%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--inv-text) 28%, transparent);
     box-shadow: none;
 }
 
@@ -2671,39 +2688,37 @@ html:has(.theme-ocean) {
 }
 
 .inv-lay-red_black .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 74%, transparent);
-    border: 1px solid rgba(225, 29, 46, 0.35);
-    border-left: 4px solid var(--inv-accent);
-    border-radius: 0.5rem;
+    background-color: transparent;
+    border: 0;
+    border-left: 3px solid var(--inv-accent);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .inv-lay-rose_garden .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 76%, transparent);
-    border: 1px solid var(--inv-border);
-    border-radius: 1.75rem;
-    box-shadow: 0 18px 40px -22px rgba(179, 41, 78, 0.35);
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .inv-lay-forest .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 76%, transparent);
-    border: 1px solid var(--inv-border);
-    border-radius: 1.75rem 0.75rem 1.75rem 0.75rem;
-    box-shadow: 0 18px 38px -22px rgba(47, 107, 63, 0.38);
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .inv-lay-ocean .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 74%, transparent);
-    border-radius: 1.5rem;
-    box-shadow: 0 20px 44px -24px rgba(10, 126, 164, 0.38);
-    background-image: linear-gradient(180deg, rgba(223, 240, 248, 0.42) 0, transparent 72px);
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    background-image: none;
 }
 
 .inv-lay-spotify .inv-surface {
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1rem;
+    background-color: transparent;
+    border: 0;
     box-shadow: none;
-    backdrop-filter: blur(6px);
+    backdrop-filter: none;
 }
 
 .inv-lay-spotify .inv-accent-btn {
@@ -2712,9 +2727,8 @@ html:has(.theme-ocean) {
 }
 
 .inv-lay-netflix .inv-surface {
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 0.5rem;
+    background-color: transparent;
+    border: 0;
     box-shadow: none;
 }
 
@@ -2743,9 +2757,9 @@ html:has(.theme-ocean) {
 
 .inv-lay-stage_3d .inv-surface,
 .inv-lay-velocity_3d .inv-surface {
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55);
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .inv-lay-spotify .inv-stage,
