@@ -1247,6 +1247,10 @@ html:has(.theme-boarding) {
     pointer-events: none;
 }
 
+.phone-home-bar-dark {
+    background-color: rgba(24, 24, 27, 0.35);
+}
+
 .phone-ip18-btn-action {
     position: absolute;
     top: 86px;

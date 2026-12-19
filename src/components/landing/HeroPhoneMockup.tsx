@@ -187,7 +187,10 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                             )}
                         </AnimatePresence>
 
-                        <span className="phone-ip18-home-bar" aria-hidden="true" />
+                        <span
+                            className={`phone-ip18-home-bar ${mode === 'order' ? 'phone-home-bar-dark' : ''}`}
+                            aria-hidden="true"
+                        />
                     </div>
                 </div>
             </div>
