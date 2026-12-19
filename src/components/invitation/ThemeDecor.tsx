@@ -2,6 +2,7 @@ interface ThemeDecorProps {
     layoutStyle: string;
     overlayVariant: string;
     openingVariant: string;
+    styleToken?: string;
     opened: boolean;
     envStage: number;
     isSpecialCover: boolean;
@@ -11,12 +12,108 @@ export function ThemeDecor({
     layoutStyle,
     overlayVariant,
     openingVariant,
+    styleToken = '',
     opened,
     envStage,
     isSpecialCover,
 }: ThemeDecorProps) {
+    const showWhiteGold =
+        overlayVariant === 'floral_white_gold' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-ivory-silk' ||
+                styleToken === 'theme-editorial-ivory' ||
+                styleToken === 'theme-rose-garden' ||
+                styleToken === 'theme-dusty-rose'));
+
+    const showBurgundyFloral =
+        overlayVariant === 'floral_burgundy' ||
+        (overlayVariant !== 'none' && styleToken === 'theme-crimson-ribbon');
+
+    const showChandelier =
+        overlayVariant === 'chandelier_royal' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-redblack' ||
+                styleToken === 'theme-emerald-silk' ||
+                styleToken === 'theme-nikahflix' ||
+                styleToken === 'theme-monochrome-ink'));
+
+    const showPorcelain =
+        overlayVariant === 'floral_porcelain' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-porcelain-navy' || layoutStyle === 'ocean'));
+
+    const showMonoRoses =
+        overlayVariant === 'floral_mono_roses' ||
+        (overlayVariant !== 'none' &&
+            (layoutStyle === 'mono' || styleToken === 'theme-bw'));
+
     return (
         <>
+            {opened && showChandelier && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/chandelier-gold.webp"
+                        alt=""
+                        className="couture-chandelier"
+                    />
+                </div>
+            )}
+
+            {opened && showBurgundyFloral && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-burgundy.webp"
+                        alt=""
+                        className="couture-garland-bottom"
+                    />
+                </div>
+            )}
+
+            {opened && showWhiteGold && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-white-gold.webp"
+                        alt=""
+                        className="couture-corner-br"
+                    />
+                    <img
+                        src="/images/overlays/floral-white-gold.webp"
+                        alt=""
+                        className="couture-corner-tl"
+                    />
+                </div>
+            )}
+
+            {opened && showPorcelain && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-porcelain-blue.webp"
+                        alt=""
+                        className="couture-porcelain-bl"
+                    />
+                    <img
+                        src="/images/overlays/floral-porcelain-blue.webp"
+                        alt=""
+                        className="couture-porcelain-tr"
+                    />
+                </div>
+            )}
+
+            {opened && showMonoRoses && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-mono-roses.webp"
+                        alt=""
+                        className="couture-mono-top"
+                    />
+                    <img
+                        src="/images/overlays/floral-mono-roses.webp"
+                        alt=""
+                        className="couture-mono-bottom"
+                    />
+                </div>
+            )}
+
             {opened && layoutStyle !== 'newspaper' && (
                 <div className="inv-light-leak" aria-hidden="true" />
             )}

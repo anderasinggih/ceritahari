@@ -63,6 +63,11 @@ export const OVERLAY_VARIANTS: Record<string, string> = {
     photo_strips: 'Bingkai Film & Stiker Selotip',
     spatial_grid: 'Kisi Ruang 3D Halus',
     velocity_lines: 'Garis Gerak Kamera 3D',
+    floral_white_gold: 'Bunga Putih & Emas (Couture)',
+    floral_burgundy: 'Bunga Velvet Burgundy & Chandelier',
+    floral_porcelain: 'Floral Biru Porselen & Emas',
+    floral_mono_roses: 'Mawar Monokrom B&W',
+    chandelier_royal: 'Chandelier Kristal Royal',
 };
 
 export const SLIDE_BG_MODES: Record<string, string> = {

@@ -1615,6 +1615,148 @@ html:has(.theme-boarding) {
     mask-image: linear-gradient(180deg, #000000 0%, #000000 82%, transparent 100%);
 }
 
+.couture-chandelier {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: min(62vw, 240px);
+    height: auto;
+    transform-origin: top center;
+    transform: translateX(-50%) rotate(0deg);
+    mix-blend-mode: screen;
+    opacity: 0.72;
+    pointer-events: none;
+    animation: coutureChandelierSway 9s ease-in-out infinite;
+}
+
+.couture-garland-bottom {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    width: min(108vw, 480px);
+    height: auto;
+    transform-origin: bottom center;
+    transform: translateX(-50%) scale(1);
+    opacity: 0.9;
+    pointer-events: none;
+    filter: drop-shadow(0 -6px 18px rgba(76, 13, 23, 0.25));
+    animation: coutureGarlandBreathe 10s ease-in-out infinite;
+}
+
+.couture-corner-br {
+    position: absolute;
+    right: -18px;
+    bottom: -18px;
+    width: min(56vw, 235px);
+    height: auto;
+    transform-origin: bottom right;
+    opacity: 0.92;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(24, 24, 27, 0.14));
+    animation: coutureCornerSwayBr 8.5s ease-in-out infinite;
+}
+
+.couture-corner-tl {
+    position: absolute;
+    top: -18px;
+    left: -18px;
+    width: min(52vw, 210px);
+    height: auto;
+    transform-origin: top left;
+    transform: rotate(180deg);
+    opacity: 0.88;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(24, 24, 27, 0.12));
+    animation: coutureCornerSwayTl 9.5s ease-in-out infinite;
+}
+
+.couture-porcelain-bl {
+    position: absolute;
+    bottom: -16px;
+    left: -16px;
+    width: min(58vw, 240px);
+    height: auto;
+    transform-origin: bottom left;
+    opacity: 0.92;
+    pointer-events: none;
+    animation: coutureCornerSwayBl 8.8s ease-in-out infinite;
+}
+
+.couture-porcelain-tr {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    width: min(52vw, 210px);
+    height: auto;
+    transform-origin: top right;
+    transform: rotate(180deg);
+    opacity: 0.86;
+    pointer-events: none;
+    animation: coutureCornerSwayTl 9.8s ease-in-out infinite;
+}
+
+.couture-mono-top {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: min(108vw, 480px);
+    height: auto;
+    transform: translateX(-50%);
+    mix-blend-mode: screen;
+    opacity: 0.72;
+    pointer-events: none;
+    animation: coutureGarlandBreathe 11s ease-in-out infinite;
+}
+
+.couture-mono-bottom {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    width: min(108vw, 480px);
+    height: auto;
+    transform: translateX(-50%) rotate(180deg);
+    mix-blend-mode: screen;
+    opacity: 0.68;
+    pointer-events: none;
+}
+
+@keyframes coutureChandelierSway {
+    0%, 100% { transform: translateX(-50%) rotate(-1.4deg); }
+    50% { transform: translateX(-50%) rotate(1.4deg); }
+}
+
+@keyframes coutureGarlandBreathe {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.03); }
+}
+
+@keyframes coutureCornerSwayBr {
+    0%, 100% { transform: rotate(-1.5deg) translate3d(0, 0, 0); }
+    50% { transform: rotate(1.8deg) translate3d(-4px, -3px, 0); }
+}
+
+@keyframes coutureCornerSwayBl {
+    0%, 100% { transform: rotate(1.2deg) translate3d(0, 0, 0); }
+    50% { transform: rotate(-1.6deg) translate3d(4px, -3px, 0); }
+}
+
+@keyframes coutureCornerSwayTl {
+    0%, 100% { transform: rotate(178.5deg) translate3d(0, 0, 0); }
+    50% { transform: rotate(181.8deg) translate3d(3px, 3px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .couture-chandelier,
+    .couture-garland-bottom,
+    .couture-corner-br,
+    .couture-corner-tl,
+    .couture-porcelain-bl,
+    .couture-porcelain-tr,
+    .couture-mono-top {
+        animation: none;
+    }
+}
+
 .inv-light-leak {
     pointer-events: none;
     position: fixed;

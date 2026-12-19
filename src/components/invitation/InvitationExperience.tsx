@@ -472,6 +472,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                     layoutStyle={layoutStyle}
                     overlayVariant={data.theme.overlayVariant}
                     openingVariant={data.theme.openingVariant}
+                    styleToken={data.theme.styleToken}
                     opened={opened}
                     envStage={envStage}
                     isSpecialCover={isSpecialCover}
