@@ -847,17 +847,23 @@ html:has(.theme-boarding) {
 }
 
 .inv-surface {
-    background-color: color-mix(in srgb, var(--inv-surface) 74%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
-    backdrop-filter: blur(18px) saturate(145%);
+    background-color: color-mix(in srgb, var(--inv-surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+    backdrop-filter: blur(10px) saturate(125%);
     border: 1px solid color-mix(in srgb, var(--inv-border) 55%, rgba(255, 255, 255, 0.22));
     color: var(--inv-text);
 }
 
 .inv-tint {
     background-color: color-mix(in srgb, var(--inv-tint) 68%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(125%);
-    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    backdrop-filter: blur(8px) saturate(120%);
+}
+
+.inv-surface .inv-tint,
+.inv-surface .inv-surface {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .inv-border {

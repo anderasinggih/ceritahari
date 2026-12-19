@@ -40,6 +40,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const [pbMonoStrip, setPbMonoStrip] = useState(false);
     const [deckIdx, setDeckIdx] = useState(0);
     const [bookSoundEnabled, setBookSoundEnabled] = useState(true);
+    const [showAllWishes, setShowAllWishes] = useState(false);
 
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpName, setRsvpName] = useState(data.guestName || '');
@@ -1403,8 +1404,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                 )}
 
                                                 {wishes.length > 0 && (
-                                                    <div className="max-h-72 space-y-3 overflow-y-auto border-t inv-border pt-4 pr-1">
-                                                        {wishes.map((wish) => (
+                                                    <div className="space-y-3 border-t inv-border pt-4">
+                                                        {(showAllWishes ? wishes : wishes.slice(0, 8)).map((wish) => (
                                                             <div key={wish.id} className="inv-tint rounded-xl p-3.5 text-sm">
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <span className="font-semibold">{wish.senderName}</span>
@@ -1430,6 +1431,15 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                                 </div>
                                                             </div>
                                                         ))}
+                                                        {wishes.length > 8 && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setShowAllWishes((v) => !v)}
+                                                                className="inv-border inv-muted w-full rounded-xl border py-2.5 text-xs font-medium transition hover:opacity-90 active:scale-[0.99]"
+                                                            >
+                                                                {showAllWishes ? 'Tampilkan lebih sedikit' : `Lihat semua ucapan (${wishes.length})`}
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>
