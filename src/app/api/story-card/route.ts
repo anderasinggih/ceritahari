@@ -63,7 +63,7 @@ export async function GET(request: Request): Promise<Response> {
         eventLabel = etRows[0]?.name || 'Undangan';
         eventDateLabel = inv.eventDate ? formatDateId(inv.eventDate) : `Undangan ${eventLabel}`;
         styleToken = theme?.styleToken || styleToken;
-        imagePath = inv.ogCoverPath || inv.coverImagePath || theme?.previewImagePath || imagePath;
+        imagePath = inv.ogCoverPath || inv.coverImagePath || null;
 
         if (guestToken !== '') {
             const gRows = await db

@@ -96,10 +96,9 @@ export async function deleteUploadedFile(relPath: string | null | undefined): Pr
     }
 }
 
-function resolvePublicImagePath(imagePath: string | null | undefined): string {
-    const fallback = path.resolve(process.cwd(), 'public', 'images', 'demo', 'landing-hd-1.jpg');
+function resolvePublicImagePath(imagePath: string | null | undefined): string | null {
     if (!imagePath) {
-        return fallback;
+        return null;
     }
     const clean = imagePath.replace(/^[/]/, '');
     const candidate = clean.startsWith('images/') || clean.startsWith('uploads/')
@@ -107,7 +106,7 @@ function resolvePublicImagePath(imagePath: string | null | undefined): string {
         : path.resolve(UPLOADS_ROOT, clean);
     const publicRoot = path.resolve(process.cwd(), 'public');
     if (!candidate.startsWith(publicRoot)) {
-        return fallback;
+        return null;
     }
     return candidate;
 }
@@ -127,32 +126,40 @@ export async function renderOgCoverJpeg(input: {
     const imgPath = resolvePublicImagePath(input.imagePath);
 
     let baseBuffer: Buffer;
-    try {
-        const backdrop = await sharp(imgPath)
-            .resize(width, height, { fit: 'cover', position: 'centre' })
-            .blur(26)
-            .modulate({ brightness: 0.66 })
-            .jpeg()
-            .toBuffer();
-        const photo = await sharp(imgPath)
-            .resize(width, safeHeight, { fit: 'inside', withoutEnlargement: false })
-            .jpeg()
-            .toBuffer({ resolveWithObject: true });
-        baseBuffer = await sharp({
-            create: { width, height, channels: 3, background: { r: 20, g: 7, b: 10 } },
-        })
-            .composite([
-                { input: backdrop, top: 0, left: 0 },
-                { input: photo.data, top: safeTop, left: Math.round((width - photo.info.width) / 2) },
-            ])
-            .jpeg()
-            .toBuffer();
-    } catch {
+    if (!imgPath) {
         baseBuffer = await sharp({
             create: { width, height, channels: 3, background: { r: 133, g: 27, b: 43 } },
         })
             .jpeg()
             .toBuffer();
+    } else {
+        try {
+            const backdrop = await sharp(imgPath)
+                .resize(width, height, { fit: 'cover', position: 'centre' })
+                .blur(26)
+                .modulate({ brightness: 0.66 })
+                .jpeg()
+                .toBuffer();
+            const photo = await sharp(imgPath)
+                .resize(width, safeHeight, { fit: 'inside', withoutEnlargement: false })
+                .jpeg()
+                .toBuffer({ resolveWithObject: true });
+            baseBuffer = await sharp({
+                create: { width, height, channels: 3, background: { r: 20, g: 7, b: 10 } },
+            })
+                .composite([
+                    { input: backdrop, top: 0, left: 0 },
+                    { input: photo.data, top: safeTop, left: Math.round((width - photo.info.width) / 2) },
+                ])
+                .jpeg()
+                .toBuffer();
+        } catch {
+            baseBuffer = await sharp({
+                create: { width, height, channels: 3, background: { r: 133, g: 27, b: 43 } },
+            })
+                .jpeg()
+                .toBuffer();
+        }
     }
 
     const title = input.title.slice(0, 42);
@@ -269,18 +276,26 @@ export async function renderStoryCardJpeg(input: {
     const imgPath = resolvePublicImagePath(input.imagePath);
 
     let baseBuffer: Buffer;
-    try {
-        baseBuffer = await sharp(imgPath)
-            .resize(width, height, { fit: 'cover', position: 'centre' })
-            .modulate({ brightness: 0.92 })
-            .jpeg()
-            .toBuffer();
-    } catch {
+    if (!imgPath) {
         baseBuffer = await sharp({
             create: { width, height, channels: 3, background: palette.bg },
         })
             .jpeg()
             .toBuffer();
+    } else {
+        try {
+            baseBuffer = await sharp(imgPath)
+                .resize(width, height, { fit: 'cover', position: 'centre' })
+                .modulate({ brightness: 0.92 })
+                .jpeg()
+                .toBuffer();
+        } catch {
+            baseBuffer = await sharp({
+                create: { width, height, channels: 3, background: palette.bg },
+            })
+                .jpeg()
+                .toBuffer();
+        }
     }
 
     const title = input.title.slice(0, 48);

@@ -47,7 +47,7 @@ export async function GET(request: Request): Promise<Response> {
             title = inv.title;
             eventLabel = etRows[0]?.name || 'Undangan';
             subtitle = inv.eventDate ? formatDateId(inv.eventDate) : `Undangan ${eventLabel}`;
-            imagePath = inv.ogCoverPath || inv.coverImagePath || themeRows[0]?.previewImagePath || imagePath;
+            imagePath = inv.ogCoverPath || inv.coverImagePath || null;
 
             if (guestToken !== '') {
                 const gRows = await db

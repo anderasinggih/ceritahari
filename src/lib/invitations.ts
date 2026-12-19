@@ -160,9 +160,7 @@ export async function loadPublicInvitationView(input: {
             ? mediaUrl(track.filePath)
             : null;
 
-    const coverUrl = allowPhotoDisplay
-        ? (inv.coverImagePath ? mediaUrl(inv.coverImagePath) : mediaUrl(theme.previewImagePath))
-        : null;
+    const coverUrl = allowPhotoDisplay ? mediaUrl(inv.coverImagePath) : null;
 
     const galleryViews = allowPhotoDisplay
         ? galleryRows.map((g) => ({
