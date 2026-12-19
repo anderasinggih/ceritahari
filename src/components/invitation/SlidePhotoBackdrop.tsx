@@ -67,10 +67,18 @@ export function SlidePhotoBackdrop({
 
     const safeIdx = activeIdx % total;
     const motionClass = MOTION_CLASS[transitionStyle] ?? 'slide-bg-zoom';
+    const featherClass =
+        featherTop && featherBottom
+            ? 'inv-slide-feather-both'
+            : featherTop
+                ? 'inv-slide-feather-top'
+                : featherBottom
+                    ? 'inv-slide-feather-bottom'
+                    : '';
 
     return (
         <>
-            <div ref={containerRef} className={`pointer-events-none absolute inset-0 overflow-hidden ${depthClass}`} aria-hidden="true">
+            <div ref={containerRef} className={`pointer-events-none absolute inset-0 overflow-hidden ${depthClass} ${featherClass}`} aria-hidden="true">
                 {photos.map((src, idx) => {
                     const isActive = idx === safeIdx;
                     return (
