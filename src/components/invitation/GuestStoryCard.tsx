@@ -116,23 +116,23 @@ export function GuestStoryCard({
                 )}
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="grid grid-cols-2 gap-2">
                 <button
                     type="button"
                     onClick={handleShare}
                     disabled={sharing || failed}
-                    className="inv-accent-btn flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inv-accent-btn flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{sharing ? 'Menyiapkan...' : 'Bagikan ke Story'}</span>
+                    <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{sharing ? 'Tunggu...' : 'Bagikan'}</span>
                 </button>
                 <a
                     href={imageUrl}
                     download={fileName}
-                    className="inv-border flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-80"
+                    className="inv-border flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
                 >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Simpan Gambar</span>
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Simpan</span>
                 </a>
             </div>
 

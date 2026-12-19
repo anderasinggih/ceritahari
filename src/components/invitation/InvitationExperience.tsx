@@ -815,9 +815,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                                             Google Cal
                                                                         </a>
                                                                         <a
-                                                                            href={`/api/calendar/${encodeURIComponent(data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
+                                                                            href={`/api/calendar/${encodeURIComponent(data.isDemo ? data.theme.slug : data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
                                                                             download
-                                                                            className="border border-black bg-white py-2 text-center text-[10px] font-bold uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+                                                                            className="whitespace-nowrap border border-black bg-white py-2 text-center text-[10px] font-bold uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
                                                                         >
                                                                             Simpan .ics
                                                                         </a>
@@ -895,16 +895,16 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                                 })}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
-                                                                className="inv-border rounded-xl border py-2 text-center text-[11px] font-medium transition hover:opacity-80"
+                                                                className="inv-border whitespace-nowrap rounded-xl border px-2 py-2 text-center text-[11px] font-medium transition hover:opacity-80"
                                                             >
-                                                                Google Calendar
+                                                                Google Cal
                                                             </a>
                                                             <a
-                                                                href={`/api/calendar/${encodeURIComponent(data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
+                                                                href={`/api/calendar/${encodeURIComponent(data.isDemo ? data.theme.slug : data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
                                                                 download
-                                                                className="inv-border rounded-xl border py-2 text-center text-[11px] font-medium transition hover:opacity-80"
+                                                                className="inv-border whitespace-nowrap rounded-xl border px-2 py-2 text-center text-[11px] font-medium transition hover:opacity-80"
                                                             >
-                                                                Simpan .ics (H-1)
+                                                                Kalender .ics
                                                             </a>
                                                         </div>
                                                     </div>
@@ -1294,7 +1294,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                                                 {(data.isDemo || rsvpConfirmedStatus === 'attending') && (
                                                     <GuestStoryCard
-                                                        slug={data.slug}
+                                                        slug={data.isDemo ? data.theme.slug : data.slug}
                                                         isDemo={data.isDemo}
                                                         guestToken={storyGuestToken}
                                                         guestName={rsvpName || data.guestName || 'Budi Santoso'}
