@@ -53,7 +53,7 @@ export function FullscreenChat({
         document.documentElement.classList.add('chat-root');
         document.documentElement.classList.toggle('dark', stored);
         return () => {
-            document.documentElement.classList.remove('chat-root');
+            document.documentElement.classList.remove('chat-root', 'dark');
         };
     }, []);
 

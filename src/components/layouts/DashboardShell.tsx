@@ -77,7 +77,7 @@ export function DashboardShell({
         window.addEventListener('beforeinstallprompt', onPrompt);
         window.addEventListener('appinstalled', onInstalled);
         return () => {
-            document.documentElement.classList.remove('dashboard-root');
+            document.documentElement.classList.remove('dashboard-root', 'dark');
             window.removeEventListener('beforeinstallprompt', onPrompt);
             window.removeEventListener('appinstalled', onInstalled);
         };

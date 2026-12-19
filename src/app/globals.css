@@ -345,7 +345,8 @@ html:has(.inv-stage) body {
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 32px -14px rgba(133, 27, 43, 0.12);
 }
 
-.dark .ui-card {
+.dark .ui-shell-dashboard .ui-card,
+.dark .chat-shell .ui-card {
     background-color: #17171b;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 14px 32px -14px rgba(0, 0, 0, 0.6);
 }
@@ -356,7 +357,8 @@ html:has(.inv-stage) body {
     box-shadow: 0 8px 24px -14px rgba(37, 23, 15, 0.12);
 }
 
-.dark .ui-card-muted {
+.dark .ui-shell-dashboard .ui-card-muted,
+.dark .chat-shell .ui-card-muted {
     background-color: #202024;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
@@ -430,12 +432,14 @@ html:has(.inv-stage) body {
     box-shadow: 0 10px 24px -6px rgba(133, 27, 43, 0.65);
 }
 
-.dark .ui-btn-primary {
+.dark .ui-shell-dashboard .ui-btn-primary,
+.dark .chat-shell .ui-btn-primary {
     background-color: var(--color-crimson-500);
     color: #ffffff;
 }
 
-.dark .ui-btn-primary:hover {
+.dark .ui-shell-dashboard .ui-btn-primary:hover,
+.dark .chat-shell .ui-btn-primary:hover {
     background-color: var(--color-crimson-600);
 }
 
@@ -450,13 +454,15 @@ html:has(.inv-stage) body {
     color: var(--color-crimson-800);
 }
 
-.dark .ui-btn-secondary {
+.dark .ui-shell-dashboard .ui-btn-secondary,
+.dark .chat-shell .ui-btn-secondary {
     background-color: #242429;
     color: #f4f4f5;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.dark .ui-btn-secondary:hover {
+.dark .ui-shell-dashboard .ui-btn-secondary:hover,
+.dark .chat-shell .ui-btn-secondary:hover {
     background-color: #2e2e35;
 }
 
@@ -469,12 +475,14 @@ html:has(.inv-stage) body {
     background-color: #fde8e8;
 }
 
-.dark .ui-btn-danger {
+.dark .ui-shell-dashboard .ui-btn-danger,
+.dark .chat-shell .ui-btn-danger {
     background-color: rgba(185, 28, 28, 0.18);
     color: #fca5a5;
 }
 
-.dark .ui-btn-danger:hover {
+.dark .ui-shell-dashboard .ui-btn-danger:hover,
+.dark .chat-shell .ui-btn-danger:hover {
     background-color: rgba(185, 28, 28, 0.28);
 }
 
@@ -485,7 +493,8 @@ html:has(.inv-stage) body {
     color: var(--color-cocoa-600);
 }
 
-.dark .ui-label {
+.dark .ui-shell-dashboard .ui-label,
+.dark .chat-shell .ui-label {
     color: #a1a1aa;
 }
 

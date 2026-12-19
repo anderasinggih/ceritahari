@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { asc, desc, eq } from 'drizzle-orm';
+import { Check, HeartHandshake, MapPin, MessageCircle, Music2, PencilLine, QrCode } from 'lucide-react';
 import { db } from '@/db';
 import { eventTypes, musicTracks, promos, testimonials, themes } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
@@ -370,20 +371,26 @@ export default async function LandingPage() {
                             </p>
                         </div>
 
-                        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {[
-                                { title: 'Ubah Langsung di Layar', body: 'Ganti nama mempelai, jam akad, atau sambutan cukup dengan mengetuk tulisannya langsung di layar.' },
-                                { title: 'Peta Lokasi & Kalender', body: 'Tamu langsung tahu rute menuju lokasi lewat Google Maps dan bisa menyimpan tanggal acara di kalender HP.' },
-                                { title: 'Lagu Pilihan dari YouTube', body: 'Tempel tautan lagu favorit kalian dari YouTube dan atur detik mulainya. Hanya lagunya yang mengalun pelan.' },
-                                { title: 'QR Check-in Tamu di Lokasi', body: 'Setiap tamu punya tiket QR berlogo pita. Panitia tinggal pindai lewat kamera HP saat tamu tiba.' },
-                                { title: 'Ucapan, Doa & Kehadiran', body: 'Tamu dapat mengirim doa, memberi reaksi, dan mengonfirmasi jumlah yang hadir. Rekapnya siap diunduh.' },
-                                { title: 'Preview Link WhatsApp', body: 'Saat tautan dikirim ke WhatsApp, foto sampul dan nama penerima langsung tampil rapi di pratinjau pesan.' },
-                            ].map((item, idx) => (
-                                <div key={item.title} data-lp-reveal="1" className={`ui-card ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} p-6`}>
-                                    <h3 className="text-base font-semibold text-cocoa-900">{item.title}</h3>
-                                    <p className="mt-1.5 text-sm leading-relaxed text-cocoa-600">{item.body}</p>
-                                </div>
-                            ))}
+                                { icon: PencilLine, title: 'Ubah Langsung di Layar', body: 'Ganti nama mempelai, jam akad, atau sambutan cukup dengan mengetuk tulisannya langsung di layar.' },
+                                { icon: MapPin, title: 'Peta Lokasi & Kalender', body: 'Tamu langsung tahu rute menuju lokasi lewat Google Maps dan bisa menyimpan tanggal acara di kalender HP.' },
+                                { icon: Music2, title: 'Lagu Pilihan dari YouTube', body: 'Tempel tautan lagu favorit kalian dari YouTube dan atur detik mulainya. Hanya lagunya yang mengalun pelan.' },
+                                { icon: QrCode, title: 'QR Check-in Tamu di Lokasi', body: 'Setiap tamu punya tiket QR berlogo pita. Panitia tinggal pindai lewat kamera HP saat tamu tiba.' },
+                                { icon: HeartHandshake, title: 'Ucapan, Doa & Kehadiran', body: 'Tamu dapat mengirim doa, memberi reaksi, dan mengonfirmasi jumlah yang hadir. Rekapnya siap diunduh.' },
+                                { icon: MessageCircle, title: 'Preview Link WhatsApp', body: 'Saat tautan dikirim ke WhatsApp, foto sampul dan nama penerima langsung tampil rapi di pratinjau pesan.' },
+                            ].map((item, idx) => {
+                                const Icon = item.icon;
+                                return (
+                                    <div key={item.title} data-lp-reveal="1" className={`ui-hover-lift lp-reveal lp-d${(idx % 3) + 1} rounded-2xl border border-cream-300/80 bg-white p-6`}>
+                                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-crimson-50 text-crimson-700">
+                                            <Icon className="h-5 w-5" />
+                                        </span>
+                                        <h3 className="mt-4 text-base font-semibold tracking-tight text-cocoa-900">{item.title}</h3>
+                                        <p className="mt-1.5 text-sm leading-relaxed text-cocoa-600">{item.body}</p>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
                 </section>
@@ -447,21 +454,40 @@ export default async function LandingPage() {
                                     featured: false,
                                 },
                             ].map((opt, idx) => (
-                                <div key={opt.title} data-lp-reveal="1" className={`ui-card lp-reveal lp-d${idx + 1} flex flex-col p-6 ${opt.featured ? 'ring-2 ring-crimson-700' : ''}`}>
+                                <div
+                                    key={opt.title}
+                                    data-lp-reveal="1"
+                                    className={`lp-reveal lp-d${idx + 1} flex flex-col rounded-2xl bg-white p-6 ${
+                                        opt.featured
+                                            ? 'border-2 border-crimson-700 shadow-lg shadow-crimson-700/10'
+                                            : 'border border-cream-300/80 shadow-sm'
+                                    }`}
+                                >
                                     <div className="flex items-center justify-between gap-2">
-                                        <h3 className="text-lg font-semibold text-cocoa-900">{opt.title}</h3>
-                                        <span className={`ui-badge ${opt.featured ? 'ui-badge-primary' : 'bg-cream-200 text-cocoa-700'}`}>{opt.badge}</span>
+                                        <h3 className="text-lg font-semibold tracking-tight text-cocoa-900">{opt.title}</h3>
+                                        <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${
+                                            opt.featured ? 'bg-crimson-700 text-white' : 'bg-crimson-50 text-crimson-700'
+                                        }`}>
+                                            {opt.badge}
+                                        </span>
                                     </div>
                                     <p className="mt-3 text-sm leading-relaxed text-cocoa-600">{opt.desc}</p>
-                                    <ul className="mt-5 flex-1 space-y-2 text-xs text-cocoa-700">
+                                    <ul className="mt-5 flex-1 space-y-2.5 border-t border-cream-200 pt-5 text-xs text-cocoa-700">
                                         {opt.points.map((pt) => (
                                             <li key={pt} className="flex items-start gap-2">
-                                                <span className="mt-0.5 text-crimson-700">•</span>
+                                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-crimson-700" />
                                                 <span>{pt}</span>
                                             </li>
                                         ))}
                                     </ul>
-                                    <Link href={createUrl} className={`ui-btn ui-btn-md mt-7 w-full ${opt.featured ? 'ui-btn-primary' : 'ui-btn-secondary'}`}>
+                                    <Link
+                                        href={createUrl}
+                                        className={`mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl text-sm font-semibold transition ${
+                                            opt.featured
+                                                ? 'bg-crimson-700 text-white shadow-sm hover:bg-crimson-800'
+                                                : 'border border-cream-300 bg-white text-cocoa-900 hover:bg-crimson-50 hover:text-crimson-800'
+                                        }`}
+                                    >
                                         {user ? 'Buat Undangan' : 'Mulai Gratis'}
                                     </Link>
                                 </div>
