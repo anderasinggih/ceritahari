@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 interface LandingNavProps {
@@ -117,9 +118,17 @@ export function LandingNav({ authHref }: LandingNavProps) {
                 )}
             </header>
 
-            {floating && (
-                <>
-                    <div className="safe-top-pill fixed left-1/2 z-50 hidden -translate-x-1/2 items-center gap-5 rounded-full bg-white/85 px-5 py-2 shadow-xl ring-1 ring-black/10 backdrop-blur-xl md:flex">
+            <AnimatePresence>
+                {floating && (
+                    <>
+                        <motion.div
+                            key="landing-float-desktop"
+                            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                            className="safe-top-pill fixed left-1/2 z-50 hidden -translate-x-1/2 items-center gap-5 rounded-full bg-white/88 px-5 py-2 shadow-xl ring-1 ring-black/10 backdrop-blur-xl md:flex"
+                        >
                         <Link href="/" className="flex shrink-0 items-center">
                             <BrandLogo variant="crimson" size="sm" />
                         </Link>
@@ -146,15 +155,22 @@ export function LandingNav({ authHref }: LandingNavProps) {
                                 </>
                             )}
                         </div>
-                    </div>
+                        </motion.div>
 
-                    <div className="safe-top-pill fixed right-4 z-50 flex flex-col items-end md:hidden">
-                        <button
-                            type="button"
-                            onClick={() => setPanelOpen((prev) => !prev)}
-                            aria-expanded={panelOpen}
-                            className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-xl transition hover:bg-crimson-50 hover:text-crimson-800"
+                        <motion.div
+                            key="landing-float-mobile"
+                            initial={{ opacity: 0, y: -12, scale: 0.94 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.94 }}
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="safe-top-pill fixed right-4 z-50 flex flex-col items-end md:hidden"
                         >
+                            <button
+                                type="button"
+                                onClick={() => setPanelOpen((prev) => !prev)}
+                                aria-expanded={panelOpen}
+                                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/88 px-4 py-2.5 text-xs font-semibold text-cocoa-900 shadow-xl ring-1 ring-black/10 backdrop-blur-xl transition-colors hover:bg-crimson-50 hover:text-crimson-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700/40"
+                            >
                             {panelOpen ? (
                                 <svg className="h-4 w-4 text-crimson-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -167,8 +183,15 @@ export function LandingNav({ authHref }: LandingNavProps) {
                             <span>{panelOpen ? 'Tutup' : 'Menu'}</span>
                         </button>
 
-                        {panelOpen && (
-                            <div className="mt-2.5 w-60 overflow-hidden rounded-2xl bg-white/98 p-3 text-sm text-cocoa-900 shadow-2xl ring-1 ring-black/10 backdrop-blur-md">
+                            <AnimatePresence>
+                                {panelOpen && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                        className="mt-2.5 w-60 overflow-hidden rounded-2xl bg-white/98 p-3 text-sm text-cocoa-900 shadow-2xl ring-1 ring-black/10 backdrop-blur-md"
+                                    >
                                 <div className="border-b border-cream-300 px-2 pb-2.5">
                                     <Link href="/" onClick={() => setPanelOpen(false)}>
                                         <BrandLogo variant="crimson" size="sm" />
@@ -197,11 +220,13 @@ export function LandingNav({ authHref }: LandingNavProps) {
                                         </>
                                     )}
                                 </div>
-                            </div>
-                        )}
-                    </div>
-                </>
-            )}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

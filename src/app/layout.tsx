@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Cinzel, Cormorant_Garamond, DM_Serif_Display, Great_Vibes, Pinyon_Script, Playfair_Display, Poppins } from 'next/font/google';
 import { PwaRegistrar } from '@/components/ui/PwaRegistrar';
+import { MotionProvider } from '@/components/ui/MotionProvider';
 import './globals.css';
 
 const poppins = Poppins({
@@ -91,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="id" className={`${poppins.variable} ${weddingSerif.variable} ${weddingScript.variable} ${weddingScriptAlt.variable} ${weddingDisplay.variable} ${weddingLatin.variable} ${weddingClassic.variable}`} suppressHydrationWarning>
             <body className="full-lvh font-sans antialiased selection:bg-crimson-700 selection:text-white">
                 <PwaRegistrar />
-                {children}
+                <MotionProvider>{children}</MotionProvider>
             </body>
         </html>
     );

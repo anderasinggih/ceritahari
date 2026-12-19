@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { formatRupiah } from '@/lib/format';
 
 export function PromoRibbonBar({
@@ -35,13 +36,15 @@ export function PromoRibbonBar({
                         <span className="text-crimson-100">
                             {promo.discountType === 'percent' ? `${promo.discountValue}%` : formatRupiah(promo.discountValue)}
                         </span>
-                        <button
+                        <motion.button
                             type="button"
+                            whileTap={{ scale: 0.94 }}
+                            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                             onClick={() => copy(promo.id, promo.code)}
-                            className="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-crimson-800 shadow-sm transition hover:bg-crimson-50"
+                            className="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-crimson-800 shadow-sm transition-colors hover:bg-crimson-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         >
                             {copiedId === promo.id ? 'Tersalin' : promo.code}
-                        </button>
+                        </motion.button>
                     </div>
                 ))}
             </div>
@@ -87,21 +90,41 @@ export function FaqAccordion() {
                 </h2>
 
                 <div className="ui-elevated lp-reveal lp-d1 mt-8 divide-y divide-cream-300 rounded-2xl bg-white" data-lp-reveal="1">
-                    {FAQ_ITEMS.map((item, idx) => (
-                        <div key={item.q} className="p-5 sm:p-6">
-                            <button
-                                type="button"
-                                onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
-                                className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-cocoa-900"
-                            >
-                                <span>{item.q}</span>
-                                <span className="text-lg text-crimson-700">{openIdx === idx ? '-' : '+'}</span>
-                            </button>
-                            {openIdx === idx && (
-                                <p className="mt-2.5 text-sm leading-relaxed text-cocoa-600">{item.a}</p>
-                            )}
-                        </div>
-                    ))}
+                    {FAQ_ITEMS.map((item, idx) => {
+                        const isOpen = openIdx === idx;
+                        return (
+                            <div key={item.q} className="p-5 sm:p-6">
+                                <button
+                                    type="button"
+                                    aria-expanded={isOpen}
+                                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                                    className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg text-left text-sm font-semibold text-cocoa-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700/40"
+                                >
+                                    <span>{item.q}</span>
+                                    <motion.span
+                                        animate={{ rotate: isOpen ? 45 : 0 }}
+                                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson-50 text-base leading-none text-crimson-700"
+                                    >
+                                        +
+                                    </motion.span>
+                                </button>
+                                <AnimatePresence initial={false}>
+                                    {isOpen && (
+                                        <motion.p
+                                            initial={{ opacity: 0, y: -6 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -4 }}
+                                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                            className="mt-2.5 text-sm leading-relaxed text-cocoa-600"
+                                        >
+                                            {item.a}
+                                        </motion.p>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </section>

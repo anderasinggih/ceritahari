@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 
 interface HeroSlide {
     label: string;
@@ -138,21 +139,32 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
             <span className="phone-3d-shadow" />
 
             <div className="mt-8 flex flex-wrap justify-center gap-1.5">
-                {slides.map((slide, idx) => (
-                    <button
-                        key={slide.label}
-                        type="button"
-                        onClick={() => {
-                            setActiveSlide(idx);
-                            setReelStep(0);
-                        }}
-                        className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                            activeSlide === idx ? 'bg-crimson-700 text-white shadow-sm' : 'bg-crimson-50 text-cocoa-700'
-                        }`}
-                    >
-                        {slide.label}
-                    </button>
-                ))}
+                {slides.map((slide, idx) => {
+                    const isActive = activeSlide === idx;
+                    return (
+                        <button
+                            key={slide.label}
+                            type="button"
+                            aria-pressed={isActive}
+                            onClick={() => {
+                                setActiveSlide(idx);
+                                setReelStep(0);
+                            }}
+                            className={`relative cursor-pointer whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700/50 ${
+                                isActive ? 'text-white' : 'bg-crimson-50 text-cocoa-700 hover:bg-crimson-100'
+                            }`}
+                        >
+                            {isActive && (
+                                <motion.span
+                                    layoutId="hero-theme-pill"
+                                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                    className="absolute inset-0 rounded-full bg-crimson-700 shadow-sm"
+                                />
+                            )}
+                            <span className="relative z-10">{slide.label}</span>
+                        </button>
+                    );
+                })}
             </div>
         </div>
     );

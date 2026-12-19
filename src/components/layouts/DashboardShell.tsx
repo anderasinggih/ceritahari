@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
     Activity,
     CalendarHeart,
@@ -317,15 +318,26 @@ export function DashboardShell({
                 </main>
             </div>
 
-            {mobileNavOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 lg:hidden"
-                    onClick={() => setMobileNavOpen(false)}
-                >
-                    <div
-                        className="w-full max-w-md max-h-[80dvh] overflow-y-auto rounded-3xl border border-cream-300 bg-white p-4 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.38)] dark:border-zinc-700 dark:bg-[#1a1a20]"
-                        onClick={(e) => e.stopPropagation()}
+            <AnimatePresence>
+                {mobileNavOpen && (
+                    <motion.div
+                        key="dash-mobile-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 lg:hidden"
+                        onClick={() => setMobileNavOpen(false)}
                     >
+                        <motion.div
+                            key="dash-mobile-sheet"
+                            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 24, scale: 0.97 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                            className="w-full max-w-md max-h-[80dvh] overflow-y-auto rounded-3xl border border-cream-300 bg-white p-4 shadow-[0_24px_60px_-14px_rgba(24,24,27,0.38)] dark:border-zinc-700 dark:bg-[#1a1a20]"
+                            onClick={(e) => e.stopPropagation()}
+                        >
                         <div className="mb-3 flex items-center justify-between border-b border-cream-300 pb-2.5 dark:border-zinc-800">
                             <div className="min-w-0">
                                 <div className="truncate text-xs font-semibold text-cocoa-900 dark:text-zinc-100">{user.name}</div>
@@ -428,9 +440,10 @@ export function DashboardShell({
                                 <span>Keluar</span>
                             </button>
                         </div>
-                    </div>
-                </div>
-            )}
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {!isEditorRoute && (
                 <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-2rem),360px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-[1.75rem] border border-cream-300/90 bg-white/96 p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] backdrop-blur-md lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]/96">
