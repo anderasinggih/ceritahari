@@ -931,6 +931,138 @@ export function CoverStage({
         );
     }
 
+    const isVelvetEnvelope =
+        !coverVideoUrl &&
+        (openingVariant === 'velvet_envelope' ||
+            (openingVariant === 'envelope' &&
+                (data.theme.styleToken === 'theme-crimson-ribbon' ||
+                    data.theme.styleToken === 'theme-ivory-silk' ||
+                    data.theme.styleToken === 'theme-editorial-ivory')));
+
+    if (isVelvetEnvelope) {
+        const initials = coverHeading
+            .split(/\s*(?:&|dan)\s*/i)
+            .map((part) => part.trim().charAt(0).toUpperCase())
+            .filter(Boolean)
+            .slice(0, 2)
+            .join('') || 'CH';
+
+        return (
+            <div className="velvet-env-backdrop relative flex flex-1 flex-col items-center justify-between overflow-hidden px-5 py-12 text-center text-[#f7efe6]">
+                <img
+                    src="/images/overlays/bg-velvet-burgundy.webp"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-95"
+                />
+                <div className="velvet-env-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+
+                <div className="relative z-10 flex flex-col items-center gap-3 pt-2">
+                    <div className="velvet-monogram-ring flex h-14 w-11 items-center justify-center rounded-full border border-[#e7d4ba]/65 text-lg tracking-wide text-[#f4e7d4]">
+                        <span className="inv-display-font">{initials}</span>
+                    </div>
+                    <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#e7d4ba]/90">
+                        {eventTypeName}
+                    </div>
+                    <h1 className="inv-display-font px-2 text-4xl leading-none text-[#fbf5ec] sm:text-5xl">
+                        {coverHeading}
+                    </h1>
+                </div>
+
+                <div className="relative z-10 my-6 w-full max-w-[308px]">
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={onOpen}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpen();
+                            }
+                        }}
+                        aria-label="Buka amplop undangan"
+                        className="velvet-env-stage cursor-pointer focus:outline-none"
+                    >
+                        <div className="velvet-env-shell">
+                            <div className={`velvet-env-letter ${envStage >= 2 ? 'velvet-env-letter-out' : ''}`}>
+                                <div className="text-[8.5px] font-medium uppercase tracking-[0.24em] text-[#851b2b]/80">
+                                    {eventTypeName}
+                                </div>
+                                <div className="inv-display-font mt-1 text-2xl leading-tight text-[#2b1016]">
+                                    {coverHeading}
+                                </div>
+                                {coverSubheading && (
+                                    <div className="mt-1 text-[10px] tracking-wide text-[#5a3b42]">
+                                        {coverSubheading}
+                                    </div>
+                                )}
+                                {guestName && (
+                                    <div className="mt-2 border-t border-[#851b2b]/15 pt-1.5 text-[9.5px] text-[#3a1f25]">
+                                        <span className="opacity-70">Kepada Yth. </span>
+                                        <strong className="font-semibold">{guestName}</strong>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="velvet-env-pocket" aria-hidden="true">
+                                <svg viewBox="0 0 320 198" className="h-full w-full" preserveAspectRatio="none">
+                                    <polygon points="0,0 160,108 0,198" fill="#efe6d7" />
+                                    <polygon points="320,0 160,108 320,198" fill="#e9decb" />
+                                    <polygon points="0,198 160,94 320,198" fill="#f7f1e6" />
+                                    <path d="M0,198 L160,94 L320,198" fill="none" stroke="#d9c8ae" strokeWidth="1" />
+                                    <path d="M10,12 Q42,46 82,22 T160,44 T238,22 T310,12" fill="none" stroke="#dfd2bc" strokeWidth="1.2" strokeDasharray="2 3" opacity="0.65" />
+                                </svg>
+                            </div>
+
+                            <div className={`velvet-env-flap ${envStage >= 1 ? 'velvet-env-flap-open' : ''}`} aria-hidden="true">
+                                <svg viewBox="0 0 320 124" className="h-full w-full drop-shadow-md" preserveAspectRatio="none">
+                                    <defs>
+                                        <pattern id="laceDots" width="12" height="12" patternUnits="userSpaceOnUse">
+                                            <circle cx="6" cy="6" r="1.4" fill="#d8c8ad" opacity="0.55" />
+                                            <circle cx="0" cy="0" r="0.8" fill="#e8dcc8" opacity="0.6" />
+                                        </pattern>
+                                    </defs>
+                                    <path d="M0,0 L320,0 L320,16 Q296,54 252,72 Q204,96 160,120 Q116,96 68,72 Q24,54 0,16 Z" fill="#fbf7f0" />
+                                    <path d="M0,0 L320,0 L320,16 Q296,54 252,72 Q204,96 160,120 Q116,96 68,72 Q24,54 0,16 Z" fill="url(#laceDots)" />
+                                    <path d="M0,16 Q24,54 68,72 Q116,96 160,120 Q204,96 252,72 Q296,54 320,16" fill="none" stroke="#d5c2a4" strokeWidth="1.5" strokeDasharray="4 3" />
+                                    <path d="M10,12 Q42,48 80,66 Q120,86 160,108 Q200,86 240,66 Q278,48 310,12" fill="none" stroke="#e4d6bf" strokeWidth="0.9" />
+                                </svg>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpen();
+                                }}
+                                aria-label="Segel lilin buka undangan"
+                                className={`velvet-wax-seal ${envStage >= 1 ? 'velvet-wax-seal-open' : ''}`}
+                            >
+                                <span className="inv-display-font text-base tracking-normal text-[#f2ded0]">{initials}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="relative z-10 pb-2">
+                    {!opened ? (
+                        <button
+                            type="button"
+                            onClick={onOpen}
+                            className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#f2e4d3]/90 transition hover:text-white"
+                        >
+                            Ketuk Amplop untuk Membuka
+                        </button>
+                    ) : (
+                        <div className="text-[10px] uppercase tracking-[0.22em] text-[#f2e4d3]/70">
+                            Gulir ke bawah
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
     if (openingVariant === 'envelope' && !coverVideoUrl) {
         return (
             <>

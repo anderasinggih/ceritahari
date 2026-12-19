@@ -45,6 +45,7 @@ export const LAYOUT_STYLES: Record<string, string> = {
 
 export const OPENING_VARIANTS: Record<string, string> = {
     envelope: 'Amplop Segel Lilin 3D (Scroll)',
+    velvet_envelope: 'Amplop Renda Velvet 3D (Wax Seal)',
     ribbon_curtain: 'Tirai Pita Satin Terbuka',
     petal_veil: 'Sampul Kelopak Bunga Halus',
     cinema_intro: 'Poster Film & Tombol Putar',
