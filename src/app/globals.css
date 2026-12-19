@@ -1637,39 +1637,69 @@ html:has(.theme-boarding) {
 .inv-slide-photo-scrim-light {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--inv-bg) 58%, transparent) 0%,
-        color-mix(in srgb, var(--inv-bg) 16%, transparent) 28%,
-        color-mix(in srgb, var(--inv-bg) 28%, transparent) 52%,
-        color-mix(in srgb, var(--inv-bg) 16%, transparent) 74%,
-        color-mix(in srgb, var(--inv-bg) 62%, transparent) 100%
-    );
+    background:
+        radial-gradient(
+            ellipse 94% 62% at 50% 50%,
+            color-mix(in srgb, var(--inv-bg) 76%, transparent) 0%,
+            color-mix(in srgb, var(--inv-bg) 44%, transparent) 58%,
+            color-mix(in srgb, var(--inv-bg) 12%, transparent) 100%
+        ),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--inv-bg) 72%, transparent) 0%,
+            color-mix(in srgb, var(--inv-bg) 28%, transparent) 28%,
+            color-mix(in srgb, var(--inv-bg) 32%, transparent) 72%,
+            color-mix(in srgb, var(--inv-bg) 74%, transparent) 100%
+        );
     pointer-events: none;
 }
 
 .inv-slide-photo-scrim-dark {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgba(10, 8, 10, 0.62) 0%,
-        rgba(10, 8, 10, 0.22) 30%,
-        rgba(10, 8, 10, 0.34) 52%,
-        rgba(10, 8, 10, 0.22) 74%,
-        rgba(10, 8, 10, 0.66) 100%
-    );
+    background:
+        radial-gradient(
+            ellipse 94% 62% at 50% 50%,
+            rgba(10, 8, 10, 0.72) 0%,
+            rgba(10, 8, 10, 0.42) 60%,
+            rgba(10, 8, 10, 0.16) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(10, 8, 10, 0.68) 0%,
+            rgba(10, 8, 10, 0.24) 28%,
+            rgba(10, 8, 10, 0.28) 72%,
+            rgba(10, 8, 10, 0.72) 100%
+        );
     pointer-events: none;
 }
 
 .inv-slide-photo-scrim-light + .inv-reveal,
 .inv-slide-photo-scrim-light ~ .relative {
-    text-shadow: 0 1px 16px color-mix(in srgb, var(--inv-bg) 85%, transparent);
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.inv-slide-photo-scrim-light ~ .relative .inv-muted {
+    color: color-mix(in srgb, var(--inv-text) 84%, transparent);
+}
+
+.inv-slide-photo-scrim-light ~ .relative :is(input, textarea, select) {
+    background-color: color-mix(in srgb, var(--inv-bg) 76%, transparent);
+    border-color: color-mix(in srgb, var(--inv-text) 24%, transparent);
+}
+
+.inv-slide-photo-scrim-dark ~ .relative :is(input, textarea, select) {
+    background-color: rgba(15, 15, 18, 0.56);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .inv-slide-photo-scrim-dark + .inv-reveal,
 .inv-slide-photo-scrim-dark ~ .relative {
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.62);
+}
+
+.inv-slide-photo-scrim-dark ~ .relative .inv-muted {
+    color: color-mix(in srgb, var(--inv-text) 86%, transparent);
 }
 
 .inv-slide-photo-scrim-light ~ .relative :is(button, a, input, textarea, select),
