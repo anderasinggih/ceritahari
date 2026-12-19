@@ -1639,9 +1639,11 @@ html:has(.theme-boarding) {
     inset: 0;
     background: linear-gradient(
         180deg,
-        color-mix(in srgb, var(--inv-bg) 82%, transparent) 0%,
-        color-mix(in srgb, var(--inv-bg) 66%, transparent) 50%,
-        color-mix(in srgb, var(--inv-bg) 86%, transparent) 100%
+        color-mix(in srgb, var(--inv-bg) 58%, transparent) 0%,
+        color-mix(in srgb, var(--inv-bg) 16%, transparent) 28%,
+        color-mix(in srgb, var(--inv-bg) 28%, transparent) 52%,
+        color-mix(in srgb, var(--inv-bg) 16%, transparent) 74%,
+        color-mix(in srgb, var(--inv-bg) 62%, transparent) 100%
     );
     pointer-events: none;
 }
@@ -1651,11 +1653,28 @@ html:has(.theme-boarding) {
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgba(10, 8, 10, 0.72) 0%,
-        rgba(10, 8, 10, 0.54) 50%,
-        rgba(10, 8, 10, 0.76) 100%
+        rgba(10, 8, 10, 0.62) 0%,
+        rgba(10, 8, 10, 0.22) 30%,
+        rgba(10, 8, 10, 0.34) 52%,
+        rgba(10, 8, 10, 0.22) 74%,
+        rgba(10, 8, 10, 0.66) 100%
     );
     pointer-events: none;
+}
+
+.inv-slide-photo-scrim-light + .inv-reveal,
+.inv-slide-photo-scrim-light ~ .relative {
+    text-shadow: 0 1px 16px color-mix(in srgb, var(--inv-bg) 85%, transparent);
+}
+
+.inv-slide-photo-scrim-dark + .inv-reveal,
+.inv-slide-photo-scrim-dark ~ .relative {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.inv-slide-photo-scrim-light ~ .relative :is(button, a, input, textarea, select),
+.inv-slide-photo-scrim-dark ~ .relative :is(button, a, input, textarea, select) {
+    text-shadow: none;
 }
 
 .inv-slide-feather-both {
