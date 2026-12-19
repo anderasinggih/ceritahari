@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { InvitationWishView, PublicInvitationViewModel } from '@/lib/demo-content';
 import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import { formatDateId } from '@/lib/format';
+import { playPageFlipSound, unlockPageFlipSound } from '@/lib/page-flip-sound';
 import {
     ALLOWED_EMOJIS,
     FRESH_LAYOUTS,
@@ -17,6 +18,7 @@ import {
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { GuestQrCard } from '@/components/ui/GuestQrCard';
 import { ThemeMap } from '@/components/ui/ThemeMap';
+import { BookFlipStage } from './BookFlipStage';
 import { CoverStage } from './CoverStage';
 import { EventDateCalendar } from './EventDateCalendar';
 import { GuestStoryCard } from './GuestStoryCard';
@@ -37,6 +39,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const [burstKey, setBurstKey] = useState('');
     const [pbMonoStrip, setPbMonoStrip] = useState(false);
     const [deckIdx, setDeckIdx] = useState(0);
+    const [bookSoundEnabled, setBookSoundEnabled] = useState(true);
 
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpName, setRsvpName] = useState(data.guestName || '');
@@ -75,6 +78,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const is3dWorld = isStage3d || isVelocity3d;
     const isSpecialCover = (SPECIAL_COVER_LAYOUTS as readonly string[]).includes(layoutStyle);
     const isSwipeOnly = layoutStyle === 'boarding_pass';
+    const isBookMode = data.theme.navigationMode === 'book';
     const hasAudio = Boolean(data.audioUrl || data.youtubeVideoId);
 
     const coverSection = data.sections.find((s) => s.sectionKey === 'cover');
@@ -174,6 +178,12 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         }
         busyRef.current = true;
         userPausedRef.current = false;
+        if (isBookMode) {
+            unlockPageFlipSound();
+            if (bookSoundEnabled) {
+                playPageFlipSound('next');
+            }
+        }
         if (data.audioUrl && audioRef.current) {
             audioRef.current.play().then(() => setPlaying(true)).catch(() => {
                 setPlaying(false);
@@ -187,7 +197,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             setOpened(true);
             busyRef.current = false;
         }, isSpecialCover ? 620 : 980);
-    }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened]);
+    }, [bookSoundEnabled, data.audioUrl, data.youtubeVideoId, isBookMode, isSpecialCover, opened]);
 
     useEffect(() => {
         if (!opened || !data.audioUrl || data.youtubeVideoId || playing || userPausedRef.current) {
@@ -515,24 +525,27 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                 <div
                     ref={contentRootRef}
-                    className={opened ? 'inv-content-root' : 'inv-full-h'}
+                    className={opened ? (isBookMode ? 'h-[100dvh] overflow-hidden' : 'inv-content-root') : 'inv-full-h'}
                 >
-                    <section className="inv-slide relative flex min-h-[100svh] min-h-[100dvh] flex-col justify-between overflow-hidden">
-                        <CoverStage
-                            data={data}
-                            coverHeading={coverHeading}
-                            coverSubheading={coverSubheading}
-                            coverBody={coverBody}
-                            eventYear={eventYear}
-                            opened={opened}
-                            envStage={envStage}
-                            onOpen={openInvitation}
-                        />
-                    </section>
+                    {(!opened || !isBookMode) && (
+                        <section className="inv-slide relative flex min-h-[100svh] min-h-[100dvh] flex-col justify-between overflow-hidden">
+                            <CoverStage
+                                data={data}
+                                coverHeading={coverHeading}
+                                coverSubheading={coverSubheading}
+                                coverBody={coverBody}
+                                eventYear={eventYear}
+                                opened={opened}
+                                envStage={envStage}
+                                onOpen={openInvitation}
+                            />
+                        </section>
+                    )}
 
-                    {opened && (
-                        <div data-content-start className="bg-[var(--inv-bg)]">
-                            {contentSections.map((section, idx) => {
+                    {opened && (() => {
+                        const rawEntries: Array<{ label: string; node: ReactNode }> = contentSections.map((section, idx) => ({
+                            label: isNewspaper && section.sectionKey === 'quote' ? 'Tajuk Rencana' : section.title,
+                            node: (() => {
                                 const c = section.contentJson || {};
                                 const slideMedia = resolveSlideMedia(c, idx);
                                 const scrimClass = isDark ? 'inv-slide-photo-scrim-dark' : 'inv-slide-photo-scrim-light';
@@ -1453,9 +1466,27 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                 }
 
                                 return null;
-                            })}
-                        </div>
-                    )}
+                            })(),
+                        }));
+                        const validEntries = rawEntries.filter((entry) => entry.node !== null);
+                        if (isBookMode) {
+                            return (
+                                <div data-content-start className="h-[100dvh] w-full overflow-hidden bg-[var(--inv-bg)]">
+                                    <BookFlipStage
+                                        pages={validEntries.map((e) => e.node)}
+                                        pageLabels={validEntries.map((e) => e.label)}
+                                        soundEnabled={bookSoundEnabled}
+                                        onToggleSound={() => setBookSoundEnabled((v) => !v)}
+                                    />
+                                </div>
+                            );
+                        }
+                        return (
+                            <div data-content-start className="bg-[var(--inv-bg)]">
+                                {validEntries.map((entry) => entry.node)}
+                            </div>
+                        );
+                    })()}
                 </div>
 
                 {lightboxUrl && (

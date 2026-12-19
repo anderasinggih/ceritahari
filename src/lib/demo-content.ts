@@ -64,6 +64,7 @@ export interface PublicInvitationViewModel {
         cardElevation: string;
         animationVariant: string;
         mapStyleVariant: string;
+        navigationMode: string;
         previewImagePath: string | null;
     };
     coverUrl: string | null;
@@ -128,6 +129,7 @@ export function buildDemoInvitation(
         cardElevation: string;
         animationVariant: string;
         mapStyleVariant: string;
+        navigationMode: string;
         previewImagePath: string | null;
     },
     eventType: { code: string; name: string },

@@ -107,6 +107,11 @@ export const MAP_STYLE_VARIANTS: Record<string, string> = {
     news: 'Peta Monokrom Koran',
 };
 
+export const NAVIGATION_MODES: Record<string, string> = {
+    scroll: 'Scroll Vertikal (Standar)',
+    book: 'Buku 3D (Geser Halaman + Suara Kertas)',
+};
+
 export const FRESH_LAYOUTS = ['retro', 'mono', 'red_black', 'rose_garden', 'forest', 'ocean', 'photobooth', 'stage_3d', 'velocity_3d'] as const;
 
 export const SPECIAL_COVER_LAYOUTS = [

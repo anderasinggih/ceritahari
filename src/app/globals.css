@@ -4215,3 +4215,140 @@ html:has(.theme-ocean) {
 .inv-lay-newspaper .inv-surface {
     background-color: color-mix(in srgb, var(--inv-surface) 92%, transparent);
 }
+
+.book-stage {
+    perspective: 1800px;
+    perspective-origin: 50% 50%;
+}
+
+.book-viewport {
+    transform-style: preserve-3d;
+}
+
+.book-leaf {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    background-color: var(--inv-bg);
+}
+
+.book-leaf-active {
+    z-index: 2;
+}
+
+.book-leaf-leaving {
+    z-index: 3;
+    pointer-events: none;
+}
+
+.book-spine {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 45%, transparent);
+}
+
+.book-leaf-shade {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.05) 40%, transparent);
+    opacity: 0;
+}
+
+.book-flip-out-next {
+    transform-origin: left center;
+    animation: bookTurnOutNext 0.62s cubic-bezier(0.42, 0.0, 0.22, 1) forwards;
+}
+
+.book-flip-out-next .book-leaf-shade {
+    animation: bookShadePulse 0.62s ease forwards;
+}
+
+.book-flip-in-next {
+    transform-origin: left center;
+    animation: bookTurnInNext 0.62s cubic-bezier(0.42, 0.0, 0.22, 1) forwards;
+}
+
+.book-flip-out-prev {
+    transform-origin: right center;
+    animation: bookTurnOutPrev 0.62s cubic-bezier(0.42, 0.0, 0.22, 1) forwards;
+}
+
+.book-flip-out-prev .book-leaf-shade {
+    animation: bookShadePulse 0.62s ease forwards;
+}
+
+.book-flip-in-prev {
+    transform-origin: right center;
+    animation: bookTurnInPrev 0.62s cubic-bezier(0.42, 0.0, 0.22, 1) forwards;
+}
+
+@keyframes bookTurnOutNext {
+    0% {
+        transform: rotateY(0deg) translateZ(0);
+        opacity: 1;
+    }
+    100% {
+        transform: rotateY(-102deg) translateZ(18px);
+        opacity: 0.18;
+    }
+}
+
+@keyframes bookTurnInNext {
+    0% {
+        transform: rotateY(18deg) scale(0.975);
+        opacity: 0.82;
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes bookTurnOutPrev {
+    0% {
+        transform: rotateY(0deg) translateZ(0);
+        opacity: 1;
+    }
+    100% {
+        transform: rotateY(102deg) translateZ(18px);
+        opacity: 0.18;
+    }
+}
+
+@keyframes bookTurnInPrev {
+    0% {
+        transform: rotateY(-18deg) scale(0.975);
+        opacity: 0.82;
+    }
+    100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes bookShadePulse {
+    0% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.65;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-flip-out-next,
+    .book-flip-in-next,
+    .book-flip-out-prev,
+    .book-flip-in-prev {
+        animation: none;
+    }
+}
+
+.book-stage .inv-reveal {
+    opacity: 1;
+    transform: none;
+}
+
+.book-stage .inv-slide {
+    min-height: 100dvh;
+}

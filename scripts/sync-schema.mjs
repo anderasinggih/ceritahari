@@ -122,6 +122,10 @@ async function main() {
             await conn.execute('ALTER TABLE guests ADD COLUMN wa_sent_at TIMESTAMP NULL AFTER rsvp_at');
         }
 
+        if (!(await columnExists(conn, 'themes', 'navigation_mode'))) {
+            await conn.execute("ALTER TABLE themes ADD COLUMN navigation_mode VARCHAR(16) NOT NULL DEFAULT 'scroll' AFTER map_style_variant");
+        }
+
         if (!(await tableExists(conn, 'photographers'))) {
             await conn.execute(`
                 CREATE TABLE photographers (

@@ -10,6 +10,7 @@ import {
     COVER_LAYOUTS,
     LAYOUT_STYLES,
     MAP_STYLE_VARIANTS,
+    NAVIGATION_MODES,
     OPENING_VARIANTS,
     OVERLAY_VARIANTS,
     RIBBON_VARIANTS,
@@ -224,7 +225,7 @@ export function ThemesManager({
     items,
     eventTypes,
 }: {
-    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; navigationMode: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
     eventTypes: Array<{ id: number; name: string }>;
 }) {
     const router = useRouter();
@@ -241,6 +242,7 @@ export function ThemesManager({
         card_elevation: 'deep',
         animation_variant: 'fade_up',
         map_style_variant: 'crimson',
+        navigation_mode: 'scroll',
         base_price: '79000',
         strike_price: '',
         photo_price: '25000',
@@ -302,6 +304,27 @@ export function ThemesManager({
                 return;
             }
             setEditingId(null);
+            router.refresh();
+        } finally {
+            setSavingId(null);
+        }
+    };
+
+    const toggleNavigationMode = async (id: number, currentMode: string) => {
+        const nextMode = currentMode === 'book' ? 'scroll' : 'book';
+        setSavingId(id);
+        setErr('');
+        try {
+            const res = await fetch('/api/admin/themes', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, navigationMode: nextMode }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setErr(data.error || 'Gagal mengubah mode tema.');
+                return;
+            }
             router.refresh();
         } finally {
             setSavingId(null);
@@ -377,6 +400,9 @@ export function ThemesManager({
                 <select value={form.map_style_variant} onChange={(e) => setForm({ ...form, map_style_variant: e.target.value })} className="ui-input ui-select">
                     {Object.entries(MAP_STYLE_VARIANTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
+                <select value={form.navigation_mode} onChange={(e) => setForm({ ...form, navigation_mode: e.target.value })} className="ui-input ui-select">
+                    {Object.entries(NAVIGATION_MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
 
                 <ImageCropperInput label="Foto Pratinjau Tema" defaultAspect="4:5" onCropped={(f) => setPreviewFile(f)} buttonLabel="Crop Foto Pratinjau" />
                 <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Simpan Tema</button>
@@ -391,7 +417,9 @@ export function ThemesManager({
                             </div>
                             <div className="min-w-0 flex-1">
                                 <div className="truncate text-sm font-semibold">{t.name}</div>
-                                <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">{t.layoutStyle}</div>
+                                <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                    {t.layoutStyle} • {t.navigationMode === 'book' ? 'Buku 3D' : 'Scroll'}
+                                </div>
                                 <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5 text-xs">
                                     {t.strikePrice && t.strikePrice > t.basePrice && (
                                         <span className="text-[11px] text-cocoa-400 line-through">{formatRupiah(t.strikePrice)}</span>
@@ -405,6 +433,9 @@ export function ThemesManager({
                                     <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline dark:text-crimson-400">Demo</a>
                                     <button type="button" onClick={() => startPriceEdit(t)} className="text-cocoa-700 underline dark:text-zinc-300">
                                         {editingId === t.id ? 'Tutup' : 'Ubah Harga'}
+                                    </button>
+                                    <button type="button" disabled={savingId === t.id} onClick={() => void toggleNavigationMode(t.id, t.navigationMode)} className="text-crimson-700 underline disabled:opacity-50 dark:text-crimson-400">
+                                        {t.navigationMode === 'book' ? 'Set Scroll' : 'Set Buku 3D'}
                                     </button>
                                     <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>
                                 </div>

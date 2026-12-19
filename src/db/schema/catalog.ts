@@ -53,6 +53,7 @@ export const themes = mysqlTable(
         cardElevation: varchar('card_elevation', { length: 32 }).notNull().default('soft'),
         animationVariant: varchar('animation_variant', { length: 32 }).notNull().default('fade_up'),
         mapStyleVariant: varchar('map_style_variant', { length: 32 }).notNull().default('crimson'),
+        navigationMode: varchar('navigation_mode', { length: 16 }).notNull().default('scroll'),
         basePrice: bigint('base_price', { mode: 'number' }).notNull().default(0),
         strikePrice: bigint('strike_price', { mode: 'number' }),
         photoPrice: bigint('photo_price', { mode: 'number' }).notNull().default(0),

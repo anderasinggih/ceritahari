@@ -232,6 +232,7 @@ export async function loadPublicInvitationView(input: {
             cardElevation: theme.cardElevation,
             animationVariant: theme.animationVariant,
             mapStyleVariant: theme.mapStyleVariant,
+            navigationMode: theme.navigationMode || 'scroll',
             previewImagePath: theme.previewImagePath,
         },
         coverUrl,

@@ -213,6 +213,7 @@ describe('Demo invitation sections separation', () => {
             cardElevation: 'deep',
             animationVariant: 'fade_up',
             mapStyleVariant: 'crimson',
+            navigationMode: 'scroll',
             previewImagePath: null,
         };
 
