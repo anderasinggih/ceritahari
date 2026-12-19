@@ -162,15 +162,51 @@ html:has(.inv-stage) body {
     --inv-display-font: var(--font-wedding-script), cursive;
 }
 
+.font-wedding-script-alt {
+    --inv-display-font: var(--font-wedding-script-alt), cursive;
+}
+
+.font-wedding-display {
+    --inv-display-font: var(--font-wedding-display), Georgia, serif;
+}
+
+.font-wedding-latin {
+    --inv-display-font: var(--font-wedding-latin), Georgia, serif;
+}
+
+.font-wedding-classic {
+    --inv-display-font: var(--font-wedding-classic), Georgia, serif;
+}
+
 .inv-stage.font-wedding-serif h1,
 .inv-stage.font-wedding-serif h2,
 .inv-stage.font-wedding-serif h3,
 .inv-stage.font-wedding-script h1,
 .inv-stage.font-wedding-script h2,
-.inv-stage.font-wedding-script h3 {
+.inv-stage.font-wedding-script h3,
+.inv-stage.font-wedding-script-alt h1,
+.inv-stage.font-wedding-script-alt h2,
+.inv-stage.font-wedding-script-alt h3,
+.inv-stage.font-wedding-display h1,
+.inv-stage.font-wedding-display h2,
+.inv-stage.font-wedding-display h3,
+.inv-stage.font-wedding-latin h1,
+.inv-stage.font-wedding-latin h2,
+.inv-stage.font-wedding-latin h3,
+.inv-stage.font-wedding-classic h1,
+.inv-stage.font-wedding-classic h2,
+.inv-stage.font-wedding-classic h3 {
     font-family: var(--inv-display-font);
     font-weight: 400;
     letter-spacing: 0.01em;
+}
+
+.inv-stage.font-wedding-latin h1,
+.inv-stage.font-wedding-latin h2,
+.inv-stage.font-wedding-latin h3 {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.92em;
 }
 
 .full-lvh {
@@ -2290,6 +2326,61 @@ html:has(.theme-ocean) {
     border-radius: 1.5rem;
     box-shadow: 0 20px 44px -24px rgba(10, 126, 164, 0.38);
     background-image: linear-gradient(180deg, rgba(223, 240, 248, 0.42) 0, transparent 72px);
+}
+
+.inv-lay-spotify .inv-surface {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    box-shadow: none;
+    backdrop-filter: blur(6px);
+}
+
+.inv-lay-spotify .inv-accent-btn {
+    background-color: #1db954;
+    color: #08150c;
+}
+
+.inv-lay-netflix .inv-surface {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.5rem;
+    box-shadow: none;
+}
+
+.inv-lay-netflix .inv-accent-btn {
+    background-color: #e50914;
+    color: #ffffff;
+}
+
+.inv-lay-boarding_pass .inv-surface {
+    background-color: color-mix(in srgb, var(--inv-surface) 96%, transparent);
+    border: 1px solid var(--inv-border);
+    border-radius: 1rem;
+    box-shadow: 0 10px 28px -20px rgba(20, 34, 56, 0.35);
+}
+
+.inv-lay-newspaper .inv-surface {
+    border-radius: 0;
+}
+
+.inv-lay-photobooth .inv-surface {
+    background-color: #ffffff;
+    border: 1px solid #18181b;
+    border-radius: 0.2rem;
+    box-shadow: 4px 4px 0 rgba(24, 24, 27, 0.12);
+}
+
+.inv-lay-stage_3d .inv-surface,
+.inv-lay-velocity_3d .inv-surface {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55);
+}
+
+.inv-lay-spotify .inv-stage,
+.inv-lay-spotify.inv-stage {
+    background-image: radial-gradient(circle at top, rgba(29, 185, 84, 0.18), transparent 42%);
 }
 
 .decor-layer {

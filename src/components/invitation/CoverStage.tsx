@@ -610,39 +610,78 @@ export function CoverStage({
     }
 
     if (layoutStyle === 'spotify') {
+        const tracks = [
+            'Cerita Kita Mulai',
+            'Janji Hari Ini',
+            'Menuju Hari Bahagia',
+        ];
         return (
-            <div className="relative z-10 flex flex-1 flex-col justify-between px-6 py-10">
-                <div className="flex items-center justify-between text-xs inv-muted">
-                    <span>Memutar Playlist</span>
-                    <span>{eventTypeName}</span>
+            <div className="relative z-10 flex flex-1 flex-col justify-between overflow-hidden px-6 py-8">
+                <div className="pointer-events-none absolute -right-16 -top-10 h-52 w-52 rounded-full bg-[#1db954]/25 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-10 -left-10 h-44 w-44 rounded-full bg-[#1db954]/15 blur-3xl" />
+                <div className="relative flex items-center justify-between text-[11px] font-medium text-white/70">
+                    <span className="inline-flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-[#1db954]" />
+                        <span>Wedding Wrapped</span>
+                    </span>
+                    <span className="tabular-nums">{eventYear}</span>
                 </div>
-                <div className="my-auto py-6 text-center">
-                    <div className="mx-auto aspect-square w-64 overflow-hidden rounded-2xl shadow-2xl">
+
+                <div className="relative my-auto py-5">
+                    <div className="mx-auto aspect-square w-[78%] overflow-hidden rounded-[1.25rem] shadow-[0_28px_60px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/10">
                         <CoverMedia url={coverUrl} video={coverVideoUrl} alt={data.title} className="h-full w-full object-cover" />
                     </div>
-                    <h1 className="mt-6 text-3xl font-bold tracking-tight">{coverHeading}</h1>
-                    {coverSubheading && <p className="inv-muted mt-1 text-xs">{coverSubheading}</p>}
-                    <div className="mt-5 flex items-center justify-center gap-1.5">
-                        <span className="eq-bar h-3" />
-                        <span className="eq-bar h-5" />
-                        <span className="eq-bar h-4" />
-                        <span className="eq-bar h-6" />
-                        <span className="eq-bar h-3" />
+                    <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1db954]">Our Love Story</p>
+                    <h1 className="mt-2 text-[2rem] font-bold leading-[1.05] tracking-tight text-white">{coverHeading}</h1>
+                    {coverSubheading && <p className="mt-2 text-xs text-white/70">{coverSubheading}</p>}
+
+                    <div className="mt-5 rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+                            <span>Top tracks</span>
+                        </div>
+                        <div className="mt-2 space-y-2">
+                            {tracks.map((track, idx) => (
+                                <div key={track} className={`flex items-center gap-3 rounded-xl px-2.5 py-2 ${idx === 0 ? 'bg-white/[0.08]' : ''}`}>
+                                    <span className={`w-3 text-[10px] tabular-nums ${idx === 0 ? 'text-[#1db954]' : 'text-white/45'}`}>{idx + 1}</span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className={`truncate text-xs font-medium ${idx === 0 ? 'text-white' : 'text-white/75'}`}>{track}</div>
+                                        <div className="truncate text-[10px] text-white/45">{coverHeading}</div>
+                                    </div>
+                                    {idx === 0 ? (
+                                        <div className="flex h-4 items-end gap-0.5">
+                                            <span className="eq-bar h-2" />
+                                            <span className="eq-bar h-4" />
+                                            <span className="eq-bar h-3" />
+                                        </div>
+                                    ) : (
+                                        <span className="text-[10px] text-white/35">3:0{idx + 2}</span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
                     </div>
+
                     {guestName && (
-                        <div className="inv-surface mt-5 rounded-xl px-4 py-3 text-xs">
-                            <span className="inv-muted">Didedikasikan untuk </span>
-                            <strong>{guestName}</strong>
+                        <div className="mt-4 flex items-center gap-3 rounded-xl px-1 text-xs">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1db954] text-[11px] font-bold text-[#08150c]">
+                                {guestName.trim().charAt(0).toUpperCase() || 'T'}
+                            </div>
+                            <div className="min-w-0">
+                                <div className="text-[10px] text-white/50">Untuk kamu</div>
+                                <div className="truncate font-medium text-white/90">{guestName}</div>
+                            </div>
                         </div>
                     )}
                 </div>
-                <div>
+
+                <div className="relative">
                     {!opened ? (
-                        <button type="button" onClick={onOpen} className="inv-accent-btn w-full rounded-full py-3.5 text-sm font-semibold">
-                            Putar &amp; Buka
+                        <button type="button" onClick={onOpen} className="inv-accent-btn flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold">
+                            <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                            Putar Cerita Kami
                         </button>
                     ) : (
-                        <div className="inv-muted text-center text-xs">Gulir ke bawah</div>
+                        <div className="text-center text-xs text-white/60">Gulir ke bawah</div>
                     )}
                 </div>
             </div>

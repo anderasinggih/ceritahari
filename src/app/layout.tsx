@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Pinyon_Script, Poppins } from 'next/font/google';
+import { Cinzel, Cormorant_Garamond, DM_Serif_Display, Great_Vibes, Pinyon_Script, Playfair_Display, Poppins } from 'next/font/google';
 import { PwaRegistrar } from '@/components/ui/PwaRegistrar';
 import './globals.css';
 
@@ -21,6 +21,34 @@ const weddingScript = Pinyon_Script({
     subsets: ['latin'],
     weight: ['400'],
     variable: '--font-wedding-script',
+    display: 'swap',
+});
+
+const weddingScriptAlt = Great_Vibes({
+    subsets: ['latin'],
+    weight: ['400'],
+    variable: '--font-wedding-script-alt',
+    display: 'swap',
+});
+
+const weddingDisplay = Playfair_Display({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-wedding-display',
+    display: 'swap',
+});
+
+const weddingLatin = Cinzel({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-wedding-latin',
+    display: 'swap',
+});
+
+const weddingClassic = DM_Serif_Display({
+    subsets: ['latin'],
+    weight: ['400'],
+    variable: '--font-wedding-classic',
     display: 'swap',
 });
 
@@ -60,7 +88,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="id" className={`${poppins.variable} ${weddingSerif.variable} ${weddingScript.variable}`} suppressHydrationWarning>
+        <html lang="id" className={`${poppins.variable} ${weddingSerif.variable} ${weddingScript.variable} ${weddingScriptAlt.variable} ${weddingDisplay.variable} ${weddingLatin.variable} ${weddingClassic.variable}`} suppressHydrationWarning>
             <body className="full-lvh font-sans antialiased selection:bg-crimson-700 selection:text-white">
                 <PwaRegistrar />
                 {children}
