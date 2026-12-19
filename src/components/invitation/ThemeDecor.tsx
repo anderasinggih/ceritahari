@@ -21,9 +21,24 @@ export function ThemeDecor({
         overlayVariant === 'floral_white_gold' ||
         (overlayVariant !== 'none' &&
             (styleToken === 'theme-ivory-silk' ||
-                styleToken === 'theme-editorial-ivory' ||
-                styleToken === 'theme-rose-garden' ||
-                styleToken === 'theme-dusty-rose'));
+                styleToken === 'theme-editorial-ivory'));
+
+    const showDustyRose =
+        overlayVariant === 'floral_dusty_rose' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-dusty-rose' || layoutStyle === 'rose_garden'));
+
+    const showBotanicalSage =
+        overlayVariant === 'floral_botanical_sage' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-botanical-sage' || layoutStyle === 'forest' || layoutStyle === 'tasyakuran'));
+
+    const showTerracotta =
+        overlayVariant === 'floral_terracotta' ||
+        (overlayVariant !== 'none' &&
+            (styleToken === 'theme-terracotta-dusk' || layoutStyle === 'retro'));
+
+    const showGunungan = overlayVariant === 'ornament_gunungan';
 
     const showBurgundyFloral =
         overlayVariant === 'floral_burgundy' ||
@@ -59,6 +74,16 @@ export function ThemeDecor({
                 </div>
             )}
 
+            {opened && showGunungan && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/ornament-gunungan.webp"
+                        alt=""
+                        className="couture-gunungan"
+                    />
+                </div>
+            )}
+
             {opened && showBurgundyFloral && (
                 <div className="decor-layer" aria-hidden="true">
                     <img
@@ -78,6 +103,51 @@ export function ThemeDecor({
                     />
                     <img
                         src="/images/overlays/floral-white-gold.webp"
+                        alt=""
+                        className="couture-corner-tl"
+                    />
+                </div>
+            )}
+
+            {opened && showDustyRose && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-dusty-rose.webp"
+                        alt=""
+                        className="couture-corner-br"
+                    />
+                    <img
+                        src="/images/overlays/floral-dusty-rose.webp"
+                        alt=""
+                        className="couture-corner-tl"
+                    />
+                </div>
+            )}
+
+            {opened && showBotanicalSage && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-botanical-sage.webp"
+                        alt=""
+                        className="couture-porcelain-bl"
+                    />
+                    <img
+                        src="/images/overlays/floral-botanical-sage.webp"
+                        alt=""
+                        className="couture-porcelain-tr"
+                    />
+                </div>
+            )}
+
+            {opened && showTerracotta && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/floral-terracotta.webp"
+                        alt=""
+                        className="couture-corner-br"
+                    />
+                    <img
+                        src="/images/overlays/floral-terracotta.webp"
                         alt=""
                         className="couture-corner-tl"
                     />

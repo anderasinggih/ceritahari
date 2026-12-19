@@ -1822,6 +1822,20 @@ html:has(.theme-boarding) {
     50% { transform: rotate(181.8deg) translate3d(3px, 3px, 0); }
 }
 
+.couture-gunungan {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    width: min(68vw, 280px);
+    height: auto;
+    transform-origin: bottom center;
+    transform: translateX(-50%) scale(1);
+    mix-blend-mode: multiply;
+    opacity: 0.28;
+    pointer-events: none;
+    animation: coutureGarlandBreathe 12s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .couture-chandelier,
     .couture-garland-bottom,
@@ -1829,7 +1843,8 @@ html:has(.theme-boarding) {
     .couture-corner-tl,
     .couture-porcelain-bl,
     .couture-porcelain-tr,
-    .couture-mono-top {
+    .couture-mono-top,
+    .couture-gunungan {
         animation: none;
     }
 }
@@ -2270,11 +2285,11 @@ html:has(.theme-boarding) {
 .petal-piece {
     position: absolute;
     top: -10%;
-    width: 12px;
-    height: 18px;
-    border-radius: 70% 30% 70% 30%;
-    background-color: var(--inv-accent, #851b2b);
-    opacity: 0.22;
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    background: url('/images/overlays/petal-rose-single.webp') center / contain no-repeat;
+    opacity: 0.8;
     animation: petalDrift 12s linear infinite;
 }
 
@@ -2912,11 +2927,11 @@ html:has(.theme-ocean) {
 .rose-petal {
     position: absolute;
     top: -30px;
-    width: 14px;
-    height: 18px;
-    border-radius: 80% 0 80% 0;
-    background: radial-gradient(circle at 30% 30%, #f7a5b8, var(--inv-accent));
-    opacity: 0.85;
+    width: 26px;
+    height: 26px;
+    border-radius: 0;
+    background: url('/images/overlays/petal-rose-single.webp') center / contain no-repeat;
+    opacity: 0.86;
     animation: petalFall 13s linear infinite;
 }
 

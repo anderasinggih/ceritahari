@@ -139,6 +139,31 @@ async function main() {
         960,
         80,
     );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'wedding_corner_floral_ornament_1797692613543.jpg'),
+        path.join(OUT_DIR, 'floral-dusty-rose.webp'),
+        560,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'wedding_botanical_corner_bl_1797692613871.jpg'),
+        path.join(OUT_DIR, 'floral-botanical-sage.webp'),
+        560,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'boho_corner_floral_br_1797692615631.jpg'),
+        path.join(OUT_DIR, 'floral-terracotta.webp'),
+        560,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'gunungan_wayang_filigree_1797692612637.jpg'),
+        path.join(OUT_DIR, 'ornament-gunungan.webp'),
+        520,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'blush_crimson_rose_petal_1797692628824.jpg'),
+        path.join(OUT_DIR, 'petal-rose-single.webp'),
+        120,
+    );
 }
 
 main().catch((err) => {
