@@ -107,3 +107,38 @@ export function buildIcsContent(input: CalendarEventInput): string {
         '',
     ].join('\r\n');
 }
+
+export interface MonthCalendarData {
+    year: number;
+    monthIndex: number;
+    monthLabel: string;
+    eventDay: number;
+    leadingEmpty: number;
+    days: number[];
+}
+
+export function buildMonthGrid(dateStr: string): MonthCalendarData | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr.trim());
+    if (!match) {
+        return null;
+    }
+    const year = Number(match[1]);
+    const monthIndex = Number(match[2]) - 1;
+    const eventDay = Number(match[3]);
+    if (monthIndex < 0 || monthIndex > 11 || eventDay < 1 || eventDay > 31) {
+        return null;
+    }
+    const first = new Date(Date.UTC(year, monthIndex, 1));
+    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    if (eventDay > daysInMonth) {
+        return null;
+    }
+    const leadingEmpty = (first.getUTCDay() + 6) % 7;
+    const monthLabel = new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+    }).format(first);
+    const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+    return { year, monthIndex, monthLabel, eventDay, leadingEmpty, days };
+}

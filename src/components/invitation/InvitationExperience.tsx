@@ -18,6 +18,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { GuestQrCard } from '@/components/ui/GuestQrCard';
 import { ThemeMap } from '@/components/ui/ThemeMap';
 import { CoverStage } from './CoverStage';
+import { EventDateCalendar } from './EventDateCalendar';
 import { GuestStoryCard } from './GuestStoryCard';
 import { GallerySlideshow, SlidePhotoBackdrop, type SlideTransitionMode } from './SlidePhotoBackdrop';
 import { ThemeDecor } from './ThemeDecor';
@@ -765,6 +766,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                             <div className="inv-muted text-[10px] font-bold uppercase tracking-widest">Pengumuman Jadwal</div>
                                                             <h2 className="mt-0.5 text-xl font-bold uppercase">{c.heading || section.title}</h2>
                                                         </div>
+                                                        <div className="pt-3">
+                                                            <EventDateCalendar eventDate={data.events[0]?.eventDate || data.eventDate} layoutStyle={layoutStyle} />
+                                                        </div>
                                                         <div className="divide-y divide-black">
                                                             {data.events.map((ev) => (
                                                                 <article key={ev.id} className="space-y-2.5 py-4 first:pt-3 last:pb-1">
@@ -838,6 +842,9 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                 <div data-reveal="1" className="inv-surface inv-reveal rounded-2xl px-5 py-4 text-center shadow-sm">
                                                     <div className="inv-accent-text text-xs font-semibold">{section.title}</div>
                                                     {c.heading && <h2 className="mt-1 text-xl font-semibold tracking-tight">{c.heading}</h2>}
+                                                </div>
+                                                <div data-reveal="1" className="inv-reveal">
+                                                    <EventDateCalendar eventDate={data.events[0]?.eventDate || data.eventDate} layoutStyle={layoutStyle} />
                                                 </div>
                                                 {data.events.map((ev, eIdx) => (
                                                     <div key={ev.id} data-reveal="1" className={`${elevClass} inv-surface inv-reveal ${eIdx > 0 ? 'inv-reveal-d1' : ''} space-y-3 rounded-2xl p-5`}>

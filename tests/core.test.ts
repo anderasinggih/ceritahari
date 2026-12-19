@@ -15,7 +15,7 @@ import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
 import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
-import { buildGoogleCalendarUrl, buildIcsContent } from '@/lib/calendar';
+import { buildGoogleCalendarUrl, buildIcsContent, buildMonthGrid } from '@/lib/calendar';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -250,5 +250,16 @@ describe('Calendar reminder builder (.ics & Google Calendar)', () => {
         expect(ics).toContain('TRIGGER:-P1D');
         expect(ics).toContain('Gedung Merdeka\\, Bandung');
         expect(ics).toContain('END:VCALENDAR');
+    });
+
+    it('builds monthly calendar grid starting Monday with highlighted event day', () => {
+        const grid = buildMonthGrid('2026-12-25');
+        expect(grid).not.toBeNull();
+        expect(grid?.year).toBe(2026);
+        expect(grid?.monthIndex).toBe(11);
+        expect(grid?.eventDay).toBe(25);
+        expect(grid?.days.length).toBe(31);
+        expect(grid?.leadingEmpty).toBe(1);
+        expect(buildMonthGrid('invalid')).toBeNull();
     });
 });
