@@ -17,29 +17,36 @@ export interface HeroSlide {
     priceLabel: string;
 }
 
+const ORDER_STEP_DURATIONS = [2800, 3600, 3100, 3400];
+const THEME_DURATION_MS = 2300;
+const AUTO_THEME_COUNT = 3;
+
 export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
     const reduceMotion = useReducedMotion();
     const [mode, setMode] = useState<'theme' | 'order'>('theme');
     const [activeSlide, setActiveSlide] = useState(0);
     const [orderStep, setOrderStep] = useState(0);
-    const [paused, setPaused] = useState(false);
+    const [hoverPaused, setHoverPaused] = useState(false);
 
     const safeSlides = slides.length > 0 ? slides : [];
     const current = safeSlides[activeSlide] ?? safeSlides[0];
+    const autoCycleSlides = safeSlides.slice(0, Math.min(AUTO_THEME_COUNT, safeSlides.length));
+    const currentOrderDuration = ORDER_STEP_DURATIONS[orderStep] ?? 3000;
 
     useEffect(() => {
-        if (paused || safeSlides.length === 0) {
+        if (hoverPaused || safeSlides.length === 0) {
             return;
         }
         if (mode === 'theme') {
+            const limit = Math.max(autoCycleSlides.length - 1, 0);
             const id = window.setTimeout(() => {
-                if (activeSlide < safeSlides.length - 1) {
+                if (activeSlide < limit) {
                     setActiveSlide((prev) => prev + 1);
                 } else {
                     setMode('order');
                     setOrderStep(0);
                 }
-            }, 3000);
+            }, THEME_DURATION_MS);
             return () => window.clearTimeout(id);
         }
         const id = window.setTimeout(() => {
@@ -49,17 +56,15 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                 setMode('theme');
                 setActiveSlide(0);
             }
-        }, 2600);
+        }, currentOrderDuration);
         return () => window.clearTimeout(id);
-    }, [activeSlide, mode, orderStep, paused, safeSlides.length]);
+    }, [activeSlide, autoCycleSlides.length, currentOrderDuration, hoverPaused, mode, orderStep, safeSlides.length]);
 
     return (
         <div
             className="phone-ip18-stage relative mx-auto w-full max-w-[268px] sm:max-w-[292px] lg:col-span-5"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={() => setPaused(true)}
-            onTouchEnd={() => setPaused(false)}
+            onMouseEnter={() => setHoverPaused(true)}
+            onMouseLeave={() => setHoverPaused(false)}
         >
             <div className="mb-4 flex justify-center">
                 <div className="inline-flex rounded-full border border-cream-300 bg-white p-1 shadow-sm">
@@ -180,9 +185,8 @@ export function HeroPhoneMockup({ slides }: { slides: HeroSlide[] }) {
                                 >
                                     <HeroOrderMotion
                                         step={orderStep}
-                                        sampleThemeName={current?.label || 'Pita Merah'}
-                                        samplePriceLabel={current?.priceLabel || 'Harga terjangkau'}
-                                        sampleDemoUrl={current?.url || '#tema'}
+                                        durationMs={currentOrderDuration}
+                                        slides={safeSlides}
                                     />
                                 </motion.div>
                             )}
