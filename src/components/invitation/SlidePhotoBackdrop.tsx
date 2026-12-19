@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { InvitationGalleryView } from '@/lib/demo-content';
 
 export type SlideTransitionMode = 'fade' | 'zoom' | 'pan_left' | 'pan_right';
@@ -32,17 +32,34 @@ export function SlidePhotoBackdrop({
     intervalMs = 5200,
 }: SlidePhotoBackdropProps) {
     const [activeIdx, setActiveIdx] = useState(0);
+    const [inView, setInView] = useState(false);
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const total = photos.length;
 
     useEffect(() => {
-        if (total <= 1) {
+        const el = containerRef.current;
+        if (!el || total <= 1) {
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                setInView(entries.some((entry) => entry.isIntersecting));
+            },
+            { rootMargin: '200px 0px' },
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [total]);
+
+    useEffect(() => {
+        if (total <= 1 || !inView) {
             return;
         }
         const id = window.setInterval(() => {
             setActiveIdx((prev) => (prev + 1) % total);
         }, intervalMs);
         return () => window.clearInterval(id);
-    }, [intervalMs, total]);
+    }, [inView, intervalMs, total]);
 
     if (total === 0) {
         return null;
@@ -53,7 +70,7 @@ export function SlidePhotoBackdrop({
 
     return (
         <>
-            <div className={`pointer-events-none absolute inset-0 overflow-hidden ${depthClass}`} aria-hidden="true">
+            <div ref={containerRef} className={`pointer-events-none absolute inset-0 overflow-hidden ${depthClass}`} aria-hidden="true">
                 {photos.map((src, idx) => {
                     const isActive = idx === safeIdx;
                     return (

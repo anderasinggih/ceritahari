@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Share2 } from 'lucide-react';
 
 interface GuestStoryCardProps {
@@ -22,6 +22,7 @@ export function GuestStoryCard({
     const [failed, setFailed] = useState(false);
     const [sharing, setSharing] = useState(false);
     const [hint, setHint] = useState('');
+    const imgRef = useRef<HTMLImageElement | null>(null);
 
     const imageUrl = useMemo(() => {
         const params = new URLSearchParams();
@@ -39,6 +40,14 @@ export function GuestStoryCard({
         }
         return `/api/story-card?${params.toString()}`;
     }, [slug, isDemo, guestToken, guestName, sessionLabel]);
+
+    useEffect(() => {
+        const el = imgRef.current;
+        if (el && el.complete && el.naturalWidth > 0) {
+            setLoaded(true);
+            setFailed(false);
+        }
+    }, [imageUrl]);
 
     const fileName = useMemo(() => {
         const cleanSlug = slug.replace(/[^a-z0-9-]+/gi, '-').toLowerCase() || 'undangan';
@@ -104,6 +113,7 @@ export function GuestStoryCard({
                     </div>
                 ) : (
                     <img
+                        ref={imgRef}
                         src={imageUrl}
                         alt={`Kartu Story ${guestName}`}
                         onLoad={() => setLoaded(true)}
