@@ -561,7 +561,11 @@ export function CoverStage({
         : 'pointer-events-none absolute inset-0 z-0 overflow-hidden';
 
     if (layoutStyle === 'netflix') {
-        const reel = data.slidePhotoPool;
+        const reel = data.slidePhotoPool.length > 0
+            ? data.slidePhotoPool
+            : coverUrl
+              ? [coverUrl]
+              : [];
         const netflixCoverClass = !opened
             ? `${coverLayerClass} inv-netflix-cover inv-netflix-cover-fixed`
             : `${coverLayerClass} inv-netflix-cover`;
@@ -572,6 +576,13 @@ export function CoverStage({
                         <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover">
                             <source src={coverVideoUrl} />
                         </video>
+                    ) : reel.length === 1 ? (
+                        <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-single" />
+                    ) : reel.length === 2 ? (
+                        <>
+                            <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-duo cinema-reel-duo-1" />
+                            <img src={reel[1]} alt="" aria-hidden="true" className="cinema-reel-duo cinema-reel-duo-2" />
+                        </>
                     ) : (
                         <>
                             {reel[0] && <img src={reel[0]} alt="" aria-hidden="true" className="cinema-reel-slide cinema-reel-1" />}
@@ -581,7 +592,7 @@ export function CoverStage({
                     )}
                     <div className="inv-cover-scrim absolute inset-0" />
                 </div>
-                <div className="safe-py-stage relative z-10 flex flex-1 flex-col justify-between px-6 text-white">
+                <div className="safe-py-stage relative z-10 flex min-h-[100dvh] flex-1 flex-col justify-between px-6 text-white">
                     <div className="flex items-center justify-between">
                         <span className="text-lg font-bold tracking-tight text-[#e50914]">NIKAHFLIX</span>
                         <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-medium">HD</span>

@@ -33,6 +33,31 @@ export function ThemeDecor({
                         <path d="M4 18 C22 18, 36 32, 36 58" strokeWidth="1.6" strokeLinecap="round" />
                         <path d="M18 4 C20 22, 34 36, 60 36" strokeWidth="1.4" strokeLinecap="round" />
                     </svg>
+                    <span className="soft-mote soft-mote-1" />
+                    <span className="soft-mote soft-mote-2" />
+                    <span className="soft-mote soft-mote-3" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'netflix' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="cinema-vignette" />
+                    <span className="cinema-sheen" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'spotify' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <span className="spotify-ambient-orb" />
+                </div>
+            )}
+
+            {opened && layoutStyle === 'boarding_pass' && (
+                <div className="decor-layer" aria-hidden="true">
+                    <svg className="flight-arc-decor" viewBox="0 0 400 800" fill="none" preserveAspectRatio="none">
+                        <path d="M-20 120 Q 210 260 420 90" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 8" opacity="0.2" />
+                        <path d="M-20 680 Q 190 540 420 710" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 8" opacity="0.16" />
+                    </svg>
                 </div>
             )}
 

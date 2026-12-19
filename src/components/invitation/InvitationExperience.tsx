@@ -383,7 +383,10 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                     >
                                         {opened ? 'Sampul' : 'Buka'}
                                     </button>
-                                    <Link href="/register" className="rounded-full bg-crimson-700 px-2.5 py-0.5 font-medium text-white">
+                                    <Link
+                                        href={`/register?next=${encodeURIComponent(`/invitations/create?theme=${data.theme.slug}`)}`}
+                                        className="rounded-full bg-crimson-700 px-2.5 py-0.5 font-medium text-white"
+                                    >
                                         Pakai
                                     </Link>
                                     <Link href="/" className="underline">

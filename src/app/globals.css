@@ -128,6 +128,7 @@ html:has(.inv-stage) body {
     position: relative;
     min-height: 100vh;
     min-height: 100svh;
+    min-height: 100dvh;
     overflow-x: clip;
     background-color: var(--inv-bg);
     isolation: isolate;
@@ -142,7 +143,7 @@ html:has(.inv-stage) body {
 }
 
 .inv-netflix-cover {
-    background-color: var(--inv-bg);
+    background-color: #0d0d0d;
 }
 
 .inv-netflix-cover-fixed {
@@ -150,6 +151,9 @@ html:has(.inv-stage) body {
     inset: 0;
     right: 0;
     left: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
     max-width: none;
     margin-inline: 0;
 }
@@ -1290,6 +1294,7 @@ html:has(.theme-boarding) {
 .inv-slide {
     min-height: 100vh;
     min-height: 100svh;
+    min-height: 100dvh;
     background-color: var(--inv-bg);
 }
 
@@ -1738,9 +1743,159 @@ html:has(.theme-boarding) {
     animation: cinemaKenBurns 15s ease-in-out infinite;
 }
 
+.cinema-reel-single {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    opacity: 1;
+    animation: cinemaSingleDrift 18s ease-in-out infinite alternate;
+}
+
+.cinema-reel-duo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: cinemaDuoFade 12s ease-in-out infinite;
+}
+
+.cinema-reel-duo-1 { animation-delay: 0s; }
+.cinema-reel-duo-2 { animation-delay: 6s; }
+
 .cinema-reel-1 { animation-delay: 0s; }
 .cinema-reel-2 { animation-delay: 5s; }
 .cinema-reel-3 { animation-delay: 10s; }
+
+@keyframes cinemaSingleDrift {
+    0% {
+        transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+    }
+}
+
+@keyframes cinemaDuoFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.03);
+    }
+    12% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.09);
+    }
+    62% {
+        opacity: 0;
+        transform: scale(1.11);
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.soft-mote {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--inv-accent);
+    opacity: 0.16;
+    animation: moteFloat 11s ease-in-out infinite;
+}
+
+.soft-mote-1 {
+    top: 22%;
+    left: 12%;
+    animation-delay: 0s;
+}
+
+.soft-mote-2 {
+    top: 58%;
+    right: 14%;
+    width: 6px;
+    height: 6px;
+    animation-delay: 3.5s;
+}
+
+.soft-mote-3 {
+    bottom: 24%;
+    left: 22%;
+    width: 5px;
+    height: 5px;
+    animation-delay: 6.5s;
+}
+
+@keyframes moteFloat {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.12;
+    }
+    50% {
+        transform: translate3d(8px, -18px, 0);
+        opacity: 0.28;
+    }
+}
+
+.cinema-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.48) 100%);
+}
+
+.cinema-sheen {
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(120deg, transparent 42%, rgba(229, 9, 20, 0.08) 50%, transparent 58%);
+    animation: cinemaSheenMove 14s ease-in-out infinite;
+}
+
+@keyframes cinemaSheenMove {
+    0%, 100% {
+        transform: translate3d(-18%, 0, 0);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translate3d(18%, 0, 0);
+        opacity: 0.6;
+    }
+}
+
+.spotify-ambient-orb {
+    position: absolute;
+    top: 12%;
+    right: -18%;
+    width: 240px;
+    height: 240px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(29, 185, 84, 0.2) 0%, transparent 70%);
+    animation: spotifyOrbPulse 8s ease-in-out infinite;
+}
+
+@keyframes spotifyOrbPulse {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.45;
+    }
+    50% {
+        transform: scale(1.12);
+        opacity: 0.78;
+    }
+}
+
+.flight-arc-decor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--inv-accent);
+}
 
 .ticket-tear {
     position: relative;
