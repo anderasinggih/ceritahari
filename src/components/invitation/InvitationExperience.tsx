@@ -61,6 +61,7 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const busyRef = useRef(false);
     const armedRef = useRef(false);
     const touchStartYRef = useRef(0);
+    const userPausedRef = useRef(false);
 
     const isDark = isDarkStyle(data.theme.styleToken);
     const elevClass = elevationClass(data.theme.cardElevation);
@@ -172,8 +173,11 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             return;
         }
         busyRef.current = true;
+        userPausedRef.current = false;
         if (data.audioUrl && audioRef.current) {
-            audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
+            audioRef.current.play().then(() => setPlaying(true)).catch(() => {
+                setPlaying(false);
+            });
         } else if (data.youtubeVideoId) {
             setPlaying(true);
         }
@@ -185,17 +189,43 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
         }, isSpecialCover ? 620 : 980);
     }, [data.audioUrl, data.youtubeVideoId, isSpecialCover, opened]);
 
+    useEffect(() => {
+        if (!opened || !data.audioUrl || data.youtubeVideoId || playing || userPausedRef.current) {
+            return;
+        }
+        const unlock = () => {
+            const el = audioRef.current;
+            if (!el || userPausedRef.current) {
+                return;
+            }
+            el.play()
+                .then(() => setPlaying(true))
+                .catch(() => {});
+        };
+        window.addEventListener('touchend', unlock, { once: true, passive: true });
+        window.addEventListener('click', unlock, { once: true });
+        return () => {
+            window.removeEventListener('touchend', unlock);
+            window.removeEventListener('click', unlock);
+        };
+    }, [opened, data.audioUrl, data.youtubeVideoId, playing]);
+
     const toggleAudio = () => {
         if (data.youtubeVideoId) {
-            setPlaying((p) => !p);
+            setPlaying((p) => {
+                userPausedRef.current = p;
+                return !p;
+            });
             return;
         }
         const el = audioRef.current;
         if (!el) return;
         if (playing) {
+            userPausedRef.current = true;
             el.pause();
             setPlaying(false);
         } else {
+            userPausedRef.current = false;
             el.play().then(() => setPlaying(true)).catch(() => {});
         }
     };
@@ -448,7 +478,14 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                 )}
 
                 {data.audioUrl && !data.youtubeVideoId && (
-                    <audio ref={audioRef} loop preload="none">
+                    <audio
+                        ref={audioRef}
+                        loop
+                        preload="auto"
+                        playsInline
+                        onPlay={() => setPlaying(true)}
+                        onPause={() => setPlaying(false)}
+                    >
                         <source src={data.audioUrl} />
                     </audio>
                 )}
