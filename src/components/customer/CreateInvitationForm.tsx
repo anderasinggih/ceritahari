@@ -3,11 +3,27 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { formatRupiah, slugify } from '@/lib/format';
+import { ThemeCoverArt } from '@/components/landing/ThemeCoverArt';
 
 interface CreateInvitationFormProps {
     initialThemeSlug?: string | null;
     eventTypes: Array<{ id: number; name: string }>;
-    themes: Array<{ id: number; name: string; slug: string; eventTypeId: number | null; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    themes: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        eventTypeId: number | null;
+        styleToken: string;
+        layoutStyle: string;
+        basePrice: number;
+        strikePrice: number | null;
+        photoPrice: number;
+        videoPrice: number;
+        previewUrl: string | null;
+        previewTitle: string;
+        previewSubtitle: string;
+        previewBadge: string;
+    }>;
 }
 
 export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: CreateInvitationFormProps) {
@@ -124,14 +140,14 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
                             key={t.id}
                             type="button"
                             onClick={() => setThemeId(t.id)}
-                            className={`overflow-hidden rounded-xl border text-left transition ${
+                            className={`${t.styleToken} overflow-hidden rounded-xl border text-left transition ${
                                 themeId === t.id
                                     ? 'border-crimson-700 ring-2 ring-crimson-700'
                                     : 'border-cream-300 dark:border-zinc-800'
                             }`}
                         >
-                            <div className="aspect-[4/5] w-full overflow-hidden bg-cream-200 dark:bg-zinc-900">
-                                {t.previewUrl && <img src={t.previewUrl} alt={t.name} loading="lazy" className="h-full w-full object-cover" />}
+                            <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream-200 dark:bg-zinc-900">
+                                <ThemeCoverArt theme={t} />
                             </div>
                             <div className="p-2.5">
                                 <div className="truncate text-xs font-semibold">{t.name}</div>

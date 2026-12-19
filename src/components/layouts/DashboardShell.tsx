@@ -446,15 +446,15 @@ export function DashboardShell({
             </AnimatePresence>
 
             {!isEditorRoute && (
-                <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-2rem),360px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-[1.75rem] border border-cream-300/90 bg-white/96 p-1.5 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.24)] backdrop-blur-md lg:hidden dark:border-zinc-700/80 dark:bg-[#1a1a20]/96">
+                <nav className="safe-bottom-dock fixed left-1/2 z-40 grid w-[min(calc(100%-1.5rem),380px)] -translate-x-1/2 grid-cols-4 gap-1 rounded-full bg-white/88 p-1.5 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.22)] ring-1 ring-black/5 backdrop-blur-xl lg:hidden dark:bg-[#1a1a20]/88 dark:ring-white/10">
                     {area === 'admin' ? (
                         <>
                             <Link
                                 href="/admin"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/admin', true)
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -464,9 +464,9 @@ export function DashboardShell({
                             <Link
                                 href="/admin/chat"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/admin/chat')
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -481,16 +481,16 @@ export function DashboardShell({
                             <Link
                                 href="/admin/payments"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/admin/payments')
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
                                 <Receipt className="h-[18px] w-[18px]" />
                                 <span>Transaksi</span>
                                 {pendingPaymentsCount > 0 && (
-                                    <span className="absolute top-1.5 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
+                                    <span className="absolute top-1 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                         {pendingPaymentsCount}
                                     </span>
                                 )}
@@ -498,9 +498,9 @@ export function DashboardShell({
                             <button
                                 type="button"
                                 onClick={() => setMobileNavOpen((p) => !p)}
-                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     mobileNavOpen
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -513,9 +513,9 @@ export function DashboardShell({
                             <Link
                                 href="/dashboard"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/dashboard', true)
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -525,9 +525,9 @@ export function DashboardShell({
                             <Link
                                 href="/invitations/create"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/invitations/create', true)
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -537,9 +537,9 @@ export function DashboardShell({
                             <Link
                                 href="/orders"
                                 onClick={() => setMobileNavOpen(false)}
-                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     isActive('/orders')
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
@@ -549,16 +549,16 @@ export function DashboardShell({
                             <button
                                 type="button"
                                 onClick={() => setMobileNavOpen((p) => !p)}
-                                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-2 text-[11px] font-medium transition ${
+                                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition active:scale-95 ${
                                     mobileNavOpen
-                                        ? 'bg-crimson-700 text-white shadow-sm'
+                                        ? 'bg-crimson-700/12 text-crimson-700 dark:bg-crimson-500/20 dark:text-crimson-300'
                                         : 'text-cocoa-600 dark:text-zinc-300'
                                 }`}
                             >
                                 <Menu className="h-[18px] w-[18px]" />
                                 <span>Menu</span>
                                 {unreadChatCount > 0 && (
-                                    <span className="absolute top-1.5 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
+                                    <span className="absolute top-1 right-3 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-crimson-600 px-1 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#1a1a20]">
                                         {unreadChatCount}
                                     </span>
                                 )}
