@@ -118,6 +118,33 @@ async function main() {
             `);
         }
 
+        if (!(await columnExists(conn, 'guests', 'wa_sent_at'))) {
+            await conn.execute('ALTER TABLE guests ADD COLUMN wa_sent_at TIMESTAMP NULL AFTER rsvp_at');
+        }
+
+        if (!(await tableExists(conn, 'photographers'))) {
+            await conn.execute(`
+                CREATE TABLE photographers (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(140) NOT NULL,
+                    slug VARCHAR(140) NOT NULL UNIQUE,
+                    area VARCHAR(100) NOT NULL,
+                    specialty VARCHAR(120) NULL,
+                    price_start_label VARCHAR(80) NULL,
+                    bio TEXT NULL,
+                    whatsapp VARCHAR(20) NULL,
+                    instagram_handle VARCHAR(80) NULL,
+                    instagram_embed_urls JSON NOT NULL,
+                    cover_image_path VARCHAR(255) NULL,
+                    sort_order INT NOT NULL DEFAULT 0,
+                    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    INDEX photographers_pub_area_sort_idx (is_published, area, sort_order)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            `);
+        }
+
         console.log('Sinkronisasi skema MySQL selesai.');
     } finally {
         await conn.end();
