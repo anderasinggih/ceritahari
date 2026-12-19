@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, X } from 'lucide-react';
 import { formatRupiah, slugify } from '@/lib/format';
 import { ThemeCoverArt } from '@/components/landing/ThemeCoverArt';
 
@@ -46,7 +47,36 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
     const [themeId, setThemeId] = useState<number>(presetTheme?.id ?? themes[0]?.id ?? 0);
     const [eventDate, setEventDate] = useState('');
     const [error, setError] = useState('');
+    const [toast, setToast] = useState('');
     const [busy, setBusy] = useState(false);
+
+    const titleInputRef = useRef<HTMLInputElement | null>(null);
+    const slugInputRef = useRef<HTMLInputElement | null>(null);
+    const formRef = useRef<HTMLFormElement | null>(null);
+
+    useEffect(() => {
+        if (!toast) {
+            return;
+        }
+        const timer = window.setTimeout(() => setToast(''), 4000);
+        return () => window.clearTimeout(timer);
+    }, [toast]);
+
+    const showValidationError = (message: string, target?: 'title' | 'slug') => {
+        setError(message);
+        setToast(message);
+        if (target === 'title' && titleInputRef.current) {
+            titleInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            titleInputRef.current.focus({ preventScroll: true });
+            return;
+        }
+        if (target === 'slug' && slugInputRef.current) {
+            slugInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            slugInputRef.current.focus({ preventScroll: true });
+            return;
+        }
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     useEffect(() => {
         const clean = slugify(slug);
@@ -101,32 +131,72 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setToast('');
+
+        const cleanTitle = title.trim();
+        const cleanSlug = slugify(slug || cleanTitle);
+
+        if (cleanTitle.length < 2) {
+            showValidationError('Judul acara minimal 2 karakter.', 'title');
+            return;
+        }
+        if (cleanSlug.length < 3) {
+            showValidationError('Alamat tautan minimal 3 karakter.', 'slug');
+            return;
+        }
+        if (slugTaken) {
+            showValidationError('Alamat tautan sudah dipakai undangan lain.', 'slug');
+            return;
+        }
+
         setBusy(true);
         try {
             const res = await fetch('/api/customer/invitations', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, slug: slug || slugify(title), eventTypeId, themeId, eventDate: eventDate || null }),
+                body: JSON.stringify({ title: cleanTitle, slug: cleanSlug, eventTypeId, themeId, eventDate: eventDate || null }),
             });
             const data = await res.json();
             if (!res.ok) {
-                setError(data.error || 'Gagal membuat undangan.');
+                const msg = data.error || 'Gagal membuat undangan.';
+                showValidationError(msg, msg.toLowerCase().includes('tautan') ? 'slug' : undefined);
                 return;
             }
             router.push(`/invitations/${data.id}/edit`);
+        } catch {
+            showValidationError('Gangguan koneksi ke server. Coba lagi.');
         } finally {
             setBusy(false);
         }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="max-w-4xl space-y-6 pb-28">
-            {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">{error}</div>}
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="max-w-4xl space-y-6 pb-28">
+            {toast && (
+                <div
+                    role="alert"
+                    className="safe-top-pill fixed left-1/2 z-50 flex w-[min(calc(100%-2rem),420px)] -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-red-200 bg-white/95 px-4 py-3 text-xs font-medium text-red-800 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.28)] backdrop-blur-xl dark:border-red-900/60 dark:bg-[#1f1719]/95 dark:text-red-200"
+                >
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">{toast}</span>
+                    <button
+                        type="button"
+                        onClick={() => setToast('')}
+                        aria-label="Tutup peringatan"
+                        className="shrink-0 cursor-pointer rounded-full p-1 opacity-70 hover:opacity-100"
+                    >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
+            {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
 
             <div className="ui-card grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                     <label className="ui-label">Judul Acara / Nama Mempelai</label>
                     <input
+                        ref={titleInputRef}
                         value={title}
                         onChange={(e) => {
                             const nextTitle = e.target.value;
@@ -145,6 +215,7 @@ export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: C
                 <div>
                     <label className="ui-label">Alamat Tautan (Slug)</label>
                     <input
+                        ref={slugInputRef}
                         value={slug}
                         onChange={(e) => {
                             const raw = e.target.value;
