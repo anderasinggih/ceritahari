@@ -1726,12 +1726,11 @@ html:has(.theme-boarding) {
     position: absolute;
     top: -6px;
     left: 50%;
-    width: min(62vw, 240px);
+    width: min(46vw, 185px);
     height: auto;
     transform-origin: top center;
     transform: translateX(-50%) rotate(0deg);
-    mix-blend-mode: screen;
-    opacity: 0.72;
+    opacity: 0.78;
     pointer-events: none;
     animation: coutureChandelierSway 9s ease-in-out infinite;
 }
@@ -1809,8 +1808,7 @@ html:has(.theme-boarding) {
     width: min(108vw, 480px);
     height: auto;
     transform: translateX(-50%);
-    mix-blend-mode: screen;
-    opacity: 0.72;
+    opacity: 0.65;
     pointer-events: none;
     animation: coutureGarlandBreathe 11s ease-in-out infinite;
 }
@@ -1822,8 +1820,7 @@ html:has(.theme-boarding) {
     width: min(108vw, 480px);
     height: auto;
     transform: translateX(-50%) rotate(180deg);
-    mix-blend-mode: screen;
-    opacity: 0.68;
+    opacity: 0.62;
     pointer-events: none;
 }
 

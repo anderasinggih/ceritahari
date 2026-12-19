@@ -95,6 +95,39 @@ async function removeOuterWhiteBackground(srcPath, outPath, maxWidth) {
     console.log(`${path.basename(outPath)}: ${Math.round(stat.size / 1024)} KB`);
 }
 
+async function removeBlackBackgroundToAlpha(srcPath, outPath, maxWidth) {
+    const { data, info } = await sharp(srcPath)
+        .resize({ width: 900, withoutEnlargement: true })
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+
+    const { width, height, channels } = info;
+    const total = width * height;
+    for (let i = 0; i < total; i++) {
+        const o = i * channels;
+        const r = data[o];
+        const g = data[o + 1];
+        const b = data[o + 2];
+        const lum = Math.max(r, g, b);
+        if (lum <= 18) {
+            data[o + 3] = 0;
+        } else if (lum < 85) {
+            const alpha = Math.round(((lum - 18) / 67) * 255);
+            data[o + 3] = alpha;
+        }
+    }
+
+    await sharp(data, { raw: { width, height, channels } })
+        .trim({ threshold: 4 })
+        .resize({ width: maxWidth, withoutEnlargement: true })
+        .webp({ quality: 86, alphaQuality: 94 })
+        .toFile(outPath);
+
+    const stat = fs.statSync(outPath);
+    console.log(`${path.basename(outPath)}: ${Math.round(stat.size / 1024)} KB (true alpha)`);
+}
+
 async function convertDirectWebp(srcPath, outPath, maxWidth, quality = 82) {
     await sharp(srcPath)
         .resize({ width: maxWidth, withoutEnlargement: true })
@@ -121,17 +154,15 @@ async function main() {
         path.join(OUT_DIR, 'floral-porcelain-blue.webp'),
         560,
     );
-    await convertDirectWebp(
+    await removeBlackBackgroundToAlpha(
         path.join(ARTIFACT_DIR, 'chandelier_gold_1797690923816.jpg'),
         path.join(OUT_DIR, 'chandelier-gold.webp'),
-        640,
-        82,
+        560,
     );
-    await convertDirectWebp(
+    await removeBlackBackgroundToAlpha(
         path.join(ARTIFACT_DIR, 'floral_mono_roses_1797690926396.jpg'),
         path.join(OUT_DIR, 'floral-mono-roses.webp'),
         760,
-        82,
     );
     await convertDirectWebp(
         path.join(ARTIFACT_DIR, 'bg_velvet_burgundy_1797690921994.jpg'),
