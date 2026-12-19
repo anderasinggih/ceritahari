@@ -15,7 +15,8 @@ import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
 import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
-import { deleteUploadedFile, renderOgCoverJpeg, saveOptimizedImage } from '@/lib/media';
+import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
+import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
 function buildSampleStaticQris(): string {
     const body =
@@ -163,6 +164,26 @@ describe('Media Sharp pipeline & WhatsApp OG cover', () => {
         expect(relPath.startsWith('test-tmp/')).toBe(true);
         expect(relPath.endsWith('.jpg')).toBe(true);
         await deleteUploadedFile(relPath);
+    });
+
+    it('generates a 9:16 story card JPEG with theme display fonts', async () => {
+        for (const styleToken of ['theme-crimson-ribbon', 'theme-emerald-silk', 'theme-rose-garden']) {
+            const buffer = await renderStoryCardJpeg({
+                title: 'Dinda & Raka',
+                eventDateLabel: 'Sabtu, 22 November 2026',
+                eventLabel: 'Pernikahan',
+                guestName: 'Budi Santoso',
+                sessionLabel: 'Resepsi 11.00 WIB',
+                siteName: 'Cerita Hari Ini',
+                styleToken,
+                imagePath: '/images/demo/wedding-crimson.jpg',
+            });
+
+            const meta = await sharp(buffer).metadata();
+            expect(meta.format).toBe('jpeg');
+            expect(meta.width).toBe(STORY_CARD_WIDTH);
+            expect(meta.height).toBe(STORY_CARD_HEIGHT);
+        }
     });
 });
 

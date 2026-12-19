@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import { RIBBON_ICON_PATHS, RIBBON_KNOT_INNER, RIBBON_KNOT_OUTER } from '@/lib/brand-logo';
 
 interface GuestQrCardProps {
     token: string;
@@ -41,20 +42,18 @@ export function GuestQrCard({ token, guestName }: GuestQrCardProps) {
                 ctx.roundRect(x, y, box, box, box * 0.24);
                 ctx.fill();
 
-                const scale = (box * 0.8) / 36;
+                const scale = (box * 0.88) / 512;
                 ctx.save();
-                ctx.translate(canvas.width / 2 - 18 * scale, canvas.height / 2 - 19 * scale);
+                ctx.translate(canvas.width / 2 - 256 * scale, canvas.height / 2 - 256 * scale);
                 ctx.scale(scale, scale);
                 ctx.fillStyle = '#851b2b';
-                const paths = [
-                    'M18 16.5C15 10.2 8.2 8.6 6.5 12.8C4.9 16.8 10.2 20.6 17 18.2C13.6 19.6 10.4 16.6 10.2 14.1C10.1 12 13.3 12.7 16.7 16.5Z',
-                    'M18 16.5C21 10.2 27.8 8.6 29.5 12.8C31.1 16.8 25.8 20.6 19 18.2C22.4 19.6 25.6 16.6 25.8 14.1C25.9 12 22.7 12.7 19.3 16.5Z',
-                    'M16.6 18.2L9.4 29.6L12.6 28.8L14.3 30.4L18.4 19.3Z',
-                    'M19.4 18.2L26.6 29.6L23.4 28.8L21.7 30.4L17.6 19.3Z',
-                ];
-                paths.forEach((d) => ctx.fill(new Path2D(d)));
+                RIBBON_ICON_PATHS.forEach((d) => ctx.fill(new Path2D(d)));
                 ctx.beginPath();
-                ctx.arc(18, 17.4, 2.5, 0, Math.PI * 2);
+                ctx.arc(RIBBON_KNOT_OUTER.cx, RIBBON_KNOT_OUTER.cy, RIBBON_KNOT_OUTER.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(RIBBON_KNOT_INNER.cx, RIBBON_KNOT_INNER.cy, RIBBON_KNOT_INNER.r, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             })

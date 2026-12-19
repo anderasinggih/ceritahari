@@ -5,7 +5,14 @@ import path from 'node:path';
 import React from 'react';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
+import { RIBBON_ICON_PATHS, RIBBON_KNOT_INNER, RIBBON_KNOT_OUTER, RIBBON_VIEWBOX } from '@/lib/brand-logo';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, OG_SAFE_HEIGHT, OG_SAFE_TOP } from '@/lib/og-image';
+import {
+    STORY_CARD_HEIGHT,
+    STORY_CARD_WIDTH,
+    resolveStoryFontSpec,
+    resolveStoryPalette,
+} from '@/lib/story-card';
 
 sharp.concurrency(1);
 sharp.cache(false);
@@ -15,6 +22,17 @@ const FONT_DIR = path.resolve(process.cwd(), 'src', 'assets', 'fonts');
 
 let cachedRegularFont: Buffer | null = null;
 let cachedBoldFont: Buffer | null = null;
+const cachedStoryFonts = new Map<string, Buffer>();
+
+function loadStoryFont(fileName: string): Buffer {
+    const existing = cachedStoryFonts.get(fileName);
+    if (existing) {
+        return existing;
+    }
+    const loaded = fs.readFileSync(path.join(FONT_DIR, fileName));
+    cachedStoryFonts.set(fileName, loaded);
+    return loaded;
+}
 
 function getOgFonts(): Array<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }> {
     if (!cachedRegularFont) {
@@ -207,12 +225,10 @@ export async function renderOgCoverJpeg(input: {
                     { tw: 'mr-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#851B2B]' },
                     h(
                         'svg',
-                        { width: 22, height: 22, viewBox: '0 0 512 512', fill: 'none' },
-                        h('path', { fill: '#FFFFFF', d: 'M240 244 C178 148 76 124 62 204 C50 274 134 316 240 276 L240 244 Z' }),
-                        h('path', { fill: '#FFFFFF', d: 'M272 244 C334 148 436 124 450 204 C462 274 378 316 272 276 L272 244 Z' }),
-                        h('path', { fill: '#FFFFFF', d: 'M226 274 L126 420 L182 400 L210 444 L252 292 Z' }),
-                        h('path', { fill: '#FFFFFF', d: 'M286 274 L386 420 L330 400 L302 444 L260 292 Z' }),
-                        h('circle', { cx: 256, cy: 258, r: 36, fill: '#FFFFFF' }),
+                        { width: 26, height: 26, viewBox: RIBBON_VIEWBOX, fill: 'none' },
+                        ...RIBBON_ICON_PATHS.map((d) => h('path', { fill: '#FFFFFF', d })),
+                        h('circle', { cx: RIBBON_KNOT_OUTER.cx, cy: RIBBON_KNOT_OUTER.cy, r: RIBBON_KNOT_OUTER.r, fill: '#FFFFFF' }),
+                        h('circle', { cx: RIBBON_KNOT_INNER.cx, cy: RIBBON_KNOT_INNER.cy, r: RIBBON_KNOT_INNER.r, fill: '#851B2B' }),
                     ),
                 ),
                 h('div', { tw: 'text-[22px] font-bold text-white' }, siteName),
@@ -231,6 +247,269 @@ export async function renderOgCoverJpeg(input: {
         .composite([
             { input: scrimSvg, top: 0, left: 0 },
             { input: textLayerBuffer, top: safeTop, left: 0 },
+        ])
+        .jpeg({ quality: 88, progressive: true })
+        .toBuffer();
+}
+
+export async function renderStoryCardJpeg(input: {
+    title: string;
+    eventDateLabel: string;
+    eventLabel: string;
+    guestName: string;
+    sessionLabel?: string | null;
+    siteName: string;
+    styleToken: string;
+    imagePath: string | null;
+}): Promise<Buffer> {
+    const width = STORY_CARD_WIDTH;
+    const height = STORY_CARD_HEIGHT;
+    const palette = resolveStoryPalette(input.styleToken);
+    const fontSpec = resolveStoryFontSpec(input.styleToken);
+    const imgPath = resolvePublicImagePath(input.imagePath);
+
+    let baseBuffer: Buffer;
+    try {
+        baseBuffer = await sharp(imgPath)
+            .resize(width, height, { fit: 'cover', position: 'centre' })
+            .modulate({ brightness: 0.92 })
+            .jpeg()
+            .toBuffer();
+    } catch {
+        baseBuffer = await sharp({
+            create: { width, height, channels: 3, background: palette.bg },
+        })
+            .jpeg()
+            .toBuffer();
+    }
+
+    const title = input.title.slice(0, 48);
+    const eventDateLabel = input.eventDateLabel.slice(0, 48);
+    const eventLabel = input.eventLabel.slice(0, 32);
+    const guestName = input.guestName.slice(0, 38);
+    const sessionLabel = input.sessionLabel ? input.sessionLabel.slice(0, 44) : null;
+    const siteName = input.siteName.slice(0, 32);
+    const titleSize = Math.round(92 * fontSpec.sizeScale);
+
+    const scrimSvg = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+            <defs>
+                <linearGradient id="storyScrim" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="${palette.scrimTop}"/>
+                    <stop offset="28%" stop-color="rgba(0,0,0,0.06)"/>
+                    <stop offset="56%" stop-color="rgba(0,0,0,0.22)"/>
+                    <stop offset="100%" stop-color="${palette.scrimBottom}"/>
+                </linearGradient>
+            </defs>
+            <rect width="${width}" height="${height}" fill="url(#storyScrim)"/>
+            <rect x="0" y="0" width="${width}" height="12" fill="${palette.accent}"/>
+        </svg>`,
+    );
+
+    const h = React.createElement;
+    const overlayElement = h(
+        'div',
+        {
+            style: {
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                width: '100%',
+                height: '100%',
+                padding: '112px 76px 128px 76px',
+                backgroundColor: 'transparent',
+                fontFamily: 'Poppins',
+            },
+        },
+        h(
+            'div',
+            { style: { display: 'flex', justifyContent: 'center', width: '100%' } },
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: '999px',
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeInk,
+                        padding: '16px 38px',
+                        fontSize: '28px',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                    },
+                },
+                eventLabel,
+            ),
+        ),
+        h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    width: '100%',
+                },
+            },
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        textAlign: 'center',
+                        justifyContent: 'center',
+                        color: '#FFFFFF',
+                        fontFamily: fontSpec.family,
+                        fontWeight: fontSpec.weight,
+                        fontSize: `${titleSize}px`,
+                        lineHeight: 1.12,
+                        letterSpacing: fontSpec.letterSpacing,
+                        textTransform: fontSpec.uppercase ? 'uppercase' : 'none',
+                        maxWidth: '920px',
+                    },
+                },
+                title,
+            ),
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        marginTop: '24px',
+                        color: palette.subtleText,
+                        fontSize: '34px',
+                        fontWeight: 400,
+                        textAlign: 'center',
+                    },
+                },
+                eventDateLabel,
+            ),
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        width: '100%',
+                        maxWidth: '820px',
+                        marginTop: '64px',
+                        borderRadius: '36px',
+                        backgroundColor: palette.cardBg,
+                        borderTop: `8px solid ${palette.accent}`,
+                        padding: '44px 48px',
+                    },
+                },
+                h(
+                    'div',
+                    {
+                        style: {
+                            display: 'flex',
+                            color: palette.accent,
+                            fontSize: '26px',
+                            fontWeight: 700,
+                            letterSpacing: '0.06em',
+                            textTransform: 'uppercase',
+                        },
+                    },
+                    'Saya akan hadir',
+                ),
+                h(
+                    'div',
+                    {
+                        style: {
+                            display: 'flex',
+                            marginTop: '16px',
+                            color: palette.cardInk,
+                            fontSize: '52px',
+                            fontWeight: 700,
+                            textAlign: 'center',
+                            lineHeight: 1.15,
+                        },
+                    },
+                    guestName,
+                ),
+                sessionLabel
+                    ? h(
+                          'div',
+                          {
+                              style: {
+                                  display: 'flex',
+                                  marginTop: '14px',
+                                  color: palette.cardMuted,
+                                  fontSize: '26px',
+                                  fontWeight: 400,
+                                  textAlign: 'center',
+                              },
+                          },
+                          sessionLabel,
+                      )
+                    : null,
+            ),
+            h(
+                'div',
+                {
+                    style: {
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginTop: '72px',
+                    },
+                },
+                h(
+                    'div',
+                    {
+                        style: {
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '52px',
+                            height: '52px',
+                            borderRadius: '14px',
+                            backgroundColor: palette.accent,
+                            marginRight: '18px',
+                        },
+                    },
+                    h(
+                        'svg',
+                        { width: 38, height: 38, viewBox: RIBBON_VIEWBOX, fill: 'none' },
+                        ...RIBBON_ICON_PATHS.map((d) => h('path', { fill: palette.accentInk, d })),
+                        h('circle', { cx: RIBBON_KNOT_OUTER.cx, cy: RIBBON_KNOT_OUTER.cy, r: RIBBON_KNOT_OUTER.r, fill: palette.accentInk }),
+                        h('circle', { cx: RIBBON_KNOT_INNER.cx, cy: RIBBON_KNOT_INNER.cy, r: RIBBON_KNOT_INNER.r, fill: palette.accent }),
+                    ),
+                ),
+                h(
+                    'div',
+                    {
+                        style: {
+                            display: 'flex',
+                            color: '#FFFFFF',
+                            fontSize: '30px',
+                            fontWeight: 700,
+                            letterSpacing: '0.01em',
+                        },
+                    },
+                    siteName,
+                ),
+            ),
+        ),
+    );
+
+    const displayFont = loadStoryFont(fontSpec.fileName);
+    const textLayerResponse = new ImageResponse(overlayElement, {
+        width,
+        height,
+        fonts: [
+            ...getOgFonts(),
+            { name: fontSpec.family, data: displayFont, weight: fontSpec.weight, style: 'normal' },
+        ],
+    });
+    const textLayerBuffer = Buffer.from(await textLayerResponse.arrayBuffer());
+
+    return sharp(baseBuffer)
+        .composite([
+            { input: scrimSvg, top: 0, left: 0 },
+            { input: textLayerBuffer, top: 0, left: 0 },
         ])
         .jpeg({ quality: 88, progressive: true })
         .toBuffer();

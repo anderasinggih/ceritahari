@@ -17,6 +17,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { GuestQrCard } from '@/components/ui/GuestQrCard';
 import { ThemeMap } from '@/components/ui/ThemeMap';
 import { CoverStage } from './CoverStage';
+import { GuestStoryCard } from './GuestStoryCard';
 import { GallerySlideshow, SlidePhotoBackdrop, type SlideTransitionMode } from './SlidePhotoBackdrop';
 import { ThemeDecor } from './ThemeDecor';
 
@@ -42,6 +43,8 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
     const [rsvpNote, setRsvpNote] = useState('');
     const [rsvpFeedback, setRsvpFeedback] = useState('');
     const [rsvpToken, setRsvpToken] = useState(data.guest?.checkinToken || (data.isDemo ? 'DEMO0TIKET01' : ''));
+    const [storyGuestToken, setStoryGuestToken] = useState<string | null>(data.guest?.slugToken ?? null);
+    const [rsvpConfirmedStatus, setRsvpConfirmedStatus] = useState<string | null>(null);
 
     const [wishName, setWishName] = useState(data.guestName || '');
     const [wishMessage, setWishMessage] = useState('');
@@ -228,8 +231,12 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
             return;
         }
         setRsvpFeedback(json.message);
+        setRsvpConfirmedStatus(rsvpStatus);
         if (json.checkinToken) {
             setRsvpToken(json.checkinToken);
+        }
+        if (json.guestToken) {
+            setStoryGuestToken(json.guestToken);
         }
     };
 
@@ -1218,6 +1225,16 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
 
                                                 {(data.isDemo || (rsvpToken && data.allowQrCheckin)) && (
                                                     <GuestQrCard token={rsvpToken || 'DEMO0TIKET01'} guestName={rsvpName || data.guestName || 'Tamu Undangan'} />
+                                                )}
+
+                                                {(data.isDemo || rsvpConfirmedStatus === 'attending') && (
+                                                    <GuestStoryCard
+                                                        slug={data.slug}
+                                                        isDemo={data.isDemo}
+                                                        guestToken={storyGuestToken}
+                                                        guestName={rsvpName || data.guestName || 'Budi Santoso'}
+                                                        sessionLabel={rsvpSession || null}
+                                                    />
                                                 )}
                                             </div>
                                         </section>

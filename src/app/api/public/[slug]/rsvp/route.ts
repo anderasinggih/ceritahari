@@ -61,6 +61,7 @@ export async function POST(
         return jsonOk({
             message: 'Terima kasih, konfirmasi kehadiran Anda sudah tercatat.',
             checkinToken: guestRow.checkinToken,
+            guestToken: guestRow.slugToken,
         });
     }
 
@@ -85,6 +86,7 @@ export async function POST(
         {
             message: 'Terima kasih, konfirmasi kehadiran Anda sudah tercatat.',
             checkinToken,
+            guestToken: slugToken,
         },
         201,
     );
