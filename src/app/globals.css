@@ -154,6 +154,37 @@ html:has(.inv-stage) body {
     margin-inline: 0;
 }
 
+.inv-display-font {
+    font-family: var(--inv-display-font);
+    font-weight: 400;
+}
+
+.font-wedding-latin .inv-display-font {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 1.12em;
+    line-height: 1.15;
+}
+
+.font-wedding-script .inv-display-font,
+.font-wedding-script-alt .inv-display-font {
+    font-size: 1.35em;
+    line-height: 1.05;
+}
+
+.font-wedding-latin .inv-display-font {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 1.08em;
+    line-height: 1.15;
+}
+
+.font-wedding-script .inv-display-font,
+.font-wedding-script-alt .inv-display-font {
+    font-size: 1.35em;
+    line-height: 1.05;
+}
+
 .font-wedding-serif {
     --inv-display-font: var(--font-wedding-serif), Georgia, serif;
 }
@@ -204,9 +235,18 @@ html:has(.inv-stage) body {
 .inv-stage.font-wedding-latin h1,
 .inv-stage.font-wedding-latin h2,
 .inv-stage.font-wedding-latin h3 {
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 0.92em;
+    font-size: 1.08em;
+    line-height: 1.15;
+}
+
+.inv-stage.font-wedding-script h1,
+.inv-stage.font-wedding-script h2,
+.inv-stage.font-wedding-script-alt h1,
+.inv-stage.font-wedding-script-alt h2 {
+    font-size: 1.2em;
+    line-height: 1.1;
 }
 
 .full-lvh {
@@ -3421,13 +3461,36 @@ html:has(.theme-ocean) {
     will-change: opacity, transform;
 }
 
+.mini-reel-slide {
+    position: absolute;
+    inset: 0;
+}
+
 .mini-reel-a {
-    animation: miniReelSwapA 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     opacity: 1;
+    animation: none;
 }
 
 .mini-reel-b {
-    animation: miniReelSwapB 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    display: none;
+}
+
+.mini-photo-a,
+.mini-photo-b {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+.mini-photo-a {
+    animation: miniPhotoFadeA 8s ease-in-out infinite;
+    opacity: 1;
+}
+
+.mini-photo-b {
+    animation: miniPhotoFadeB 8s ease-in-out infinite;
     opacity: 0;
 }
 
@@ -3858,16 +3921,16 @@ html:has(.theme-ocean) {
     pointer-events: none;
 }
 
-@keyframes miniReelSwapA {
-    0%, 42% { opacity: 1; transform: scale(1); }
-    50%, 92% { opacity: 0; transform: scale(1.02); }
+@keyframes miniPhotoFadeA {
+    0%, 45% { opacity: 1; transform: scale(1); }
+    55%, 95% { opacity: 0; transform: scale(1.04); }
     100% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes miniReelSwapB {
-    0%, 42% { opacity: 0; transform: scale(1.02); }
-    50%, 92% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.02); }
+@keyframes miniPhotoFadeB {
+    0%, 45% { opacity: 0; transform: scale(1.04); }
+    55%, 95% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
 }
 
 .inv-reveal {

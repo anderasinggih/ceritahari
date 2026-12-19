@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatRupiah } from '@/lib/format';
-import { conceptLabel, photoToneClass } from '@/lib/themes';
+import { THEME_FONT_TOKENS, conceptLabel, photoToneClass } from '@/lib/themes';
 
 export interface ThemeCardItem {
     id: number;
@@ -29,48 +29,27 @@ interface ThemeCatalogGridProps {
     createUrl: string;
 }
 
-function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
+function ThemeCoverArt({ theme }: { theme: ThemeCardItem }) {
     const tone = photoToneClass(theme.layoutStyle);
     const img = theme.previewUrl || '/images/demo/couple-editorial-1.jpg';
-    const altImg = '/images/demo/landing-hd-1.jpg';
+    const fontClass = THEME_FONT_TOKENS[theme.styleToken] ?? 'font-wedding-display';
 
     if (theme.layoutStyle === 'newspaper') {
         return (
-            <div className="inv-canvas relative h-full w-full overflow-hidden p-3 text-[#111111]">
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-between bg-[#f3f3f0] p-3">
-                    <div className="flex justify-between border-y border-black py-0.5 text-[7px] font-bold uppercase">
-                        <span>Hal. 02 • Tajuk</span>
-                        <span>{theme.previewTitle}</span>
+            <div className={`${fontClass} inv-canvas flex h-full w-full flex-col justify-between p-2.5 text-[#111111] sm:p-3`}>
+                <div>
+                    <div className="border-y-2 border-[#111111] py-0.5 text-center text-[7px] font-semibold uppercase tracking-[0.22em] sm:text-[8px]">
+                        Edisi Khusus
                     </div>
-                    <div className="border border-black bg-white/95 p-2">
-                        <div className="bg-black px-1.5 py-0.5 text-[7px] font-bold uppercase text-white inline-block">Tajuk Rencana</div>
-                        <div className="mt-1 text-[10px] font-bold uppercase leading-tight">Menyambut Babak Baru Bersama</div>
-                        <div className="mt-1.5 grid grid-cols-2 gap-1.5 border-t border-black pt-1.5 text-[7px] leading-tight">
-                            <p>Doa terbaik menyertai langkah kami menuju hari bahagia.</p>
-                            <p className="border-l border-black pl-1.5">Hitung mundur: 14 Hari • 08 Jam • 25 Menit</p>
-                        </div>
-                    </div>
-                    <div className="border border-black bg-white p-1.5 text-center text-[7px] font-bold uppercase">
-                        Peta &amp; Agenda Resmi • Hal. 05 →
+                    <div className="inv-display-font mt-1.5 truncate text-center text-lg leading-tight sm:text-xl">
+                        {theme.previewTitle}
                     </div>
                 </div>
-                <div className="mini-reel-slide mini-reel-b flex flex-col justify-between bg-[#f3f3f0] p-3">
-                    <div className="flex justify-between border-y border-black py-0.5 text-[7px] font-bold uppercase">
-                        <span>Hal. 04 • Liputan</span>
-                        <span>Galeri Foto</span>
-                    </div>
-                    <div className="border border-black bg-white p-2">
-                        <div className="border border-black p-0.5">
-                            <img src={altImg} alt="" loading="lazy" className="photo-tone-mono h-24 w-full object-cover" />
-                        </div>
-                        <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[7px] leading-tight">
-                            <p>Akad &amp; Resepsi • Gedung Sate Bandung.</p>
-                            <p className="border-l border-black pl-1.5">Kupon RSVP &amp; tanda kasih keluarga.</p>
-                        </div>
-                    </div>
-                    <div className="border border-dashed border-black bg-white py-1 text-center text-[7px] font-bold uppercase">
-                        Kupon Konfirmasi Hadir
-                    </div>
+                <div className="my-1.5 flex-1 overflow-hidden border border-[#111111]/40">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="photo-tone-mono h-full w-full object-cover" />
+                </div>
+                <div className="border-t border-[#111111]/40 pt-1 text-center text-[8px] font-medium text-[#3f3f46] sm:text-[9px]">
+                    {theme.previewSubtitle}
                 </div>
             </div>
         );
@@ -78,38 +57,19 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
     if (theme.layoutStyle === 'photobooth') {
         return (
-            <div className="inv-canvas relative h-full w-full overflow-hidden bg-[#f4f2ee] p-3 text-[#18181b]">
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-between p-3">
-                    <div className="flex items-center justify-between rounded border border-black bg-white/85 px-2 py-1 text-[7px] font-bold backdrop-blur-sm">
-                        <span>STRIP MEMPELAI</span>
-                        <span>HALAMAN 02</span>
+            <div className={`${fontClass} flex h-full w-full flex-col justify-between bg-[#f4f2ee] p-2.5 text-[#18181b] sm:p-3`}>
+                <div className="flex flex-1 flex-col gap-1.5 bg-white p-1.5 shadow-sm">
+                    <div className="flex-1 overflow-hidden">
+                        <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className={`${tone} h-full w-full object-cover`} />
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className="border border-black bg-white p-1 pb-2.5 shadow-[3px_3px_0_#18181b] -rotate-2">
-                            <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="photo-tone-photobooth h-24 w-full object-cover" />
-                            <div className="mt-1 text-center text-[7px] font-bold">Mempelai 01</div>
-                        </div>
-                        <div className="border border-black bg-white p-1 pb-2.5 shadow-[3px_3px_0_#18181b] rotate-2">
-                            <img src={altImg} alt="" loading="lazy" className="photo-tone-photobooth h-24 w-full object-cover" />
-                            <div className="mt-1 text-center text-[7px] font-bold">Mempelai 02</div>
-                        </div>
-                    </div>
-                    <div className="rounded-md border border-black bg-[#851b2b] py-1.5 text-center text-[8px] font-semibold text-white shadow-[0_3px_0_#18181b]">
-                        Rangkaian Acara &amp; Lokasi
+                    <div className="px-1 pb-0.5 text-center">
+                        <div className="inv-display-font truncate text-base leading-tight sm:text-lg">{theme.previewTitle}</div>
+                        <div className="truncate text-[8px] text-zinc-500 sm:text-[9px]">{theme.previewSubtitle}</div>
                     </div>
                 </div>
-                <div className="mini-reel-slide mini-reel-b flex items-center justify-center p-3">
-                    <div className="w-36 border-2 border-black bg-white p-1.5 shadow-[4px_4px_0_#18181b]">
-                        <div className="space-y-1">
-                            <img src={img} alt="" loading="lazy" className="photo-tone-mono h-14 w-full object-cover" />
-                            <img src={altImg} alt="" loading="lazy" className="photo-tone-mono h-14 w-full object-cover" />
-                            <img src="/images/demo/couple-editorial-1.jpg" alt="" loading="lazy" className="photo-tone-mono h-14 w-full object-cover" />
-                        </div>
-                        <div className="mt-1 flex justify-between text-[7px] font-bold uppercase">
-                            <span>{theme.previewTitle}</span>
-                            <span>01-04</span>
-                        </div>
-                    </div>
+                <div className="mt-1.5 flex items-center justify-between text-[7px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                    <span>Strip 01</span>
+                    <span>{theme.previewBadge}</span>
                 </div>
             </div>
         );
@@ -117,38 +77,18 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
     if (theme.layoutStyle === 'boarding_pass') {
         return (
-            <div className="inv-canvas relative h-full w-full overflow-hidden p-3 text-[#142238]">
-                <img src={img} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-between p-3">
-                    <div className="rounded-xl border border-white/50 bg-white/75 p-2.5 shadow-md backdrop-blur-md">
-                        <div className="text-[7px] font-semibold uppercase tracking-wider text-crimson-700">Jadwal Penerbangan • Bagian 2</div>
-                        <div className="mt-1 flex items-center justify-between text-[11px] font-bold">
-                            <span>AKAD</span>
-                            <div className="relative mx-2 h-4 flex-1">
-                                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#94a3b8]" />
-                                <span className="mini-plane-glide text-crimson-700">✈</span>
-                            </div>
-                            <span>RESEPSI</span>
-                        </div>
-                        <div className="mt-1.5 text-[8px] text-[#475569]">{theme.previewSubtitle} • Pukul 09.00 WIB</div>
+            <div className={`${fontClass} flex h-full w-full flex-col justify-between bg-[#eef2f6] p-2.5 text-[#142238] sm:p-3`}>
+                <div className="flex h-full flex-col justify-between overflow-hidden rounded-xl bg-white shadow-sm">
+                    <div className="flex items-center justify-between bg-[#851b2b] px-2.5 py-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-white">
+                        <span>Boarding Pass</span>
+                        <span>VIP</span>
                     </div>
-                    <div className="overflow-hidden rounded-xl border border-white/50 bg-white/78 p-2 text-center shadow-md backdrop-blur-md">
-                        <img src={altImg} alt={`Tema ${theme.name}`} loading="lazy" className="h-20 w-full rounded-lg object-cover" />
-                        <div className="mt-1.5 text-xs font-bold">{theme.previewTitle}</div>
-                        <div className="mt-1 rounded bg-crimson-700 py-1 text-[8px] font-semibold text-white">Buka Rute &amp; Kursi Tamu</div>
+                    <div className="relative mx-2.5 mt-2 flex-1 overflow-hidden rounded-lg">
+                        <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
                     </div>
-                </div>
-                <div className="mini-reel-slide mini-reel-b flex flex-col justify-between p-3">
-                    <div className="rounded-xl border border-white/50 bg-white/80 p-3 shadow-md backdrop-blur-md">
-                        <div className="text-[7px] font-semibold text-crimson-700">Peta &amp; Boarding Pass</div>
-                        <div className="mt-1 text-xs font-bold">Gedung Sate Bandung</div>
-                        <div className="mt-2 h-16 rounded-lg border border-dashed border-[#94a3b8] bg-[#eef2f6]/80 flex items-center justify-center text-[8px] font-semibold text-crimson-700">
-                            Peta Lokasi Interaktif →
-                        </div>
-                    </div>
-                    <div className="rounded-xl border border-white/50 bg-white/82 px-3 py-2 backdrop-blur-md">
-                        <div className="text-[8px] font-semibold">Konfirmasi Kursi Tamu</div>
-                        <div className="ticket-barcode mt-1.5" />
+                    <div className="border-t border-dashed border-[#cbd5e1] px-2.5 py-2 text-center">
+                        <div className="inv-display-font truncate text-base leading-tight sm:text-lg">{theme.previewTitle}</div>
+                        <div className="mt-0.5 truncate text-[8px] text-[#566882] sm:text-[9px]">{theme.previewSubtitle}</div>
                     </div>
                 </div>
             </div>
@@ -157,37 +97,18 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
     if (theme.layoutStyle === 'netflix') {
         return (
-            <div className="inv-canvas relative h-full w-full overflow-hidden bg-[#0e0e10] text-white">
-                <img src={altImg} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-between p-3.5">
+            <div className={`${fontClass} relative h-full w-full overflow-hidden bg-[#0d0d0d] text-white`}>
+                <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
+                <div className="inv-cover-scrim absolute inset-0" />
+                <div className="absolute inset-0 flex flex-col justify-between p-3 sm:p-3.5">
                     <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold tracking-tight text-[#e50914]">EPISODE • MEMPELAI</span>
-                        <span className="rounded bg-white/15 px-1.5 py-0.5 text-[7px] font-semibold backdrop-blur-sm">BAGIAN 2</span>
+                        <span className="text-[10px] font-bold tracking-tight text-[#e50914] sm:text-xs">NIKAHFLIX</span>
+                        <span className="rounded bg-white/15 px-1.5 py-0.5 text-[8px] font-medium">HD</span>
                     </div>
-                    <div className="space-y-2 rounded-xl border border-white/15 bg-black/55 p-3 backdrop-blur-md">
-                        <div className="text-[8px] font-semibold text-[#46d369]">Sinopsis Cerita • 99% Cocok</div>
-                        <div className="text-sm font-bold leading-tight">{theme.previewTitle}</div>
-                        <div className="flex gap-1.5">
-                            <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-16 w-1/2 rounded-md object-cover" />
-                            <img src={altImg} alt="" loading="lazy" className="h-16 w-1/2 rounded-md object-cover" />
-                        </div>
-                    </div>
-                    <div className="rounded bg-[#e50914] py-1 text-center text-[8px] font-semibold">Daftar Episode &amp; Jadwal</div>
-                </div>
-                <div className="mini-reel-slide mini-reel-b flex flex-col justify-between p-3.5">
-                    <div className="text-[9px] font-bold text-[#e50914]">RIWAYAT &amp; JADWAL</div>
-                    <div className="space-y-1.5">
-                        <div className="rounded-lg border border-white/15 bg-black/60 p-2 backdrop-blur-md">
-                            <div className="text-[9px] font-bold">Ep. 1 — Akad Nikah</div>
-                            <div className="text-[8px] text-white/75">{theme.previewSubtitle}</div>
-                        </div>
-                        <div className="rounded-lg border border-white/15 bg-black/60 p-2 backdrop-blur-md">
-                            <div className="text-[9px] font-bold">Ep. 2 — Resepsi &amp; Ucapan</div>
-                            <div className="text-[8px] text-white/75">Pukul 11.00 WIB • Buka Peta</div>
-                        </div>
-                    </div>
-                    <div className="rounded border border-white/25 bg-white/15 py-1 text-center text-[8px] font-semibold backdrop-blur-md">
-                        Konfirmasi Hadir &amp; Doa
+                    <div>
+                        <div className="text-[8px] font-semibold text-[#46d369] sm:text-[9px]">{theme.previewBadge}</div>
+                        <div className="inv-display-font mt-0.5 truncate text-xl leading-tight sm:text-2xl">{theme.previewTitle}</div>
+                        <div className="mt-0.5 truncate text-[9px] text-white/80 sm:text-[10px]">{theme.previewSubtitle}</div>
                     </div>
                 </div>
             </div>
@@ -196,42 +117,19 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
     if (theme.layoutStyle === 'spotify') {
         return (
-            <div className="inv-canvas relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#121212] p-3 text-white">
-                <img src={img} alt="" aria-hidden="true" className="inv-slide-photo-bg" />
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-between p-3.5">
-                    <div className="flex items-center justify-between text-[8px] text-white/80">
-                        <span className="font-semibold text-[#1db954]">TRACK 02 • KISAH</span>
-                        <div className="flex items-end gap-0.5 h-3">
-                            <span className="eq-bar h-2" />
-                            <span className="eq-bar h-3" />
-                            <span className="eq-bar h-2.5" />
-                        </div>
-                    </div>
-                    <div className="space-y-2 rounded-xl border border-white/15 bg-black/60 p-3 backdrop-blur-md">
-                        <div className="flex items-center gap-2.5">
-                            <img src={altImg} alt={`Tema ${theme.name}`} loading="lazy" className="h-12 w-12 rounded-lg object-cover" />
-                            <div className="min-w-0">
-                                <div className="truncate text-xs font-bold">{theme.previewTitle}</div>
-                                <div className="text-[8px] text-white/70">Lirik &amp; Hitung Mundur</div>
-                            </div>
-                        </div>
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
-                            <div className="h-full w-2/3 rounded-full bg-[#1db954]" />
-                        </div>
-                    </div>
-                    <div className="rounded-xl border border-white/15 bg-black/55 p-2.5 text-[8px] backdrop-blur-md">
-                        <div className="font-semibold text-[#1db954]">Track 03 — Jadwal Acara</div>
-                        <div className="mt-0.5 text-white/80">{theme.previewSubtitle}</div>
-                    </div>
+            <div className={`${fontClass} flex h-full w-full flex-col justify-between bg-[#121212] p-3 text-white sm:p-3.5`}>
+                <div className="flex items-center justify-between text-[8px] text-white/65 sm:text-[9px]">
+                    <span>Playlist</span>
+                    <span className="h-2 w-2 rounded-full bg-[#1db954]" />
                 </div>
-                <div className="mini-reel-slide mini-reel-b flex flex-col justify-center gap-2 p-3.5">
-                    <div className="rounded-xl border border-white/15 bg-black/65 p-3 backdrop-blur-md">
-                        <div className="text-[8px] font-semibold text-[#1db954]">Antrean Momen</div>
-                        <div className="mt-1.5 space-y-1.5 text-[8px]">
-                            <div className="flex justify-between"><span>01. Sambutan &amp; Doa</span><span className="text-white/60">09:00</span></div>
-                            <div className="flex justify-between"><span>02. Acara Utama</span><span className="text-white/60">11:00</span></div>
-                            <div className="flex justify-between"><span>03. Foto &amp; Ucapan</span><span className="text-white/60">13:00</span></div>
-                        </div>
+                <div className="mx-auto my-2 aspect-square w-[72%] overflow-hidden rounded-xl shadow-lg">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
+                </div>
+                <div className="text-center">
+                    <div className="inv-display-font truncate text-base leading-tight sm:text-lg">{theme.previewTitle}</div>
+                    <div className="mt-0.5 truncate text-[8px] text-white/70 sm:text-[9px]">{theme.previewSubtitle}</div>
+                    <div className="mx-auto mt-2 h-0.5 w-3/4 overflow-hidden rounded-full bg-white/20">
+                        <div className="h-full w-2/3 rounded-full bg-[#1db954]" />
                     </div>
                 </div>
             </div>
@@ -240,111 +138,102 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
     if (theme.layoutStyle === 'retro') {
         return (
-            <div className="inv-canvas relative flex h-full w-full flex-col justify-center overflow-hidden bg-[#f4e8cf] p-3.5 text-[#2b2d42]">
-                <img src={img} alt="" aria-hidden="true" className="inv-slide-photo-bg photo-tone-retro" />
-                <div className="mini-reel-slide mini-reel-a flex flex-col justify-center p-3.5">
-                    <div className="rounded-xl border-2 border-[#2b2d42] bg-[#fff6e0]/85 p-2.5 shadow-[4px_4px_0_#2b2d42] backdrop-blur-md">
-                        <div className="retro-stripes"><span /><span /><span /></div>
-                        <div className="text-[8px] font-bold uppercase text-[#e4572e]">Side B • Mempelai &amp; Hitung Mundur</div>
-                        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                            <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="photo-tone-retro h-20 w-full rounded border-2 border-[#2b2d42] object-cover" />
-                            <img src={altImg} alt="" loading="lazy" className="photo-tone-retro h-20 w-full rounded border-2 border-[#2b2d42] object-cover" />
-                        </div>
-                        <div className="mt-2 flex items-center justify-between text-[9px] font-bold">
-                            <span>{theme.previewTitle}</span>
-                            <span>14 Hari Lagi</span>
-                        </div>
+            <div className={`${fontClass} flex h-full w-full flex-col justify-between bg-[#f4e8cf] p-2.5 text-[#2b2d42] sm:p-3`}>
+                <div className="flex h-full flex-col justify-between rounded-lg border-2 border-[#2b2d42] bg-[#fff6e0] p-2">
+                    <div className="flex gap-1">
+                        <span className="h-1 flex-1 bg-[#e4572e]" />
+                        <span className="h-1 flex-1 bg-[#f2a900]" />
+                        <span className="h-1 flex-1 bg-[#1f7a72]" />
                     </div>
-                </div>
-                <div className="mini-reel-slide mini-reel-b flex flex-col justify-center p-3.5">
-                    <div className="rounded-xl border-2 border-[#2b2d42] bg-[#fff6e0]/85 p-3 shadow-[4px_4px_0_#2b2d42] backdrop-blur-md">
-                        <div className="text-[8px] font-bold uppercase text-[#e4572e]">Jadwal Kaset • Track Acara</div>
-                        <div className="mt-1 text-xs font-bold">{theme.previewSubtitle}</div>
-                        <div className="mt-2 rounded border border-[#2b2d42] bg-[#e4572e] py-1 text-center text-[8px] font-bold text-white">
-                            Buka Lokasi &amp; Ucapan
-                        </div>
+                    <div className="my-1.5 flex-1 overflow-hidden rounded border border-[#2b2d42]/60">
+                        <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="photo-tone-retro h-full w-full object-cover" />
+                    </div>
+                    <div className="text-center">
+                        <div className="inv-display-font truncate text-base leading-tight sm:text-lg">{theme.previewTitle}</div>
+                        <div className="truncate text-[8px] text-[#5a5d78] sm:text-[9px]">{theme.previewSubtitle}</div>
                     </div>
                 </div>
             </div>
         );
     }
 
-    if (theme.layoutStyle === 'stage_3d') {
+    if (theme.layoutStyle === 'mono') {
         return (
-            <div className="mini-3d-stage relative flex h-full w-full items-center justify-center overflow-hidden bg-[#101015] p-4 text-white">
-                <img src={img} alt="" aria-hidden="true" className="inv-slide-photo-bg opacity-45" />
-                <div className="mini-3d-grid" aria-hidden="true" />
-                <div className="mini-stage3d-rig">
-                    <div className="mini-stage3d-back">
-                        <img src={altImg} alt="" loading="lazy" className="h-full w-full object-cover opacity-80" />
-                    </div>
-                    <div className="mini-stage3d-slab">
-                        <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
-                        <div className="inv-cover-scrim absolute inset-0" />
-                    </div>
-                    <div className="mini-stage3d-plaque backdrop-blur-md">
-                        <div className="text-[7px] font-semibold uppercase tracking-widest text-[#fca5a5]">Ruang 2 • Mempelai &amp; Galeri</div>
-                        <div className="text-xs font-bold leading-tight">{theme.previewTitle}</div>
-                    </div>
+            <div className={`${fontClass} flex h-full w-full flex-col justify-between bg-white p-3 text-[#0a0a0a] sm:p-3.5`}>
+                <div className="flex items-center justify-between text-[8px] font-medium uppercase tracking-[0.14em] text-zinc-500">
+                    <span>{theme.previewBadge}</span>
+                    <span>B&amp;W</span>
+                </div>
+                <div className="mx-auto my-2 w-[78%] flex-1 -rotate-2 overflow-hidden shadow-md">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="photo-tone-mono h-full w-full object-cover" />
+                </div>
+                <div className="border-t border-[#0a0a0a] pt-1.5">
+                    <div className="inv-display-font truncate text-lg leading-tight sm:text-xl">{theme.previewTitle}</div>
+                    <div className="truncate text-[8px] text-zinc-500 sm:text-[9px]">{theme.previewSubtitle}</div>
                 </div>
             </div>
         );
     }
 
-    if (theme.layoutStyle === 'velocity_3d') {
+    if (theme.layoutStyle === 'red_black') {
         return (
-            <div className="mini-vel-stage relative flex h-full w-full items-center justify-center overflow-hidden bg-[#0c0a0e] p-4 text-white">
-                <img src={altImg} alt="" aria-hidden="true" className="inv-slide-photo-bg opacity-45" />
-                <div className="mini-vel-lines" aria-hidden="true" />
-                <div className="mini-vel-cam">
-                    <div className="mini-vel-back">
-                        <img src={altImg} alt="" loading="lazy" className="h-full w-full object-cover opacity-75" />
-                    </div>
-                    <div className="mini-vel-card">
-                        <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
-                        <div className="inv-cover-scrim absolute inset-0" />
-                    </div>
-                    <div className="mini-vel-title">
-                        <span className="inline-block rounded bg-crimson-700 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-wider">
-                            Kamera 3D • Bagian 2
-                        </span>
-                        <div className="mt-1 text-sm font-bold leading-none tracking-tight">{theme.previewTitle}</div>
-                    </div>
+            <div className={`${fontClass} flex h-full w-full flex-col bg-[#0b0b0c] text-white`}>
+                <div className="relative flex-1 overflow-hidden">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-[#0b0b0c]" />
+                    <div className="absolute inset-x-0 bottom-0 h-1 bg-[#e11d2e]" />
+                </div>
+                <div className="p-2.5 sm:p-3">
+                    <div className="inv-display-font truncate text-base leading-tight sm:text-lg">{theme.previewTitle}</div>
+                    <div className="mt-0.5 truncate text-[8px] text-[#e11d2e] sm:text-[9px]">{theme.previewSubtitle}</div>
+                </div>
+            </div>
+        );
+    }
+
+    if (theme.layoutStyle === 'rose_garden') {
+        return (
+            <div className={`${fontClass} flex h-full w-full flex-col items-center justify-between bg-[#fff7f8] p-3 text-center text-[#3a1620] sm:p-3.5`}>
+                <span className="text-[8px] font-medium uppercase tracking-[0.16em] text-[#b3294e]">{theme.previewBadge}</span>
+                <div className="my-1.5 w-[74%] flex-1 overflow-hidden rounded-t-full border-2 border-[#f4cdd5] bg-white p-1 shadow-sm">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full rounded-t-full object-cover" />
+                </div>
+                <div className="w-full">
+                    <div className="inv-display-font truncate text-lg leading-tight sm:text-xl">{theme.previewTitle}</div>
+                    <div className="truncate text-[8px] text-[#8a5360] sm:text-[9px]">{theme.previewSubtitle}</div>
+                </div>
+            </div>
+        );
+    }
+
+    if (theme.layoutStyle === 'ocean') {
+        return (
+            <div className={`${fontClass} flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#d8f0fa] via-[#9fd5ea] to-[#0a7ea4] p-3 text-center text-white sm:p-3.5`}>
+                <span className="rounded-full bg-white/75 px-2 py-0.5 text-[8px] font-medium text-[#075a77]">{theme.previewBadge}</span>
+                <div className="my-1.5 aspect-square w-[68%] overflow-hidden rounded-full shadow-lg ring-4 ring-white/90">
+                    <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className="h-full w-full object-cover" />
+                </div>
+                <div className="w-full">
+                    <div className="inv-display-font truncate text-lg leading-tight sm:text-xl">{theme.previewTitle}</div>
+                    <div className="truncate text-[8px] text-white/90 sm:text-[9px]">{theme.previewSubtitle}</div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="inv-canvas relative h-full w-full overflow-hidden">
-            <img src={img} alt="" aria-hidden="true" className={`${tone} inv-slide-photo-bg`} />
-            <div className="mini-reel-slide mini-reel-a flex flex-col justify-between p-4 text-center">
-                <div className="inv-surface rounded-xl p-3 shadow-lg backdrop-blur-md">
-                    <div className="inv-accent-text text-[8px] font-semibold">Bagian 2 • Pembuka &amp; Mempelai</div>
-                    <div className="mt-1 text-sm font-semibold">{theme.previewTitle}</div>
-                    <div className="inv-muted mt-0.5 text-[9px]">{theme.previewSubtitle}</div>
-                    <div className="mt-2 grid grid-cols-4 gap-1 text-[8px] tabular-nums">
-                        {['14H', '08J', '25M', '12D'].map((t) => (
-                            <span key={t} className="inv-tint rounded py-1 font-semibold">{t}</span>
-                        ))}
-                    </div>
+        <div className={`${fontClass} relative h-full w-full overflow-hidden`}>
+            <img src={img} alt={`Tema ${theme.name}`} loading="lazy" className={`${tone} h-full w-full object-cover`} />
+            <div className="inv-cover-scrim absolute inset-0" />
+            <div className="absolute inset-0 flex flex-col justify-between p-3 text-center text-white sm:p-3.5">
+                <div className="flex justify-center">
+                    <span className="rounded-full bg-black/35 px-2.5 py-0.5 text-[8px] font-medium uppercase tracking-[0.14em] text-white/95 backdrop-blur-sm">
+                        {theme.previewBadge}
+                    </span>
                 </div>
-                <div className="inv-surface rounded-xl p-2.5 shadow-md backdrop-blur-md">
-                    <div className="text-[9px] font-medium">Latar foto berganti halus di balik kartu transparan</div>
-                </div>
-            </div>
-            <div className="mini-reel-slide mini-reel-b flex flex-col justify-between p-4 text-center">
-                <img src={altImg} alt={`Tema ${theme.name}`} loading="lazy" className={`${tone} mini-kenburns inv-slide-photo-bg`} />
-                <div className="inv-surface relative z-10 rounded-xl p-3 shadow-lg backdrop-blur-md">
-                    <div className="inv-accent-text text-[8px] font-semibold">Bagian 3 • Jadwal &amp; Peta Lokasi</div>
-                    <div className="mt-1 text-xs font-semibold">Akad &amp; Resepsi</div>
-                    <div className="inv-muted mt-0.5 text-[9px]">{theme.previewSubtitle}</div>
-                    <div className="inv-accent-btn mt-2 rounded-lg py-1 text-[8px] font-medium">
-                        Buka Google Maps
-                    </div>
-                </div>
-                <div className="inv-surface relative z-10 rounded-xl p-2 text-[9px] font-medium shadow-md backdrop-blur-md">
-                    RSVP Tamu • Buku Ucapan &amp; QR Check-in
+                <div>
+                    <div className="inv-display-font truncate text-xl leading-tight sm:text-2xl">{theme.previewTitle}</div>
+                    <div className="mt-1 truncate text-[9px] text-white/85 sm:text-[10px]">{theme.previewSubtitle}</div>
                 </div>
             </div>
         </div>
@@ -353,6 +242,7 @@ function ThemeMiniPreview({ theme }: { theme: ThemeCardItem }) {
 
 export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalogGridProps) {
     const [activeFilter, setActiveFilter] = useState<string>('all');
+    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
     const filtered = activeFilter === 'all'
         ? themes
@@ -367,83 +257,92 @@ export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalog
                             Katalog tema sesuai acara
                         </h2>
                         <p className="mt-2 text-sm leading-relaxed text-cocoa-600">
-                            Setiap tema punya harga masing-masing layaknya katalog produk. Pratinjau langsung menampilkan bagian isi, lalu pilih foto atau video saat checkout.
+                            Pilih tema sesuai gaya acara. Setiap cover menampilkan gaya dan tipografi khas temanya.
                         </p>
                     </div>
 
-                    <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-                        <button
-                            type="button"
-                            onClick={() => setActiveFilter('all')}
-                            className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
-                                activeFilter === 'all'
-                                    ? 'bg-crimson-700 text-white shadow-md'
-                                    : 'bg-crimson-50 text-cocoa-700'
-                            }`}
-                        >
-                            Semua ({themes.length})
-                        </button>
-                        {eventTypes.map((et) => (
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
                             <button
-                                key={et.id}
                                 type="button"
-                                onClick={() => setActiveFilter(String(et.id))}
-                                className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
-                                    activeFilter === String(et.id)
+                                onClick={() => setActiveFilter('all')}
+                                className={`shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-[11px] font-medium transition sm:px-4 sm:text-xs ${
+                                    activeFilter === 'all'
                                         ? 'bg-crimson-700 text-white shadow-md'
                                         : 'bg-crimson-50 text-cocoa-700'
                                 }`}
                             >
-                                {et.name}
+                                Semua ({themes.length})
                             </button>
-                        ))}
+                            {eventTypes.map((et) => (
+                                <button
+                                    key={et.id}
+                                    type="button"
+                                    onClick={() => setActiveFilter(String(et.id))}
+                                    className={`shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-[11px] font-medium transition sm:px-4 sm:text-xs ${
+                                        activeFilter === String(et.id)
+                                            ? 'bg-crimson-700 text-white shadow-md'
+                                            : 'bg-crimson-50 text-cocoa-700'
+                                    }`}
+                                >
+                                    {et.name}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="hidden shrink-0 items-center gap-1 rounded-full bg-crimson-50 p-1 text-cocoa-700 sm:inline-flex">
+                            <button type="button" onClick={() => setViewMode('grid')} className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${viewMode === 'grid' ? 'bg-white text-crimson-700 shadow-sm' : ''}`}>Grid</button>
+                            <button type="button" onClick={() => setViewMode('list')} className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${viewMode === 'list' ? 'bg-white text-crimson-700 shadow-sm' : ''}`}>List</button>
+                        </div>
+                    </div>
+                    <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-crimson-50 p-1 text-cocoa-700 sm:hidden">
+                        <button type="button" onClick={() => setViewMode('grid')} className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${viewMode === 'grid' ? 'bg-white text-crimson-700 shadow-sm' : ''}`}>Grid</button>
+                        <button type="button" onClick={() => setViewMode('list')} className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${viewMode === 'list' ? 'bg-white text-crimson-700 shadow-sm' : ''}`}>List</button>
                     </div>
                 </div>
 
-                <div className="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                <div className={viewMode === 'list' ? 'mt-8 grid gap-3 sm:grid-cols-2' : 'mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4'}>
                     {filtered.map((theme, idx) => {
                         const hasStrike = !!theme.strikePrice && theme.strikePrice > theme.basePrice;
                         return (
                             <article
                                 key={theme.id}
                                 data-lp-reveal="1"
-                                className={`${theme.styleToken} lp-reveal lp-d${(idx % 4) + 1} ui-elevated ui-hover-lift flex flex-col overflow-hidden rounded-2xl bg-white`}
+                                className={`${theme.styleToken} lp-reveal lp-d${(idx % 4) + 1} ui-elevated ui-hover-lift overflow-hidden rounded-2xl bg-white ${viewMode === 'list' ? 'flex flex-row' : 'flex flex-col'}`}
                             >
-                                <div className="relative aspect-[4/5] w-full overflow-hidden">
-                                    <ThemeMiniPreview theme={theme} />
+                                <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-[42%] shrink-0 sm:w-[220px]' : 'aspect-[4/5] w-full'}`}>
+                                    <ThemeCoverArt theme={theme} />
                                 </div>
 
-                                <div className="flex flex-1 flex-col justify-between p-4">
-                                    <div className="space-y-2">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <h3 className="truncate text-sm font-semibold text-cocoa-900">{theme.name}</h3>
-                                                <div className="text-[11px] text-cocoa-500">
-                                                    {theme.eventTypeName} • {conceptLabel(theme.layoutStyle)}
-                                                </div>
+                                <div className={`flex flex-1 flex-col justify-between ${viewMode === 'list' ? 'p-3 sm:p-4' : 'p-2.5 sm:p-4'}`}>
+                                    <div className="space-y-1.5">
+                                        <div className="min-w-0">
+                                            <h3 className="truncate text-[13px] font-semibold text-cocoa-900 sm:text-sm">{theme.name}</h3>
+                                            <div className="truncate text-[10px] text-cocoa-500 sm:text-[11px]">
+                                                {theme.eventTypeName} • {conceptLabel(theme.layoutStyle)}
                                             </div>
-                                            <span className="inv-accent-btn mt-1 h-3.5 w-3.5 shrink-0 rounded-full shadow-sm" />
                                         </div>
-                                        <div className="flex flex-wrap items-baseline gap-2">
+                                        <div className="flex flex-wrap items-baseline gap-1.5">
                                             {hasStrike && (
-                                                <span className="text-xs text-cocoa-400 line-through tabular-nums">{formatRupiah(theme.strikePrice!)}</span>
+                                                <span className="text-[10px] text-cocoa-400 line-through tabular-nums sm:text-xs">{formatRupiah(theme.strikePrice!)}</span>
                                             )}
-                                            <span className="text-sm font-semibold text-crimson-700 tabular-nums">{formatRupiah(theme.basePrice)}</span>
+                                            <span className="text-sm font-semibold text-crimson-700 tabular-nums sm:text-base">{formatRupiah(theme.basePrice)}</span>
+                                            <span className="text-[10px] text-cocoa-500">dasar</span>
                                         </div>
-                                        <div className="text-[11px] text-cocoa-500">
-                                            +Foto {formatRupiah(theme.photoPrice)} • +Video {formatRupiah(theme.videoPrice)}
+                                        <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-cocoa-500 sm:text-[11px]">
+                                            <span>+Foto {formatRupiah(theme.photoPrice)}</span>
+                                            <span>+Video {formatRupiah(theme.videoPrice)}</span>
                                         </div>
                                     </div>
-                                    <div className="mt-4 grid grid-cols-2 gap-2">
+                                    <div className="mt-3 grid grid-cols-2 gap-1.5 sm:gap-2">
                                         <a
                                             href={`/demo/${theme.slug}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="ui-btn ui-btn-secondary ui-btn-sm w-full"
+                                            className="ui-btn ui-btn-secondary ui-btn-sm w-full px-1.5 sm:px-2"
                                         >
-                                            Demo Isi
+                                            Demo
                                         </a>
-                                        <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-sm w-full">
+                                        <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-sm w-full px-1.5 sm:px-2">
                                             Pakai
                                         </Link>
                                     </div>
