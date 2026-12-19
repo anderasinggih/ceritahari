@@ -10,6 +10,8 @@ import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-imag
 import { buildFooterFromMap, getAllSettingsMap, pickOptionalSetting, pickRequiredSetting } from '@/lib/settings';
 import { Ribbon } from '@/components/ui/Ribbon';
 import { SiteFooter } from '@/components/ui/SiteFooter';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SEO_APP_URL } from '@/lib/seo-content';
 import { AppleStoryStage } from '@/components/landing/AppleStoryStage';
 import { HeroPhoneMockup } from '@/components/landing/HeroPhoneMockup';
 import { FaqAccordion, LandingMusicButton, PromoRibbonBar } from '@/components/landing/LandingExtras';
@@ -23,11 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
     const map = await getAllSettingsMap();
     const siteName = pickRequiredSetting(map, 'site_name');
     const siteTagline = pickRequiredSetting(map, 'site_tagline');
-    const appUrl = (process.env.APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+    const appUrl = (process.env.APP_URL || SEO_APP_URL).replace(/\/$/, '');
 
     return {
         title: `${siteTagline} | ${siteName}`,
         description: pickRequiredSetting(map, 'hero_subheadline'),
+        alternates: {
+            canonical: `${appUrl}/`,
+        },
         openGraph: {
             title: `${siteName} | ${siteTagline}`,
             description: pickRequiredSetting(map, 'hero_subheadline'),
@@ -173,8 +178,38 @@ export default async function LandingPage() {
     const createUrl = user ? '/invitations/create' : '/register';
     const chatHref = user ? (user.role === 'admin' ? '/admin/chat' : '/chat') : '/login';
 
+    const structuredData = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: siteName,
+            url: `${SEO_APP_URL}/`,
+            logo: `${SEO_APP_URL}/icons/icon-512.png`,
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: siteName,
+            url: `${SEO_APP_URL}/`,
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'SiteNavigationElement',
+            name: ['Katalog Tema', 'Jenis Acara', 'Fitur Lengkap', 'Panduan', 'Harga', 'FAQ'],
+            url: [
+                `${SEO_APP_URL}/tema`,
+                `${SEO_APP_URL}/acara`,
+                `${SEO_APP_URL}/fitur`,
+                `${SEO_APP_URL}/panduan`,
+                `${SEO_APP_URL}/harga`,
+                `${SEO_APP_URL}/faq`,
+            ],
+        },
+    ];
+
     return (
         <div className="ui-shell-public full-lvh">
+            <JsonLd data={structuredData} />
             <LandingRevealObserver />
             <LandingNav authHref={authHref} />
 
@@ -441,6 +476,30 @@ export default async function LandingPage() {
                 </section>
 
                 <FaqAccordion />
+
+                <section className="border-t border-cream-200 bg-crimson-50/40">
+                    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                            {[
+                                { href: '/tema', title: 'Katalog Tema', desc: `${themeRows.length} desain aktif` },
+                                { href: '/acara', title: 'Jenis Acara', desc: 'Pernikahan hingga umum' },
+                                { href: '/fitur', title: 'Fitur Lengkap', desc: 'Story, QR, Kalender' },
+                                { href: '/panduan', title: 'Panduan', desc: 'Tips & contoh kalimat' },
+                                { href: '/harga', title: 'Daftar Harga', desc: 'Transparan per tema' },
+                                { href: '/faq', title: 'Tanya Jawab', desc: 'Info penggunaan' },
+                            ].map((hub) => (
+                                <Link
+                                    key={hub.href}
+                                    href={hub.href}
+                                    className="rounded-2xl border border-cream-300/80 bg-white p-3.5 transition hover:border-crimson-300 hover:shadow-sm"
+                                >
+                                    <div className="text-xs font-semibold text-cocoa-900">{hub.title}</div>
+                                    <div className="mt-0.5 text-[11px] text-cocoa-500">{hub.desc}</div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </section>
             </main>
 
             <LandingMusicButton

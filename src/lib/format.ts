@@ -1,9 +1,13 @@
 const RESERVED_SLUGS = new Set([
+    'acara',
     'admin',
     'api',
     'chat',
     'dashboard',
     'demo',
+    'faq',
+    'fitur',
+    'harga',
     'icons',
     'images',
     'invitations',
@@ -11,8 +15,12 @@ const RESERVED_SLUGS = new Set([
     'logout',
     'manifest',
     'orders',
+    'panduan',
     'preview',
     'register',
+    'robots',
+    'sitemap',
+    'tema',
     'uploads',
 ]);
 

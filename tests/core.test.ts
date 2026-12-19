@@ -16,6 +16,7 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildGoogleCalendarUrl, buildIcsContent, buildMonthGrid } from '@/lib/calendar';
+import { SEO_EVENT_PAGES, SEO_FEATURE_PAGES, SEO_GUIDE_PAGES } from '@/lib/seo-content';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -261,5 +262,35 @@ describe('Calendar reminder builder (.ics & Google Calendar)', () => {
         expect(grid?.days.length).toBe(31);
         expect(grid?.leadingEmpty).toBe(1);
         expect(buildMonthGrid('invalid')).toBeNull();
+    });
+});
+
+describe('SEO hubs and reserved slugs integrity', () => {
+    it('reserves all SEO hub prefixes and keeps slugs unique with metadata', () => {
+        for (const reserved of ['tema', 'acara', 'fitur', 'panduan', 'harga', 'faq', 'sitemap', 'robots']) {
+            expect(isReservedSlug(reserved)).toBe(true);
+        }
+
+        const eventSlugs = SEO_EVENT_PAGES.map((e) => e.slug);
+        expect(new Set(eventSlugs).size).toBe(eventSlugs.length);
+        SEO_EVENT_PAGES.forEach((e) => {
+            expect(e.title.length).toBeGreaterThan(5);
+            expect(e.metaDescription.length).toBeGreaterThan(20);
+        });
+
+        const featureSlugs = SEO_FEATURE_PAGES.map((f) => f.slug);
+        expect(new Set(featureSlugs).size).toBe(featureSlugs.length);
+        SEO_FEATURE_PAGES.forEach((f) => {
+            expect(f.title.length).toBeGreaterThan(5);
+            expect(f.metaDescription.length).toBeGreaterThan(20);
+        });
+
+        const guideSlugs = SEO_GUIDE_PAGES.map((g) => g.slug);
+        expect(new Set(guideSlugs).size).toBe(guideSlugs.length);
+        SEO_GUIDE_PAGES.forEach((g) => {
+            expect(g.title.length).toBeGreaterThan(5);
+            expect(g.metaDescription.length).toBeGreaterThan(20);
+            expect(g.sections.length).toBeGreaterThan(0);
+        });
     });
 });

@@ -54,11 +54,26 @@ const weddingClassic = DM_Serif_Display({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL((process.env.APP_URL || 'https://ceritahariini.my.id').replace(/\/$/, '')),
     title: {
         default: 'Cerita Hari Ini',
         template: '%s | Cerita Hari Ini',
     },
-    description: 'Bagikan kabar bahagiamu ke orang-orang tersayang lewat undangan online.',
+    description: 'Platform undangan online untuk pernikahan, ulang tahun, aqiqah, khitanan, dan berbagai acara dengan nama tiap tamu, RSVP, QR check-in, Kartu Story 9:16, dan pengingat kalender.',
+    keywords: [
+        'undangan online',
+        'undangan digital',
+        'undangan pernikahan online',
+        'undangan ulang tahun digital',
+        'undangan aqiqah online',
+        'undangan khitanan digital',
+        'undangan qr check-in',
+        'rsvp online',
+    ],
+    robots: {
+        index: true,
+        follow: true,
+    },
     manifest: '/manifest.webmanifest',
     icons: {
         icon: [
