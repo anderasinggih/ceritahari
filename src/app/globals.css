@@ -1836,6 +1836,24 @@ html:has(.theme-boarding) {
     animation: coutureGarlandBreathe 12s ease-in-out infinite;
 }
 
+.couture-lantern-top {
+    position: absolute;
+    top: -4px;
+    right: 12px;
+    width: min(36vw, 148px);
+    height: auto;
+    transform-origin: top center;
+    opacity: 0.92;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 18px rgba(133, 98, 34, 0.22));
+    animation: coutureLanternSway 8.2s ease-in-out infinite;
+}
+
+@keyframes coutureLanternSway {
+    0%, 100% { transform: rotate(-2.2deg); }
+    50% { transform: rotate(2.2deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .couture-chandelier,
     .couture-garland-bottom,
@@ -1844,7 +1862,8 @@ html:has(.theme-boarding) {
     .couture-porcelain-bl,
     .couture-porcelain-tr,
     .couture-mono-top,
-    .couture-gunungan {
+    .couture-gunungan,
+    .couture-lantern-top {
         animation: none;
     }
 }

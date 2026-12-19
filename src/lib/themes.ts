@@ -72,6 +72,9 @@ export const OVERLAY_VARIANTS: Record<string, string> = {
     floral_mono_roses: 'Mawar Monokrom B&W',
     chandelier_royal: 'Chandelier Kristal Royal',
     ornament_gunungan: 'Gunungan Wayang Jawa Emas',
+    ornament_islamic_lantern: 'Lentera Kuningan Islami',
+    ornament_wax_lace: 'Renda Ivory & Wax Seal Burgundy',
+    ornament_ocean_waves: 'Ombak Cat Air & Kerang Mutiara',
 };
 
 export const SLIDE_BG_MODES: Record<string, string> = {

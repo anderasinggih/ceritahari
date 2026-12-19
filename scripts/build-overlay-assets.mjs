@@ -164,6 +164,21 @@ async function main() {
         path.join(OUT_DIR, 'petal-rose-single.webp'),
         120,
     );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'hanging_lantern_ornament_1797694433873.jpg'),
+        path.join(OUT_DIR, 'ornament-islamic-lantern.webp'),
+        460,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'luxury_lace_wax_seal_corner_ornament_1797694437671.jpg'),
+        path.join(OUT_DIR, 'ornament-wax-lace.webp'),
+        560,
+    );
+    await removeOuterWhiteBackground(
+        path.join(ARTIFACT_DIR, 'coastal_watercolor_bottom_border_1797694436732.jpg'),
+        path.join(OUT_DIR, 'ornament-ocean-waves.webp'),
+        760,
+    );
 }
 
 main().catch((err) => {

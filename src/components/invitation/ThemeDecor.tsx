@@ -31,7 +31,19 @@ export function ThemeDecor({
     const showBotanicalSage =
         overlayVariant === 'floral_botanical_sage' ||
         (overlayVariant !== 'none' &&
-            (styleToken === 'theme-botanical-sage' || layoutStyle === 'forest' || layoutStyle === 'tasyakuran'));
+            (styleToken === 'theme-botanical-sage' || layoutStyle === 'forest'));
+
+    const showIslamicLantern =
+        overlayVariant === 'ornament_islamic_lantern' ||
+        (overlayVariant !== 'none' && layoutStyle === 'tasyakuran');
+
+    const showWaxLace =
+        overlayVariant === 'ornament_wax_lace' ||
+        (overlayVariant !== 'none' && styleToken === 'theme-editorial-ivory');
+
+    const showOceanWaves =
+        overlayVariant === 'ornament_ocean_waves' ||
+        (overlayVariant !== 'none' && layoutStyle === 'ocean');
 
     const showTerracotta =
         overlayVariant === 'floral_terracotta' ||
@@ -54,8 +66,7 @@ export function ThemeDecor({
 
     const showPorcelain =
         overlayVariant === 'floral_porcelain' ||
-        (overlayVariant !== 'none' &&
-            (styleToken === 'theme-porcelain-navy' || layoutStyle === 'ocean'));
+        (overlayVariant !== 'none' && styleToken === 'theme-porcelain-navy');
 
     const showMonoRoses =
         overlayVariant === 'floral_mono_roses' ||
@@ -70,6 +81,36 @@ export function ThemeDecor({
                         src="/images/overlays/chandelier-gold.webp"
                         alt=""
                         className="couture-chandelier"
+                    />
+                </div>
+            )}
+
+            {opened && showIslamicLantern && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/ornament-islamic-lantern.webp"
+                        alt=""
+                        className="couture-lantern-top"
+                    />
+                </div>
+            )}
+
+            {opened && showWaxLace && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/ornament-wax-lace.webp"
+                        alt=""
+                        className="couture-corner-br"
+                    />
+                </div>
+            )}
+
+            {opened && showOceanWaves && (
+                <div className="decor-layer" aria-hidden="true">
+                    <img
+                        src="/images/overlays/ornament-ocean-waves.webp"
+                        alt=""
+                        className="couture-garland-bottom"
                     />
                 </div>
             )}
