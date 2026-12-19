@@ -15,6 +15,7 @@ import { buildFooterFromMap, isValidFooterMenuLine } from '@/lib/settings';
 import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
+import { buildGoogleCalendarUrl, buildIcsContent } from '@/lib/calendar';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -220,5 +221,34 @@ describe('Demo invitation sections separation', () => {
             expect(keys.indexOf('wishes')).toBeGreaterThan(keys.indexOf('rsvp'));
             expect(vm.hasWished).toBe(false);
         }
+    });
+});
+
+describe('Calendar reminder builder (.ics & Google Calendar)', () => {
+    it('builds valid RFC 5545 ICS with H-1 reminder and WIB-to-UTC conversion', () => {
+        const input = {
+            uid: 'inv-1-ev-2@ceritahariini.my.id',
+            title: 'Andera & Dewi',
+            eventName: 'Akad Nikah',
+            eventDate: '2026-12-25',
+            startTime: '09:00',
+            endTime: '11:00',
+            venueName: 'Gedung Merdeka, Bandung',
+            venueAddress: 'Jl. Asia Afrika No. 65',
+            url: 'https://ceritahariini.my.id/andera-dewi',
+        };
+
+        const gcal = buildGoogleCalendarUrl(input);
+        expect(gcal).toContain('https://calendar.google.com/calendar/render?');
+        expect(gcal).toContain('20261225T020000Z');
+        expect(gcal).toContain('20261225T040000Z');
+
+        const ics = buildIcsContent(input);
+        expect(ics).toContain('BEGIN:VCALENDAR');
+        expect(ics).toContain('DTSTART:20261225T020000Z');
+        expect(ics).toContain('DTEND:20261225T040000Z');
+        expect(ics).toContain('TRIGGER:-P1D');
+        expect(ics).toContain('Gedung Merdeka\\, Bandung');
+        expect(ics).toContain('END:VCALENDAR');
     });
 });

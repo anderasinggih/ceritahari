@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InvitationWishView, PublicInvitationViewModel } from '@/lib/demo-content';
+import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import { formatDateId } from '@/lib/format';
 import {
     ALLOWED_EMOJIS,
@@ -790,6 +791,33 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                                             Buka Peta Lokasi →
                                                                         </a>
                                                                     )}
+                                                                    <div className="grid grid-cols-2 gap-2">
+                                                                        <a
+                                                                            href={buildGoogleCalendarUrl({
+                                                                                uid: `${data.slug}-${ev.id}`,
+                                                                                title: data.title,
+                                                                                eventName: ev.name,
+                                                                                eventDate: ev.eventDate,
+                                                                                startTime: ev.startTime,
+                                                                                endTime: ev.endTime,
+                                                                                venueName: ev.venueName,
+                                                                                venueAddress: ev.venueAddress,
+                                                                                url: typeof window !== 'undefined' ? window.location.href : undefined,
+                                                                            })}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className="border border-black bg-white py-2 text-center text-[10px] font-bold uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+                                                                        >
+                                                                            Google Cal
+                                                                        </a>
+                                                                        <a
+                                                                            href={`/api/calendar/${encodeURIComponent(data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
+                                                                            download
+                                                                            className="border border-black bg-white py-2 text-center text-[10px] font-bold uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+                                                                        >
+                                                                            Simpan .ics
+                                                                        </a>
+                                                                    </div>
                                                                 </article>
                                                             ))}
                                                         </div>
@@ -845,6 +873,33 @@ export function InvitationExperience({ data, initialOpened = false }: Invitation
                                                                 Buka Google Maps
                                                             </a>
                                                         )}
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <a
+                                                                href={buildGoogleCalendarUrl({
+                                                                    uid: `${data.slug}-${ev.id}`,
+                                                                    title: data.title,
+                                                                    eventName: ev.name,
+                                                                    eventDate: ev.eventDate,
+                                                                    startTime: ev.startTime,
+                                                                    endTime: ev.endTime,
+                                                                    venueName: ev.venueName,
+                                                                    venueAddress: ev.venueAddress,
+                                                                    url: typeof window !== 'undefined' ? window.location.href : undefined,
+                                                                })}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="inv-border rounded-xl border py-2 text-center text-[11px] font-medium transition hover:opacity-80"
+                                                            >
+                                                                Google Calendar
+                                                            </a>
+                                                            <a
+                                                                href={`/api/calendar/${encodeURIComponent(data.slug)}?eventId=${ev.id}${data.isDemo ? '&demo=1' : ''}`}
+                                                                download
+                                                                className="inv-border rounded-xl border py-2 text-center text-[11px] font-medium transition hover:opacity-80"
+                                                            >
+                                                                Simpan .ics (H-1)
+                                                            </a>
+                                                        </div>
                                                     </div>
                                                 ))}
                                             </div>
