@@ -7,6 +7,7 @@ import {
     SEO_EVENT_PAGES,
     SEO_FEATURE_PAGES,
     SEO_GUIDE_PAGES,
+    SEO_SERVICE_PAGES,
 } from '@/lib/seo-content';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const staticEntries: MetadataRoute.Sitemap = [
         { url: `${SEO_APP_URL}/`, lastModified: now, changeFrequency: 'weekly', priority: 1.0 },
+        { url: `${SEO_APP_URL}/layanan`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
         { url: `${SEO_APP_URL}/tema`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
         { url: `${SEO_APP_URL}/acara`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
         { url: `${SEO_APP_URL}/fitur`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
@@ -64,8 +66,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
     }));
 
+    const serviceEntries: MetadataRoute.Sitemap = SEO_SERVICE_PAGES.map((s) => ({
+        url: `${SEO_APP_URL}/layanan/${s.slug}`,
+        lastModified: now,
+        changeFrequency: 'monthly',
+        priority: 0.85,
+    }));
+
     return [
         ...staticEntries,
+        ...serviceEntries,
         ...themeEntries,
         ...demoEntries,
         ...eventEntries,

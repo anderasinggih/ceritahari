@@ -37,6 +37,18 @@ export interface SeoGuidePage {
     relatedEventSlug: string;
 }
 
+export interface SeoServicePage {
+    slug: string;
+    name: string;
+    title: string;
+    metaDescription: string;
+    intro: string;
+    deliverables: string[];
+    idealFor: string[];
+    relatedEventSlug: string;
+    faqs: SeoFaqItem[];
+}
+
 export const SEO_APP_URL = (process.env.APP_URL || 'https://ceritahariini.my.id').replace(/\/$/, '');
 
 export const SEO_EVENT_PAGES: SeoEventPage[] = [
@@ -610,4 +622,151 @@ export function findSeoFeature(slug: string): SeoFeaturePage | undefined {
 
 export function findSeoGuide(slug: string): SeoGuidePage | undefined {
     return SEO_GUIDE_PAGES.find((p) => p.slug === slug);
+}
+
+export const SEO_SERVICE_PAGES: SeoServicePage[] = [
+    {
+        slug: 'jasa-pembuatan-undangan-online',
+        name: 'Undangan Online Mandiri',
+        title: 'Layanan Pembuatan Undangan Online Siap Pakai',
+        metaDescription: 'Buat dan aktifkan undangan online sendiri dalam hitungan menit. Lengkap dengan nama tiap tamu, RSVP, QR check-in, dan Kartu Story 9:16.',
+        intro: 'Cerita Hari Ini menyediakan layanan pembuatan undangan online yang rapi, cepat diedit dari HP, dan bisa langsung dibagikan lewat WhatsApp tanpa batas tamu.',
+        deliverables: [
+            'Halaman undangan responsif dengan tema dan font pilihan.',
+            'Tautan personal dengan nama penerima tamu otomatis.',
+            'Form RSVP, buku ucapan doa, dan kalender pengingat H-1.',
+            'Pembayaran aktivasi praktis lewat QRIS dinamis.',
+        ],
+        idealFor: ['Pasangan yang ingin mengatur undangan sendiri tanpa menunggu revisi lama.', 'Keluarga yang butuh tautan undangan siap kirim dalam sehari.', 'Acara yang sewaktu-waktu perlu ubah jam atau titik peta.'],
+        relatedEventSlug: 'pernikahan',
+        faqs: [
+            { q: 'Apakah bisa buat draft dulu sebelum bayar?', a: 'Bisa. Semua pengguna dapat menyusun undangan sampai pas sebelum mengaktifkannya dengan QRIS.' },
+            { q: 'Kalau ada perubahan jadwal setelah aktif apakah bisa diedit?', a: 'Bisa. Perubahan di editor langsung tampil di tautan undangan yang sama.' },
+        ],
+    },
+    {
+        slug: 'undangan-digital-pernikahan',
+        name: 'Undangan Digital Pernikahan',
+        title: 'Layanan Undangan Digital Pernikahan Lengkap',
+        metaDescription: 'Layanan undangan digital pernikahan dengan banyak pilihan tema, RSVP, galeri foto, amplop digital, QR check-in, dan Kartu Story 9:16.',
+        intro: 'Mulai dari akad nikah hingga resepsi, seluruh informasi acara tersusun rapi dalam satu tautan yang nyaman dibuka keluarga maupun teman.',
+        deliverables: [
+            'Jadwal akad dan resepsi lengkap dengan peta Google Maps.',
+            'Kalender bulanan bergaya tema + tombol Google Calendar & .ics (H-1).',
+            'Bagian tanda kasih (rekening, e-wallet, alamat kirim kado).',
+            'Preview link WhatsApp otomatis dengan nama tamu.',
+        ],
+        idealFor: ['Pernikahan intimate maupun resepsi keluarga besar.', 'Pasangan dengan tamu dari berbagai kota.', 'Pengantin yang ingin rekap kehadiran lebih akurat.'],
+        relatedEventSlug: 'pernikahan',
+        faqs: [
+            { q: 'Apakah mendukung tema tanpa foto?', a: 'Ya, tersedia opsi harga dasar tanpa foto dengan tipografi yang tetap rapi.' },
+        ],
+    },
+    {
+        slug: 'undangan-digital-dengan-rsvp',
+        name: 'RSVP & Rekap Tamu',
+        title: 'Layanan Undangan Digital dengan RSVP & Rekap Kehadiran',
+        metaDescription: 'Kumpulkan konfirmasi hadir, jumlah tamu, pilihan sesi, dan ucapan doa secara otomatis dalam satu dashboard.',
+        intro: 'Bantu persiapan konsumsi dan tempat duduk lebih tenang dengan pencatatan RSVP yang langsung masuk ke dashboard tanpa perlu merekap chat satu per satu.',
+        deliverables: [
+            'Pilihan Hadir atau Tidak Hadir beserta jumlah anggota.',
+            'Batas kuota tamu per tautan undangan.',
+            'Pemisahan form RSVP dan kolom ucapan doa.',
+            'Rekap jumlah kehadiran real-time di dashboard.',
+        ],
+        idealFor: ['Acara dengan kapasitas gedung terbatas.', 'Acara yang membagi tamu ke beberapa sesi jam.', 'Panitia keluarga yang butuh data jumlah tamu cepat.'],
+        relatedEventSlug: 'acara-umum',
+        faqs: [
+            { q: 'Apakah bisa mengatur kuota per tamu?', a: 'Bisa. Kuota diatur di menu daftar tamu sesuai jumlah orang yang diundang.' },
+        ],
+    },
+    {
+        slug: 'undangan-digital-qr-check-in',
+        name: 'QR Check-in Venue',
+        title: 'Layanan Undangan Digital & QR Check-in Tamu di Lokasi',
+        metaDescription: 'Ganti buku tamu kertas dengan tiket QR unik per penerima yang bisa dipindai langsung dari kamera HP panitia.',
+        intro: 'Setiap tamu menerima tiket masuk QR unik langsung di undangannya. Saat tiba di lokasi, penerima tamu cukup memindai kode untuk mencatat kehadiran.',
+        deliverables: [
+            'Kode QR unik otomatis dengan logo pita untuk tiap tamu.',
+            'Halaman scanner berbasis kamera HP langsung di browser.',
+            'Status check-in tercatat rapi beserta waktu kedatangan.',
+        ],
+        idealFor: ['Resepsi pernikahan dengan meja registrasi.', 'Seminar, workshop, dan gathering komunitas.', 'Acara kantor yang butuh pencatatan kehadiran rapi.'],
+        relatedEventSlug: 'acara-umum',
+        faqs: [
+            { q: 'Apakah panitia perlu membeli alat scan?', a: 'Tidak perlu. Kamera HP biasa sudah cukup untuk memindai QR check-in.' },
+        ],
+    },
+    {
+        slug: 'undangan-digital-whatsapp',
+        name: 'Distribusi WhatsApp Personal',
+        title: 'Layanan Undangan Digital dengan Preview Link WhatsApp',
+        metaDescription: 'Kirim tautan undangan lewat WhatsApp dengan preview gambar dinamis yang menampilkan nama penerima secara otomatis.',
+        intro: 'Tampilan pesan WhatsApp yang rapi membuat tamu merasa dihormati. Setiap tautan khusus tamu otomatis memuat foto sampul, judul acara, dan nama penerima.',
+        deliverables: [
+            'Tautan personal unik untuk setiap nama tamu.',
+            'Open Graph preview dinamis (1200x630) otomatis untuk WhatsApp.',
+            'Pengelolaan daftar tamu rapi dari HP.',
+        ],
+        idealFor: ['Pemilik acara yang membagikan undangan lewat WhatsApp.', 'Tamu keluarga besar dan rekan kerja.', 'Acara yang ingin menghindari kesan pesan broadcast generik.'],
+        relatedEventSlug: 'pernikahan',
+        faqs: [
+            { q: 'Apakah nama tamu otomatis muncul di gambar preview?', a: 'Ya, selama tautan yang dikirim memakai link personal tamu dari menu Tamu & QR.' },
+        ],
+    },
+    {
+        slug: 'undangan-online-acara-kantor',
+        name: 'Acara Kantor & Komunitas',
+        title: 'Layanan Undangan Online Acara Kantor, Seminar & Gathering',
+        metaDescription: 'Undangan online rapi untuk seminar, gathering, launching produk, dan acara komunitas dengan RSVP dan QR check-in.',
+        intro: 'Solusi praktis untuk panitia acara kantor atau komunitas yang butuh halaman informasi agenda, peta lokasi, konfirmasi hadir, dan registrasi QR.',
+        deliverables: [
+            'Halaman agenda multi-sesi dengan alamat dan Google Maps.',
+            'Pencatatan kehadiran peserta via RSVP dan scan QR.',
+            'Tombol simpan ke Google Calendar & file .ics (H-1).',
+        ],
+        idealFor: ['Gathering perusahaan dan reuni alumni.', 'Workshop, seminar, dan kelas komunitas.', 'Syukuran kantor atau buka bersama.'],
+        relatedEventSlug: 'acara-umum',
+        faqs: [
+            { q: 'Apakah bisa dipakai untuk acara non-pernikahan?', a: 'Bisa. Tersedia kategori Acara Umum, Ulang Tahun, Aqiqah, Khitanan, dan lainnya.' },
+        ],
+    },
+    {
+        slug: 'undangan-online-keluarga',
+        name: 'Acara Keluarga',
+        title: 'Layanan Undangan Online Aqiqah, Khitanan & Syukuran',
+        metaDescription: 'Undangan online sopan dan mudah dibaca untuk acara aqiqah, khitanan, lamaran, halal bihalal, dan syukuran keluarga.',
+        intro: 'Dirancang agar nyaman dibaca orang tua maupun kerabat muda, dengan tulisan jelas, peta lokasi akurat, dan tautan personal yang mudah dibagikan.',
+        deliverables: [
+            'Bagian sambutan dan doa yang bebas diedit.',
+            'Petunjuk Google Maps agar tamu mudah menemukan alamat.',
+            'Kolom ucapan dan doa restu dalam satu halaman.',
+        ],
+        idealFor: ['Tasyakuran aqiqah dan kelahiran buah hati.', 'Walimatul khitan dan syukuran rumah baru.', 'Halal bihalal dan arisan keluarga besar.'],
+        relatedEventSlug: 'aqiqah',
+        faqs: [
+            { q: 'Apakah tampilannya mudah dipakai tamu yang lebih tua?', a: 'Ya. Ukuran huruf dan tombol dibuat jelas serta langsung terbuka tanpa instal aplikasi.' },
+        ],
+    },
+    {
+        slug: 'undangan-digital-tanpa-foto',
+        name: 'Undangan Tanpa Foto',
+        title: 'Layanan Undangan Digital Tanpa Foto (Minimalis & Hemat)',
+        metaDescription: 'Buat undangan online elegan tanpa perlu foto prewedding. Fokus tipografi rapi, harga lebih hemat, tetap lengkap dengan RSVP & QR.',
+        intro: 'Tidak semua acara menyiapkan foto prewedding atau galeri. Pilihan tanpa foto menjaga tampilan tetap rapi, sopan, ringan dibuka, dan lebih hemat biaya.',
+        deliverables: [
+            'Harga dasar tema tanpa biaya tambahan foto.',
+            'Tetap mendapat seluruh fitur utama (RSVP, QR, Kalender, Story Card).',
+            'Tidak pernah menampilkan foto sample katalog di undanganmu.',
+        ],
+        idealFor: ['Pasangan yang mengutamakan kesederhanaan atau tanpa foto prewedding.', 'Acara syukuran, aqiqah, khitanan, dan doa bersama.', 'Penggunaan mendadak yang tidak sempat sesi foto.'],
+        relatedEventSlug: 'syukuran',
+        faqs: [
+            { q: 'Apakah foto sample katalog akan muncul kalau saya tidak upload foto?', a: 'Tidak. Undangan tanpa foto murni tampil bersih mengikuti warna dan tipografi tema.' },
+        ],
+    },
+];
+
+export function findSeoService(slug: string): SeoServicePage | undefined {
+    return SEO_SERVICE_PAGES.find((p) => p.slug === slug);
 }

@@ -15,6 +15,7 @@ interface SeoShellProps {
 }
 
 const HUB_LINKS = [
+    { href: '/layanan', label: 'Layanan' },
     { href: '/tema', label: 'Tema' },
     { href: '/acara', label: 'Acara' },
     { href: '/fitur', label: 'Fitur' },

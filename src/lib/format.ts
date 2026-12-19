@@ -11,6 +11,7 @@ const RESERVED_SLUGS = new Set([
     'icons',
     'images',
     'invitations',
+    'layanan',
     'login',
     'logout',
     'manifest',

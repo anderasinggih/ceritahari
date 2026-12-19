@@ -195,8 +195,9 @@ export default async function LandingPage() {
         {
             '@context': 'https://schema.org',
             '@type': 'SiteNavigationElement',
-            name: ['Katalog Tema', 'Jenis Acara', 'Fitur Lengkap', 'Panduan', 'Harga', 'FAQ'],
+            name: ['Layanan', 'Katalog Tema', 'Jenis Acara', 'Fitur Lengkap', 'Panduan', 'Harga', 'FAQ'],
             url: [
+                `${SEO_APP_URL}/layanan`,
                 `${SEO_APP_URL}/tema`,
                 `${SEO_APP_URL}/acara`,
                 `${SEO_APP_URL}/fitur`,
@@ -479,8 +480,9 @@ export default async function LandingPage() {
 
                 <section className="border-t border-cream-200 bg-crimson-50/40">
                     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
                             {[
+                                { href: '/layanan', title: 'Layanan', desc: 'Solusi siap pakai' },
                                 { href: '/tema', title: 'Katalog Tema', desc: `${themeRows.length} desain aktif` },
                                 { href: '/acara', title: 'Jenis Acara', desc: 'Pernikahan hingga umum' },
                                 { href: '/fitur', title: 'Fitur Lengkap', desc: 'Story, QR, Kalender' },

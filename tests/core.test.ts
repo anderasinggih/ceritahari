@@ -16,7 +16,7 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 import { buildDemoInvitation } from '@/lib/demo-content';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildGoogleCalendarUrl, buildIcsContent, buildMonthGrid } from '@/lib/calendar';
-import { SEO_EVENT_PAGES, SEO_FEATURE_PAGES, SEO_GUIDE_PAGES } from '@/lib/seo-content';
+import { SEO_EVENT_PAGES, SEO_FEATURE_PAGES, SEO_GUIDE_PAGES, SEO_SERVICE_PAGES } from '@/lib/seo-content';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -267,9 +267,16 @@ describe('Calendar reminder builder (.ics & Google Calendar)', () => {
 
 describe('SEO hubs and reserved slugs integrity', () => {
     it('reserves all SEO hub prefixes and keeps slugs unique with metadata', () => {
-        for (const reserved of ['tema', 'acara', 'fitur', 'panduan', 'harga', 'faq', 'sitemap', 'robots']) {
+        for (const reserved of ['layanan', 'tema', 'acara', 'fitur', 'panduan', 'harga', 'faq', 'sitemap', 'robots']) {
             expect(isReservedSlug(reserved)).toBe(true);
         }
+
+        const serviceSlugs = SEO_SERVICE_PAGES.map((s) => s.slug);
+        expect(new Set(serviceSlugs).size).toBe(serviceSlugs.length);
+        SEO_SERVICE_PAGES.forEach((s) => {
+            expect(s.title.length).toBeGreaterThan(5);
+            expect(s.metaDescription.length).toBeGreaterThan(20);
+        });
 
         const eventSlugs = SEO_EVENT_PAGES.map((e) => e.slug);
         expect(new Set(eventSlugs).size).toBe(eventSlugs.length);
