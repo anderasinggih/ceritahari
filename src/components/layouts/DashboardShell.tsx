@@ -313,7 +313,7 @@ export function DashboardShell({
                     </header>
                 </div>
 
-                <main className="safe-pb-nav mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-5 lg:p-8">
+                <main className={`mx-auto w-full min-w-0 max-w-6xl flex-1 ${isEditorRoute ? 'px-3 py-3 pb-24 sm:p-5 lg:p-6' : 'safe-pb-nav p-4 sm:p-5 lg:p-8'}`}>
                     {children}
                 </main>
             </div>

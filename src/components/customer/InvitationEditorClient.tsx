@@ -476,8 +476,8 @@ export function InvitationEditorClient({
     ];
 
     return (
-        <div className="mx-auto max-w-3xl space-y-4">
-            <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="mx-auto w-full max-w-5xl space-y-4">
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-crimson-50 px-2.5 py-0.5 text-[11px] font-semibold text-crimson-700 dark:bg-zinc-800 dark:text-crimson-300">
@@ -487,20 +487,16 @@ export function InvitationEditorClient({
                             Tema: <strong className="text-cocoa-800 dark:text-zinc-200">{currentTheme?.name || '-'}</strong>
                         </span>
                     </div>
-                    <div className="mt-1 truncate text-xs text-cocoa-500 dark:text-zinc-400">
-                        Tautan: /{slug || invitation.slug}
+                    <div className="mt-0.5 truncate text-xs text-cocoa-500 dark:text-zinc-400">
+                        /{slug || invitation.slug}
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Link href={`/invitations/${invitation.id}/guests`} className="ui-btn ui-btn-secondary ui-btn-sm">
                         <Users className="h-3.5 w-3.5" />
                         <span>Tamu &amp; QR</span>
                     </Link>
-                    <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>Pratinjau</span>
-                    </a>
                     {invitation.status !== 'active' && (
                         <Link href={`/orders/create/${invitation.id}`} className="ui-btn ui-btn-primary ui-btn-sm">
                             Aktifkan
@@ -1103,12 +1099,12 @@ export function InvitationEditorClient({
                 </div>
             )}
 
-            <div className="sticky bottom-3 z-20 flex items-center justify-between gap-2.5 rounded-2xl border border-cream-300 bg-white/95 p-3 shadow-[0_14px_38px_-10px_rgba(24,24,27,0.22)] backdrop-blur-md dark:border-zinc-700/80 dark:bg-[#1a1a20]/95">
-                <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm flex-1">
+            <div className="safe-bottom-dock sticky bottom-3 z-20 mx-auto flex w-full max-w-md items-center gap-2 rounded-full bg-white/90 p-1.5 shadow-[0_12px_36px_-10px_rgba(24,24,27,0.24)] ring-1 ring-black/5 backdrop-blur-xl dark:bg-[#1a1a20]/90 dark:ring-white/10">
+                <button type="button" onClick={saveAll} disabled={saving} className="ui-btn ui-btn-primary ui-btn-sm flex-1 rounded-full">
                     <Save className="h-4 w-4" />
-                    <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+                    <span>{saving ? 'Menyimpan...' : 'Simpan'}</span>
                 </button>
-                <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm shrink-0">
+                <a href={`/preview/${invitation.id}`} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm shrink-0 rounded-full px-4">
                     <Eye className="h-4 w-4" />
                     <span>Pratinjau</span>
                 </a>
