@@ -126,6 +126,25 @@ async function main() {
             await conn.execute("ALTER TABLE themes ADD COLUMN navigation_mode VARCHAR(16) NOT NULL DEFAULT 'scroll' AFTER map_style_variant");
         }
 
+        if (!(await columnExists(conn, 'promos', 'apply_mode'))) {
+            await conn.execute("ALTER TABLE promos ADD COLUMN apply_mode ENUM('coupon','auto_discount') NOT NULL DEFAULT 'coupon' AFTER strike_price");
+        }
+        if (!(await columnExists(conn, 'promos', 'applies_to_all'))) {
+            await conn.execute('ALTER TABLE promos ADD COLUMN applies_to_all BOOLEAN NOT NULL DEFAULT TRUE AFTER apply_mode');
+        }
+        if (!(await tableExists(conn, 'promo_themes'))) {
+            await conn.execute(`
+                CREATE TABLE promo_themes (
+                    promo_id INT NOT NULL,
+                    theme_id INT NOT NULL,
+                    PRIMARY KEY (promo_id, theme_id),
+                    INDEX promo_themes_theme_idx (theme_id),
+                    CONSTRAINT promo_themes_promo_fk FOREIGN KEY (promo_id) REFERENCES promos(id) ON DELETE CASCADE,
+                    CONSTRAINT promo_themes_theme_fk FOREIGN KEY (theme_id) REFERENCES themes(id) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            `);
+        }
+
         if (!(await tableExists(conn, 'photographers'))) {
             await conn.execute(`
                 CREATE TABLE photographers (

@@ -17,6 +17,7 @@ function formatSelectedOptions(opts: string[] | null | undefined): string {
             if (o === 'dengan_foto' || o === 'foto') return 'Dengan Foto';
             if (o === 'tanpa_foto') return 'Tanpa Foto';
             if (o === 'video') return 'Add-on Video';
+            if (o === 'jasa_dibuatkan') return 'Jasa dibuatkan tim';
             return o;
         })
         .join(' + ');

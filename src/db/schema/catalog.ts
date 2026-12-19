@@ -6,6 +6,7 @@ import {
     json,
     mysqlEnum,
     mysqlTable,
+    primaryKey,
     timestamp,
     varchar,
 } from 'drizzle-orm/mysql-core';
@@ -106,6 +107,8 @@ export const promos = mysqlTable(
         minOrderAmount: bigint('min_order_amount', { mode: 'number' }).notNull().default(0),
         maxDiscountAmount: bigint('max_discount_amount', { mode: 'number' }),
         strikePrice: bigint('strike_price', { mode: 'number' }),
+        applyMode: mysqlEnum('apply_mode', ['coupon', 'auto_discount']).notNull().default('coupon'),
+        appliesToAll: boolean('applies_to_all').notNull().default(true),
         usageLimit: int('usage_limit'),
         usedCount: int('used_count').notNull().default(0),
         startsAt: timestamp('starts_at'),
@@ -115,6 +118,22 @@ export const promos = mysqlTable(
         updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
     },
     (t) => [index('promos_active_idx').on(t.isActive)],
+);
+
+export const promoThemes = mysqlTable(
+    'promo_themes',
+    {
+        promoId: int('promo_id')
+            .notNull()
+            .references(() => promos.id, { onDelete: 'cascade' }),
+        themeId: int('theme_id')
+            .notNull()
+            .references(() => themes.id, { onDelete: 'cascade' }),
+    },
+    (t) => [
+        primaryKey({ columns: [t.promoId, t.themeId] }),
+        index('promo_themes_theme_idx').on(t.themeId),
+    ],
 );
 
 export const musicTracks = mysqlTable(

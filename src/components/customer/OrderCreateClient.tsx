@@ -10,6 +10,8 @@ interface OrderCreateClientProps {
     invitationTitle: string;
     initialIncludePhoto?: boolean;
     initialIncludeVideo?: boolean;
+    initialIncludeServiceBuild?: boolean;
+    serviceBuild: { enabled: boolean; fee: number; label: string };
     theme: {
         name: string;
         basePrice: number;
@@ -25,11 +27,14 @@ export function OrderCreateClient({
     invitationTitle,
     initialIncludePhoto = true,
     initialIncludeVideo = false,
+    initialIncludeServiceBuild = false,
+    serviceBuild,
     theme,
 }: OrderCreateClientProps) {
     const router = useRouter();
     const [includePhoto, setIncludePhoto] = useState(initialIncludePhoto);
     const [includeVideo, setIncludeVideo] = useState(initialIncludeVideo);
+    const [includeServiceBuild, setIncludeServiceBuild] = useState(initialIncludeServiceBuild);
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     const [promoNote, setPromoNote] = useState('');
@@ -37,7 +42,8 @@ export function OrderCreateClient({
     const [busy, setBusy] = useState(false);
 
     const hasStrike = !!theme.strikePrice && theme.strikePrice > theme.basePrice;
-    const baseAmount = theme.basePrice + (includePhoto ? theme.photoPrice : 0) + (includeVideo ? theme.videoPrice : 0);
+    const serviceAmount = serviceBuild.enabled && includeServiceBuild ? serviceBuild.fee : 0;
+    const baseAmount = theme.basePrice + (includePhoto ? theme.photoPrice : 0) + (includeVideo ? theme.videoPrice : 0) + serviceAmount;
     const total = Math.max(0, baseAmount - discount);
 
     const resetPromo = () => {
@@ -56,6 +62,7 @@ export function OrderCreateClient({
                 invitationId,
                 includePhoto,
                 includeVideo,
+                includeServiceBuild,
                 code: promoCode.trim(),
             }),
         });
@@ -80,6 +87,7 @@ export function OrderCreateClient({
                     invitationId,
                     includePhoto,
                     includeVideo,
+                    includeServiceBuild,
                     promoCode: promoCode.trim() || null,
                 }),
             });
@@ -204,6 +212,32 @@ export function OrderCreateClient({
                     </div>
                 </label>
 
+                {serviceBuild.enabled && (
+                    <label className={`flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition ${includeServiceBuild ? 'border-crimson-500 bg-crimson-50/50 ring-1 ring-crimson-500/30 dark:border-crimson-700 dark:bg-crimson-950/25' : 'border-cream-300 dark:border-zinc-700'}`}>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold text-cocoa-900 dark:text-zinc-100">{serviceBuild.label}</span>
+                                <span className="rounded-full bg-cream-200 px-2 py-0.5 text-[10px] font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300">Opsional</span>
+                            </div>
+                            <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
+                                Tidak sempat isi sendiri? Tim kami bantu rapikan teks, foto, dan susunan undanganmu sampai siap dibagikan.
+                            </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                            <span className="text-xs font-semibold text-crimson-700 tabular-nums dark:text-crimson-300">+{formatRupiah(serviceBuild.fee)}</span>
+                            <input
+                                type="checkbox"
+                                checked={includeServiceBuild}
+                                onChange={(e) => {
+                                    setIncludeServiceBuild(e.target.checked);
+                                    resetPromo();
+                                }}
+                                className="mt-0.5 h-4 w-4 accent-crimson-700"
+                            />
+                        </div>
+                    </label>
+                )}
+
                 <p className="text-[11px] leading-relaxed text-cocoa-500 dark:text-zinc-400">
                     Tenang, pilihan ini bisa diubah selama belum bayar. Kalau sudah buat pesanan dan ingin ganti, cukup buat QRIS baru dari halaman pesanan.
                 </p>
@@ -216,7 +250,7 @@ export function OrderCreateClient({
                     <p className="mt-1 text-[11px] text-cocoa-500 dark:text-zinc-400">Punya kode promo? Masukkan lalu tekan Cek Promo. Kalau tidak punya, langsung lewati.</p>
                 </div>
                 <div className="flex gap-2">
-                    <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Contoh: CERITA20" className="ui-input uppercase" />
+                    <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Masukkan kode promo" className="ui-input uppercase" />
                     <button type="button" onClick={checkPromo} className="ui-btn ui-btn-secondary ui-btn-sm shrink-0">
                         Cek Promo
                     </button>
@@ -256,7 +290,7 @@ export function OrderCreateClient({
             <div className="ui-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                 <div className="min-w-0">
                     <div className="truncate text-[11px] text-cocoa-500 dark:text-zinc-400">
-                        {theme.name} • {includePhoto ? 'Dengan foto' : 'Tanpa foto'}{includeVideo ? ' + Video' : ''}
+                        {theme.name} • {includePhoto ? 'Dengan foto' : 'Tanpa foto'}{includeVideo ? ' + Video' : ''}{serviceBuild.enabled && includeServiceBuild ? ' + Jasa dibuatkan' : ''}
                     </div>
                     <div className="text-sm font-semibold text-cocoa-900 tabular-nums dark:text-zinc-100">
                         {formatRupiah(total)}

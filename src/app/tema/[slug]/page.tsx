@@ -7,6 +7,8 @@ import { eventTypes, themes } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl } from '@/lib/format';
+import { resolveThemeDisplayPrice } from '@/lib/promo-pricing';
+import { loadPromosWithThemes } from '@/lib/promo-queries';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { SEO_APP_URL } from '@/lib/seo-content';
 import { conceptLabel } from '@/lib/themes';
@@ -50,7 +52,7 @@ export default async function TemaDetailPage({ params }: { params: Promise<{ slu
         notFound();
     }
 
-    const [etRows, relatedRows] = await Promise.all([
+    const [etRows, relatedRows, promosList] = await Promise.all([
         theme.eventTypeId
             ? db.select().from(eventTypes).where(eq(eventTypes.id, theme.eventTypeId)).limit(1)
             : Promise.resolve([]),
@@ -60,10 +62,12 @@ export default async function TemaDetailPage({ params }: { params: Promise<{ slu
             .where(ne(themes.id, theme.id))
             .orderBy(asc(themes.sortOrder))
             .limit(4),
+        loadPromosWithThemes(),
     ]);
     const et = etRows[0];
     const preview = cardPreviewForEventCode(et?.code);
-    const hasStrike = !!theme.strikePrice && theme.strikePrice > theme.basePrice;
+    const pricing = resolveThemeDisplayPrice(theme, promosList);
+    const hasStrike = !!pricing.strikePrice && pricing.strikePrice > pricing.effectivePrice;
     const useHref = user
         ? `/invitations/create?theme=${encodeURIComponent(theme.slug)}`
         : `/register?next=${encodeURIComponent(`/invitations/create?theme=${theme.slug}`)}`;
@@ -132,11 +136,11 @@ export default async function TemaDetailPage({ params }: { params: Promise<{ slu
                         <div className="flex flex-wrap items-baseline gap-2">
                             {hasStrike && (
                                 <span className="text-sm text-cocoa-400 line-through tabular-nums">
-                                    {formatRupiah(theme.strikePrice!)}
+                                    {formatRupiah(pricing.strikePrice!)}
                                 </span>
                             )}
                             <span className="text-2xl font-semibold text-crimson-700 tabular-nums">
-                                {formatRupiah(theme.basePrice)}
+                                {formatRupiah(pricing.effectivePrice)}
                             </span>
                             <span className="text-xs text-cocoa-500">harga dasar (tanpa foto)</span>
                         </div>

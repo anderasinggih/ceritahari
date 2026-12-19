@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronRight, X } from 'lucide-react';
@@ -21,15 +22,66 @@ import { ImageCropperInput } from '@/components/ui/ImageCropperModal';
 
 export function PromosManager({
     items,
+    themes,
 }: {
-    items: Array<{ id: number; code: string; name: string; discountType: string; discountValue: number; strikePrice: number | null; usedCount: number; usageLimit: number | null; isActive: boolean }>;
+    items: Array<{
+        id: number;
+        code: string;
+        name: string;
+        discountType: string;
+        discountValue: number;
+        applyMode: 'coupon' | 'auto_discount';
+        appliesToAll: boolean;
+        themeIds: number[];
+        usedCount: number;
+        usageLimit: number | null;
+        isActive: boolean;
+    }>;
+    themes: Array<{ id: number; name: string; basePrice: number }>;
 }) {
     const router = useRouter();
-    const [form, setForm] = useState({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
+    const [form, setForm] = useState({
+        code: '',
+        name: '',
+        applyMode: 'auto_discount' as 'coupon' | 'auto_discount',
+        discountType: 'percent',
+        discountValue: 15,
+        appliesToAll: true,
+        themeIds: [] as number[],
+        usageLimit: '100',
+    });
     const [editingId, setEditingId] = useState<number | null>(null);
-    const [editDraft, setEditDraft] = useState({ name: '', discountType: 'percent', discountValue: 0, strike_price: '', usageLimit: '', isActive: true });
+    const [editDraft, setEditDraft] = useState({
+        code: '',
+        name: '',
+        applyMode: 'auto_discount' as 'coupon' | 'auto_discount',
+        discountType: 'percent',
+        discountValue: 0,
+        appliesToAll: true,
+        themeIds: [] as number[],
+        usageLimit: '',
+        isActive: true,
+    });
     const [savingId, setSavingId] = useState<number | null>(null);
     const [err, setErr] = useState('');
+
+    const toggleFormTheme = (themeId: number) => {
+        setForm((prev) => ({
+            ...prev,
+            themeIds: prev.themeIds.includes(themeId)
+                ? prev.themeIds.filter((id) => id !== themeId)
+                : [...prev.themeIds, themeId],
+        }));
+    };
+
+    const toggleDraftTheme = (themeId: number) => {
+        setEditDraft((prev) => ({
+            ...prev,
+            themeIds: prev.themeIds.includes(themeId)
+                ? prev.themeIds.filter((id) => id !== themeId)
+                : [...prev.themeIds, themeId],
+        }));
+    };
 
     const create = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -44,17 +96,29 @@ export function PromosManager({
             setErr(data.error || 'Gagal menambah promo.');
             return;
         }
-        setForm({ code: '', name: '', discountType: 'percent', discountValue: 15, strike_price: '', usageLimit: '100' });
+        setForm({
+            code: '',
+            name: '',
+            applyMode: 'auto_discount',
+            discountType: 'percent',
+            discountValue: 15,
+            appliesToAll: true,
+            themeIds: [],
+            usageLimit: '100',
+        });
         router.refresh();
     };
 
     const startEdit = (p: (typeof items)[number]) => {
         setEditingId(editingId === p.id ? null : p.id);
         setEditDraft({
+            code: p.code,
             name: p.name,
+            applyMode: p.applyMode,
             discountType: p.discountType,
             discountValue: p.discountValue,
-            strike_price: p.strikePrice ? String(p.strikePrice) : '',
+            appliesToAll: p.appliesToAll,
+            themeIds: p.themeIds,
             usageLimit: p.usageLimit ? String(p.usageLimit) : '',
             isActive: p.isActive,
         });
@@ -89,36 +153,63 @@ export function PromosManager({
 
     return (
         <div className="grid gap-6 lg:grid-cols-12">
-            <form onSubmit={create} className="ui-card space-y-3 p-5 lg:col-span-4">
-                <h2 className="text-sm font-semibold">Tambah Kode Promo</h2>
+            <form onSubmit={create} className="ui-card space-y-3 p-5 lg:col-span-5">
+                <h2 className="text-sm font-semibold">Buat Promo Baru</h2>
                 {err && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{err}</div>}
-                <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required placeholder="Kode (mis. HEMAT25)" className="ui-input uppercase" />
+                <select value={form.applyMode} onChange={(e) => setForm({ ...form, applyMode: e.target.value as 'coupon' | 'auto_discount' })} className="ui-input ui-select">
+                    <option value="auto_discount">Diskon Otomatis (Coret Harga di Katalog)</option>
+                    <option value="coupon">Kode Kupon (Input di Checkout)</option>
+                </select>
+                <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required placeholder="Kode (mis. FLASH20)" className="ui-input uppercase" />
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama promo" className="ui-input" />
                 <div className="grid grid-cols-2 gap-2.5">
                     <select value={form.discountType} onChange={(e) => setForm({ ...form, discountType: e.target.value })} className="ui-input ui-select">
                         <option value="percent">Persen (%)</option>
                         <option value="fixed">Potongan (Rp)</option>
                     </select>
-                    <input type="number" value={form.discountValue} onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })} required className="ui-input" />
+                    <input type="number" min={1} value={form.discountValue} onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })} required className="ui-input" />
                 </div>
-                <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Harga coret promo (opsional)" className="ui-input" />
-                <input type="number" min={1} value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="Batas pemakaian" className="ui-input" />
+                <input type="number" min={1} value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="Batas pemakaian (kosong=∞)" className="ui-input" />
+
+                <div className="space-y-2 rounded-xl border border-cream-300 bg-cream-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                        <input type="checkbox" checked={form.appliesToAll} onChange={(e) => setForm({ ...form, appliesToAll: e.target.checked })} />
+                        <span>Berlaku untuk semua tema</span>
+                    </label>
+                    {!form.appliesToAll && (
+                        <div className="max-h-48 space-y-1.5 overflow-y-auto pt-1">
+                            {themes.map((t) => (
+                                <label key={t.id} className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-xs dark:bg-zinc-800">
+                                    <span className="flex items-center gap-2">
+                                        <input type="checkbox" checked={form.themeIds.includes(t.id)} onChange={() => toggleFormTheme(t.id)} />
+                                        <span className="font-medium">{t.name}</span>
+                                    </span>
+                                    <span className="text-[11px] tabular-nums text-cocoa-500">{formatRupiah(t.basePrice)}</span>
+                                </label>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
                 <button type="submit" className="ui-btn ui-btn-primary ui-btn-sm w-full">Simpan Promo</button>
             </form>
 
-            <div className="ui-card divide-y divide-cream-300 lg:col-span-8 dark:divide-zinc-800">
+            <div className="ui-card divide-y divide-cream-300 lg:col-span-7 dark:divide-zinc-800">
                 {items.map((p) => (
                     <div key={p.id} className="space-y-3 p-5 text-sm">
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-start justify-between gap-4">
                             <div>
                                 <div className="flex flex-wrap items-center gap-2 font-semibold">
                                     <span>{p.code} | {p.name}</span>
+                                    <span className="rounded-full bg-crimson-50 px-2 py-0.5 text-[10px] font-medium text-crimson-700 dark:bg-crimson-950/50 dark:text-crimson-300">
+                                        {p.applyMode === 'auto_discount' ? 'Coret Harga' : 'Kupon'}
+                                    </span>
                                     <span className="rounded-full bg-cream-200 px-2 py-0.5 text-[10px] font-medium text-cocoa-700 dark:bg-zinc-800 dark:text-zinc-300">
                                         {p.isActive ? 'Aktif' : 'Nonaktif'}
                                     </span>
                                 </div>
-                                <div className="mt-0.5 text-xs text-cocoa-500 dark:text-zinc-400">
-                                    Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)}{p.strikePrice ? ` • Coret ${formatRupiah(p.strikePrice)}` : ''} | Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
+                                <div className="mt-1 text-xs text-cocoa-500 dark:text-zinc-400">
+                                    Diskon {p.discountType === 'percent' ? `${p.discountValue}%` : formatRupiah(p.discountValue)} • {p.appliesToAll ? 'Semua Tema' : `${p.themeIds.length} tema dipilih`} • Dipakai {p.usedCount}/{p.usageLimit ?? '∞'}
                                 </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-3">
@@ -131,6 +222,11 @@ export function PromosManager({
 
                         {editingId === p.id && (
                             <div className="grid gap-2.5 rounded-xl border border-cream-300 bg-cream-100 p-3.5 text-xs sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900/60">
+                                <select value={editDraft.applyMode} onChange={(e) => setEditDraft({ ...editDraft, applyMode: e.target.value as 'coupon' | 'auto_discount' })} className="ui-input ui-select sm:col-span-2">
+                                    <option value="auto_discount">Diskon Otomatis (Coret Harga di Katalog)</option>
+                                    <option value="coupon">Kode Kupon (Input di Checkout)</option>
+                                </select>
+                                <input value={editDraft.code} onChange={(e) => setEditDraft({ ...editDraft, code: e.target.value.toUpperCase() })} placeholder="Kode promo" className="ui-input uppercase" />
                                 <input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} placeholder="Nama promo" className="ui-input" />
                                 <div className="grid grid-cols-2 gap-2">
                                     <select value={editDraft.discountType} onChange={(e) => setEditDraft({ ...editDraft, discountType: e.target.value })} className="ui-input ui-select">
@@ -139,8 +235,24 @@ export function PromosManager({
                                     </select>
                                     <input type="number" value={editDraft.discountValue} onChange={(e) => setEditDraft({ ...editDraft, discountValue: Number(e.target.value) })} className="ui-input" />
                                 </div>
-                                <input type="number" min={0} value={editDraft.strike_price} onChange={(e) => setEditDraft({ ...editDraft, strike_price: e.target.value })} placeholder="Harga coret promo (opsional)" className="ui-input" />
                                 <input type="number" min={1} value={editDraft.usageLimit} onChange={(e) => setEditDraft({ ...editDraft, usageLimit: e.target.value })} placeholder="Batas pakai (kosong=∞)" className="ui-input" />
+                                <label className="flex items-center gap-2 sm:col-span-2">
+                                    <input type="checkbox" checked={editDraft.appliesToAll} onChange={(e) => setEditDraft({ ...editDraft, appliesToAll: e.target.checked })} />
+                                    <span>Berlaku untuk semua tema</span>
+                                </label>
+                                {!editDraft.appliesToAll && (
+                                    <div className="max-h-40 space-y-1.5 overflow-y-auto sm:col-span-2">
+                                        {themes.map((t) => (
+                                            <label key={t.id} className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 dark:bg-zinc-800">
+                                                <span className="flex items-center gap-2">
+                                                    <input type="checkbox" checked={editDraft.themeIds.includes(t.id)} onChange={() => toggleDraftTheme(t.id)} />
+                                                    <span className="font-medium">{t.name}</span>
+                                                </span>
+                                                <span className="text-[11px] tabular-nums text-cocoa-500">{formatRupiah(t.basePrice)}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                )}
                                 <label className="flex items-center gap-2 sm:col-span-2">
                                     <input type="checkbox" checked={editDraft.isActive} onChange={(e) => setEditDraft({ ...editDraft, isActive: e.target.checked })} />
                                     <span>Promo aktif</span>
@@ -225,7 +337,7 @@ export function ThemesManager({
     items,
     eventTypes,
 }: {
-    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; navigationMode: string; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
+    items: Array<{ id: number; name: string; slug: string; layoutStyle: string; navigationMode: string; basePrice: number; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
     eventTypes: Array<{ id: number; name: string }>;
 }) {
     const router = useRouter();
@@ -244,14 +356,10 @@ export function ThemesManager({
         map_style_variant: 'crimson',
         navigation_mode: 'scroll',
         base_price: '79000',
-        strike_price: '',
         photo_price: '25000',
         video_price: '20000',
     });
     const [previewFile, setPreviewFile] = useState<File | null>(null);
-    const [editingId, setEditingId] = useState<number | null>(null);
-    const [priceDraft, setPriceDraft] = useState({ basePrice: 0, strikePrice: '', photoPrice: 0, videoPrice: 0 });
-    const [savingId, setSavingId] = useState<number | null>(null);
     const [err, setErr] = useState('');
 
     const create = async (e: React.FormEvent) => {
@@ -272,65 +380,6 @@ export function ThemesManager({
         router.refresh();
     };
 
-    const startPriceEdit = (t: (typeof items)[number]) => {
-        setEditingId(editingId === t.id ? null : t.id);
-        setPriceDraft({
-            basePrice: t.basePrice,
-            strikePrice: t.strikePrice ? String(t.strikePrice) : '',
-            photoPrice: t.photoPrice,
-            videoPrice: t.videoPrice,
-        });
-        setErr('');
-    };
-
-    const savePrices = async (id: number) => {
-        setSavingId(id);
-        setErr('');
-        try {
-            const res = await fetch('/api/admin/themes', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id,
-                    basePrice: Number(priceDraft.basePrice) || 0,
-                    strikePrice: priceDraft.strikePrice ? Number(priceDraft.strikePrice) : null,
-                    photoPrice: Number(priceDraft.photoPrice) || 0,
-                    videoPrice: Number(priceDraft.videoPrice) || 0,
-                }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                setErr(data.error || 'Gagal memperbarui harga tema.');
-                return;
-            }
-            setEditingId(null);
-            router.refresh();
-        } finally {
-            setSavingId(null);
-        }
-    };
-
-    const toggleNavigationMode = async (id: number, currentMode: string) => {
-        const nextMode = currentMode === 'book' ? 'scroll' : 'book';
-        setSavingId(id);
-        setErr('');
-        try {
-            const res = await fetch('/api/admin/themes', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, navigationMode: nextMode }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                setErr(data.error || 'Gagal mengubah mode tema.');
-                return;
-            }
-            router.refresh();
-        } finally {
-            setSavingId(null);
-        }
-    };
-
     const remove = async (id: number) => {
         const res = await fetch(`/api/admin/themes?id=${id}`, { method: 'DELETE' });
         if (!res.ok) {
@@ -344,27 +393,26 @@ export function ThemesManager({
     return (
         <div className="grid gap-6 lg:grid-cols-12">
             <form onSubmit={create} className="ui-card space-y-3 p-5 lg:col-span-5">
-                <h2 className="text-sm font-semibold">Template Builder (Buat Tema Baru)</h2>
+                <div>
+                    <h2 className="text-sm font-semibold">Buat Tema Baru</h2>
+                    <p className="mt-0.5 text-[11px] text-cocoa-500">Atur harga promo dan diskon coret di menu Promo agar modular.</p>
+                </div>
                 {err && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{err}</div>}
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Nama tema baru" className="ui-input" />
                 <select value={form.event_type_id} onChange={(e) => setForm({ ...form, event_type_id: e.target.value })} className="ui-input ui-select">
                     {eventTypes.map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
                 </select>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                     <div>
-                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Harga tema (IDR)</label>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Harga Normal</label>
                         <input type="number" min={0} required value={form.base_price} onChange={(e) => setForm({ ...form, base_price: e.target.value })} className="ui-input" />
                     </div>
                     <div>
-                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Harga coret (opsional)</label>
-                        <input type="number" min={0} value={form.strike_price} onChange={(e) => setForm({ ...form, strike_price: e.target.value })} placeholder="Mis. 129000" className="ui-input" />
-                    </div>
-                    <div>
-                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Dengan Foto</label>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Foto</label>
                         <input type="number" min={0} value={form.photo_price} onChange={(e) => setForm({ ...form, photo_price: e.target.value })} className="ui-input" />
                     </div>
                     <div>
-                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Video Sampul</label>
+                        <label className="mb-1 block text-[11px] font-medium text-cocoa-500">Add-on Video</label>
                         <input type="number" min={0} value={form.video_price} onChange={(e) => setForm({ ...form, video_price: e.target.value })} className="ui-input" />
                     </div>
                 </div>
@@ -410,61 +458,30 @@ export function ThemesManager({
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
                 {items.map((t) => (
-                    <div key={t.id} className="ui-card flex flex-col gap-3 p-3.5">
-                        <div className="flex items-center gap-3.5">
-                            <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-cream-200 dark:bg-zinc-800">
-                                {t.previewUrl && <img src={t.previewUrl} alt={t.name} className="h-full w-full object-cover" />}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <div className="truncate text-sm font-semibold">{t.name}</div>
-                                <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">
-                                    {t.layoutStyle} • {t.navigationMode === 'book' ? 'Buku 3D' : 'Scroll'}
-                                </div>
-                                <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5 text-xs">
-                                    {t.strikePrice && t.strikePrice > t.basePrice && (
-                                        <span className="text-[11px] text-cocoa-400 line-through">{formatRupiah(t.strikePrice)}</span>
-                                    )}
-                                    <span className="font-semibold text-crimson-700 dark:text-crimson-300">{formatRupiah(t.basePrice)}</span>
-                                </div>
-                                {(t.photoPrice > 0 || t.videoPrice > 0) && (
-                                    <div className="text-[11px] text-cocoa-400">Foto +{formatRupiah(t.photoPrice)} • Video +{formatRupiah(t.videoPrice)}</div>
-                                )}
-                                <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
-                                    <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-crimson-700 underline dark:text-crimson-400">Demo</a>
-                                    <button type="button" onClick={() => startPriceEdit(t)} className="text-cocoa-700 underline dark:text-zinc-300">
-                                        {editingId === t.id ? 'Tutup' : 'Ubah Harga'}
-                                    </button>
-                                    <button type="button" disabled={savingId === t.id} onClick={() => void toggleNavigationMode(t.id, t.navigationMode)} className="text-crimson-700 underline disabled:opacity-50 dark:text-crimson-400">
-                                        {t.navigationMode === 'book' ? 'Set Scroll' : 'Set Buku 3D'}
-                                    </button>
-                                    <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">Hapus</button>
-                                </div>
-                            </div>
+                    <div key={t.id} className="ui-card flex items-center gap-3.5 p-3.5">
+                        <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-cream-200 dark:bg-zinc-800">
+                            {t.previewUrl && <img src={t.previewUrl} alt={t.name} className="h-full w-full object-cover" />}
                         </div>
-
-                        {editingId === t.id && (
-                            <div className="grid grid-cols-2 gap-2 rounded-xl border border-cream-300 bg-cream-100 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
-                                <div>
-                                    <label className="mb-1 block text-[10px] text-cocoa-500">Harga Tema</label>
-                                    <input type="number" min={0} value={priceDraft.basePrice} onChange={(e) => setPriceDraft({ ...priceDraft, basePrice: Number(e.target.value) })} className="ui-input" />
-                                </div>
-                                <div>
-                                    <label className="mb-1 block text-[10px] text-cocoa-500">Harga Coret</label>
-                                    <input type="number" min={0} value={priceDraft.strikePrice} onChange={(e) => setPriceDraft({ ...priceDraft, strikePrice: e.target.value })} placeholder="Kosong" className="ui-input" />
-                                </div>
-                                <div>
-                                    <label className="mb-1 block text-[10px] text-cocoa-500">Add-on Foto</label>
-                                    <input type="number" min={0} value={priceDraft.photoPrice} onChange={(e) => setPriceDraft({ ...priceDraft, photoPrice: Number(e.target.value) })} className="ui-input" />
-                                </div>
-                                <div>
-                                    <label className="mb-1 block text-[10px] text-cocoa-500">Add-on Video</label>
-                                    <input type="number" min={0} value={priceDraft.videoPrice} onChange={(e) => setPriceDraft({ ...priceDraft, videoPrice: Number(e.target.value) })} className="ui-input" />
-                                </div>
-                                <button type="button" disabled={savingId === t.id} onClick={() => void savePrices(t.id)} className="ui-btn ui-btn-primary ui-btn-sm col-span-2 disabled:opacity-60">
-                                    {savingId === t.id ? 'Menyimpan...' : 'Simpan Harga'}
+                        <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-semibold">{t.name}</div>
+                            <div className="text-[11px] text-cocoa-500 dark:text-zinc-400">
+                                {t.layoutStyle} • {t.navigationMode === 'book' ? 'Buku 3D' : 'Scroll'}
+                            </div>
+                            <div className="mt-0.5 text-xs font-semibold text-crimson-700 dark:text-crimson-300">
+                                {formatRupiah(t.basePrice)}
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
+                                <Link href={`/admin/themes/${t.id}`} className="font-semibold text-crimson-700 underline dark:text-crimson-400">
+                                    Edit Tema
+                                </Link>
+                                <a href={`/demo/${t.slug}`} target="_blank" rel="noopener noreferrer" className="text-cocoa-600 underline dark:text-zinc-300">
+                                    Demo
+                                </a>
+                                <button type="button" onClick={() => remove(t.id)} className="text-red-600 underline">
+                                    Hapus
                                 </button>
                             </div>
-                        )}
+                        </div>
                     </div>
                 ))}
             </div>

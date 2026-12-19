@@ -5,6 +5,8 @@ import { db } from '@/db';
 import { eventTypes, themes } from '@/db/schema';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl } from '@/lib/format';
+import { resolveThemeDisplayPrice } from '@/lib/promo-pricing';
+import { loadPromosWithThemes } from '@/lib/promo-queries';
 import { SEO_APP_URL } from '@/lib/seo-content';
 import { conceptLabel } from '@/lib/themes';
 import { SeoShell } from '@/components/seo/SeoShell';
@@ -20,9 +22,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TemaIndexPage() {
-    const [etRows, themeRows] = await Promise.all([
+    const [etRows, themeRows, promosList] = await Promise.all([
         db.select().from(eventTypes).where(eq(eventTypes.isActive, true)).orderBy(asc(eventTypes.sortOrder)),
         db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
+        loadPromosWithThemes(),
     ]);
     const etById = new Map(etRows.map((e) => [e.id, e]));
 
@@ -51,7 +54,8 @@ export default async function TemaIndexPage() {
                 {themeRows.map((t) => {
                     const et = t.eventTypeId ? etById.get(t.eventTypeId) : undefined;
                     const preview = cardPreviewForEventCode(et?.code);
-                    const hasStrike = !!t.strikePrice && t.strikePrice > t.basePrice;
+                    const pricing = resolveThemeDisplayPrice(t, promosList);
+                    const hasStrike = !!pricing.strikePrice && pricing.strikePrice > pricing.effectivePrice;
                     return (
                         <article
                             key={t.id}
@@ -81,11 +85,11 @@ export default async function TemaIndexPage() {
                                     <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
                                         {hasStrike && (
                                             <span className="text-[11px] text-cocoa-400 line-through tabular-nums">
-                                                {formatRupiah(t.strikePrice!)}
+                                                {formatRupiah(pricing.strikePrice!)}
                                             </span>
                                         )}
                                         <span className="text-sm font-semibold text-crimson-700 tabular-nums">
-                                            {formatRupiah(t.basePrice)}
+                                            {formatRupiah(pricing.effectivePrice)}
                                         </span>
                                     </div>
                                 </div>

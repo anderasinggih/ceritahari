@@ -4,6 +4,9 @@ import { db } from '@/db';
 import { chatConversations, invitations, orders, themes } from '@/db/schema';
 import { requireUser } from '@/lib/auth';
 import { mediaUrl } from '@/lib/format';
+import { resolveThemeDisplayPrice } from '@/lib/promo-pricing';
+import { loadPromosWithThemes } from '@/lib/promo-queries';
+import { optionalSetting } from '@/lib/settings';
 import { DashboardShell } from '@/components/layouts/DashboardShell';
 import { OrderCreateClient } from '@/components/customer/OrderCreateClient';
 
@@ -37,9 +40,17 @@ export default async function CreateOrderPage({
     const theme = themeRows[0];
     if (!theme) notFound();
 
-    const prevOpts = existingOrder?.selectedOptionsJson ?? null;
+    const prevOpts = (existingOrder?.selectedOptionsJson as string[] | null) ?? null;
     const initialIncludePhoto = prevOpts ? (prevOpts.includes('dengan_foto') || prevOpts.includes('foto')) : false;
     const initialIncludeVideo = prevOpts ? prevOpts.includes('video') : false;
+    const initialIncludeServiceBuild = prevOpts ? prevOpts.includes('jasa_dibuatkan') : false;
+    const serviceBuildEnabledSetting = (await optionalSetting('service_build_enabled')) === '1';
+    const serviceBuildFee = parseInt((await optionalSetting('service_build_fee')) || '0', 10) || 0;
+    const serviceBuildLabel = (await optionalSetting('service_build_label')) || '';
+    const serviceBuildEnabled = serviceBuildEnabledSetting && serviceBuildFee > 0 && serviceBuildLabel.length > 0;
+
+    const allPromos = await loadPromosWithThemes();
+    const pricing = resolveThemeDisplayPrice(theme, allPromos);
 
     return (
         <DashboardShell title="Pembayaran Undangan" area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
@@ -48,10 +59,12 @@ export default async function CreateOrderPage({
                 invitationTitle={inv.title}
                 initialIncludePhoto={initialIncludePhoto}
                 initialIncludeVideo={initialIncludeVideo}
+                initialIncludeServiceBuild={initialIncludeServiceBuild}
+                serviceBuild={{ enabled: serviceBuildEnabled, fee: serviceBuildFee, label: serviceBuildLabel }}
                 theme={{
                     name: theme.name,
-                    basePrice: theme.basePrice,
-                    strikePrice: theme.strikePrice,
+                    basePrice: pricing.effectivePrice,
+                    strikePrice: pricing.strikePrice,
                     photoPrice: theme.photoPrice,
                     videoPrice: theme.videoPrice,
                     previewUrl: mediaUrl(theme.previewImagePath),

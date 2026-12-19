@@ -1,13 +1,17 @@
 import crypto from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { invitations, orders, promos, themes } from '@/db/schema';
+import { invitations, orders, promoThemes, promos, themes } from '@/db/schema';
+import { resolveThemeDisplayPrice } from './promo-pricing';
+import { loadPromosWithThemes } from './promo-queries';
 import { convertStaticToDynamicQris } from './qris';
 import { optionalSetting, recordActivity } from './settings';
 
 export interface ThemeOrderSelection {
     includePhoto: boolean;
     includeVideo: boolean;
+    includeServiceBuild: boolean;
+    serviceBuildFee: number;
 }
 
 export function calculateThemeSubtotal(
@@ -17,10 +21,11 @@ export function calculateThemeSubtotal(
     let total = theme.basePrice;
     if (selection.includePhoto) total += theme.photoPrice;
     if (selection.includeVideo) total += theme.videoPrice;
+    if (selection.includeServiceBuild) total += Math.max(0, selection.serviceBuildFee);
     return Math.max(0, total);
 }
 
-export async function evaluatePromoCode(codeRaw: string, baseAmount: number): Promise<{
+export async function evaluatePromoCode(codeRaw: string, baseAmount: number, themeId?: number): Promise<{
     promoId: number;
     code: string;
     name: string;
@@ -31,6 +36,12 @@ export async function evaluatePromoCode(codeRaw: string, baseAmount: number): Pr
     const promo = rows[0];
     if (!promo || !promo.isActive) {
         throw new Error('Kode promo tidak ditemukan atau sudah tidak aktif.');
+    }
+    if (themeId && !promo.appliesToAll) {
+        const links = await db.select({ themeId: promoThemes.themeId }).from(promoThemes).where(eq(promoThemes.promoId, promo.id));
+        if (!links.some((l) => l.themeId === themeId)) {
+            throw new Error('Kode promo ini tidak berlaku untuk tema yang dipilih.');
+        }
     }
     const now = Date.now();
     if (promo.startsAt && promo.startsAt.getTime() > now) {
@@ -82,6 +93,7 @@ export async function createOrderWithDynamicQris(input: {
     invitationId: number;
     includePhoto: boolean;
     includeVideo: boolean;
+    includeServiceBuild: boolean;
     promoCode: string | null;
 }): Promise<number> {
     const invRows = await db.select().from(invitations).where(eq(invitations.id, input.invitationId)).limit(1);
@@ -95,14 +107,24 @@ export async function createOrderWithDynamicQris(input: {
         throw new Error('Tema undangan tidak ditemukan.');
     }
 
-    const baseAmount = calculateThemeSubtotal(theme, {
-        includePhoto: input.includePhoto,
-        includeVideo: input.includeVideo,
-    });
+    const serviceBuildEnabled = (await optionalSetting('service_build_enabled')) === '1';
+    const serviceBuildFee = parseInt((await optionalSetting('service_build_fee')) || '0', 10) || 0;
+    const includeServiceBuild = serviceBuildEnabled && input.includeServiceBuild;
+    const allPromos = await loadPromosWithThemes();
+    const themePrice = resolveThemeDisplayPrice(theme, allPromos);
+    const baseAmount = calculateThemeSubtotal(
+        { basePrice: themePrice.effectivePrice, photoPrice: theme.photoPrice, videoPrice: theme.videoPrice },
+        {
+            includePhoto: input.includePhoto,
+            includeVideo: input.includeVideo,
+            includeServiceBuild,
+            serviceBuildFee,
+        },
+    );
     let promoId: number | null = null;
     let discountAmount = 0;
     if (input.promoCode && input.promoCode.trim()) {
-        const promo = await evaluatePromoCode(input.promoCode, baseAmount);
+        const promo = await evaluatePromoCode(input.promoCode, baseAmount, theme.id);
         promoId = promo.promoId;
         discountAmount = promo.discountAmount;
     }
@@ -124,6 +146,7 @@ export async function createOrderWithDynamicQris(input: {
     const expiresAt = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
     const selectedOptions: string[] = [input.includePhoto ? 'dengan_foto' : 'tanpa_foto'];
     if (input.includeVideo) selectedOptions.push('video');
+    if (includeServiceBuild) selectedOptions.push('jasa_dibuatkan');
 
     const existing = await db.select().from(orders).where(eq(orders.invitationId, inv.id)).limit(1);
     const previousOrder = existing[0] ?? null;

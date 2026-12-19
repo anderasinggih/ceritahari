@@ -21,7 +21,19 @@ function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
     return Math.round(n);
 }
 
-async function parseThemeForm(form: FormData, existingPreview: string | null = null) {
+function parseSectionOrder(value: FormDataEntryValue | null): string[] | null {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return parsed.map((item) => String(item).trim()).filter(Boolean);
+    } catch {
+        return null;
+    }
+}
+
+async function parseThemeForm(form: FormData, existingPreview: string | null = null, existingSectionOrder: string[] | null = null) {
     const name = String(form.get('name') || '').trim();
     const code = slugify(String(form.get('code') || name));
     const slug = slugify(String(form.get('slug') || name));
@@ -47,6 +59,9 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
     }
 
     const eventTypeRaw = String(form.get('event_type_id') || '').trim();
+    const parsedSectionOrder = form.has('section_order_json')
+        ? parseSectionOrder(form.get('section_order_json'))
+        : existingSectionOrder;
 
     return {
         code,
@@ -58,6 +73,7 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
         layoutStyle,
         openingVariant: String(form.get('opening_variant') || 'envelope'),
         overlayVariant: String(form.get('overlay_variant') || 'none'),
+        sectionOrderJson: parsedSectionOrder,
         slideBgMode: String(form.get('slide_bg_mode') || 'photo_alternate'),
         ribbonVariant: String(form.get('ribbon_variant') || 'none'),
         coverLayout: String(form.get('cover_layout') || 'full_bleed'),
@@ -66,7 +82,7 @@ async function parseThemeForm(form: FormData, existingPreview: string | null = n
         mapStyleVariant: String(form.get('map_style_variant') || 'crimson'),
         navigationMode: String(form.get('navigation_mode') || 'scroll') in NAVIGATION_MODES ? String(form.get('navigation_mode') || 'scroll') : 'scroll',
         basePrice: parseNumber(form.get('base_price'), 0),
-        strikePrice: parseOptionalNumber(form.get('strike_price')),
+        strikePrice: null,
         photoPrice: parseNumber(form.get('photo_price'), 0),
         videoPrice: parseNumber(form.get('video_price'), 0),
         isActive: form.get('is_active') !== '0',
@@ -111,7 +127,7 @@ export async function PUT(request: Request) {
         if (!existing[0]) {
             return jsonError('Tema tidak ditemukan.', 404);
         }
-        const data = await parseThemeForm(form, existing[0].previewImagePath);
+        const data = await parseThemeForm(form, existing[0].previewImagePath, existing[0].sectionOrderJson);
         await db.update(themes).set(data).where(eq(themes.id, id));
         await recordActivity({
             actorUserId: auth.user.id,

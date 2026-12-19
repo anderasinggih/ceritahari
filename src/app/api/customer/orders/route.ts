@@ -11,6 +11,7 @@ export async function POST(request: Request) {
     const invitationId = parseInt(String(body?.invitationId || 0), 10);
     const includePhoto = body?.includePhoto === true;
     const includeVideo = body?.includeVideo === true;
+    const includeServiceBuild = body?.includeServiceBuild === true;
     const promoCode = body?.promoCode ? String(body.promoCode).trim() : null;
 
     if (!invitationId) {
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
             invitationId,
             includePhoto,
             includeVideo,
+            includeServiceBuild,
             promoCode,
         });
         return jsonOk({ id: orderId }, 201);

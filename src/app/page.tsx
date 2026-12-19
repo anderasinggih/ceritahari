@@ -6,6 +6,8 @@ import { eventTypes, musicTracks, promos, testimonials, themes } from '@/db/sche
 import { getCurrentUser } from '@/lib/auth';
 import { cardPreviewForEventCode } from '@/lib/demo-content';
 import { formatRupiah, mediaUrl, parseYouTubeId } from '@/lib/format';
+import { resolveThemeDisplayPrice } from '@/lib/promo-pricing';
+import { loadPromosWithThemes } from '@/lib/promo-queries';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_VERSION, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildFooterFromMap, getAllSettingsMap, pickOptionalSetting, pickRequiredSetting } from '@/lib/settings';
 import { Ribbon } from '@/components/ui/Ribbon';
@@ -117,9 +119,12 @@ export default async function LandingPage() {
     const nikahflixTheme = themeRows.find((t) => t.code === 'nikahflix');
     const spotifyTheme = themeRows.find((t) => t.code === 'playlist-cinta');
 
+    const allPromosWithThemes = await loadPromosWithThemes();
+
     const themeCards: ThemeCardItem[] = themeRows.map((t) => {
         const et = t.eventTypeId ? etMap.get(t.eventTypeId) : null;
         const preview = cardPreviewForEventCode(et?.code);
+        const pricing = resolveThemeDisplayPrice(t, allPromosWithThemes);
         return {
             id: t.id,
             name: t.name,
@@ -128,8 +133,8 @@ export default async function LandingPage() {
             eventTypeName: et?.name ?? 'Semua Acara',
             styleToken: t.styleToken,
             layoutStyle: t.layoutStyle,
-            basePrice: t.basePrice,
-            strikePrice: t.strikePrice,
+            basePrice: pricing.effectivePrice,
+            strikePrice: pricing.strikePrice,
             photoPrice: t.photoPrice,
             videoPrice: t.videoPrice,
             previewUrl: mediaUrl(t.previewImagePath),
@@ -150,6 +155,7 @@ export default async function LandingPage() {
     const heroSlides = heroCandidates.map((t) => {
         const et = t.eventTypeId ? etMap.get(t.eventTypeId) : null;
         const preview = cardPreviewForEventCode(et?.code);
+        const pricing = resolveThemeDisplayPrice(t, allPromosWithThemes);
         return {
             label: t.name,
             title: preview.title,
@@ -159,7 +165,7 @@ export default async function LandingPage() {
             url: `/demo/${t.slug}`,
             styleToken: t.styleToken,
             layoutStyle: t.layoutStyle,
-            priceLabel: formatRupiah(t.basePrice),
+            priceLabel: formatRupiah(pricing.effectivePrice),
         };
     });
 

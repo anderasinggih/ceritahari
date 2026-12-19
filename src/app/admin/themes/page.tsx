@@ -27,7 +27,6 @@ export default async function AdminThemesPage() {
                     layoutStyle: t.layoutStyle,
                     navigationMode: t.navigationMode,
                     basePrice: t.basePrice,
-                    strikePrice: t.strikePrice,
                     photoPrice: t.photoPrice,
                     videoPrice: t.videoPrice,
                     previewUrl: mediaUrl(t.previewImagePath),
