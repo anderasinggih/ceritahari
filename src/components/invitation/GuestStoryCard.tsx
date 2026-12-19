@@ -65,17 +65,17 @@ export function GuestStoryCard({
             const blob = await response.blob();
             const file = new File([blob], fileName, { type: 'image/jpeg' });
             if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: `Undangan ${guestName}`,
-                    text: 'Sampai jumpa di acara!',
-                });
+                await navigator.share({ files: [file] });
                 return;
             }
             triggerDownload();
-            setHint('Gambar diunduh. Unggah manual ke Story IG atau WA.');
-        } catch {
-            setHint('Gagal membagikan langsung. Gunakan Simpan Gambar.');
+            setHint('Gambar disimpan. Buka Instagram/WA lalu pilih dari Galeri untuk Story.');
+        } catch (err) {
+            if (err instanceof Error && err.name === 'AbortError') {
+                return;
+            }
+            triggerDownload();
+            setHint('Gambar disimpan. Unggah lewat Galeri ke Story IG atau WA.');
         } finally {
             setSharing(false);
         }
