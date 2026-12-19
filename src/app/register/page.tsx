@@ -11,9 +11,15 @@ export default function RegisterPage() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [nextPath, setNextPath] = useState('');
 
     useEffect(() => {
         document.documentElement.classList.add('dashboard-root');
+        const params = new URLSearchParams(window.location.search);
+        const rawNext = params.get('next') || '';
+        if (rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+            setNextPath(rawNext);
+        }
         return () => {
             document.documentElement.classList.remove('dashboard-root');
         };
@@ -41,7 +47,7 @@ export default function RegisterPage() {
                 setBusy(false);
                 return;
             }
-            window.location.assign(data.redirectTo || '/dashboard');
+            window.location.assign(nextPath || data.redirectTo || '/dashboard');
         } catch {
             setError('Terjadi gangguan koneksi ke server. Silakan coba lagi.');
             setBusy(false);
@@ -87,7 +93,7 @@ export default function RegisterPage() {
 
                 <p className="mt-6 text-center text-xs text-cocoa-500">
                     Sudah punya akun?{' '}
-                    <Link href="/login" className="font-semibold text-crimson-700 underline underline-offset-4">
+                    <Link href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : '/login'} className="font-semibold text-crimson-700 underline underline-offset-4">
                         Masuk
                     </Link>
                 </p>

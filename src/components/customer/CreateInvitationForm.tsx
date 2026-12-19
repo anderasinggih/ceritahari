@@ -5,17 +5,26 @@ import { useState } from 'react';
 import { formatRupiah, slugify } from '@/lib/format';
 
 interface CreateInvitationFormProps {
+    initialThemeSlug?: string | null;
     eventTypes: Array<{ id: number; name: string }>;
     themes: Array<{ id: number; name: string; slug: string; eventTypeId: number | null; basePrice: number; strikePrice: number | null; photoPrice: number; videoPrice: number; previewUrl: string | null }>;
 }
 
-export function CreateInvitationForm({ eventTypes, themes }: CreateInvitationFormProps) {
+export function CreateInvitationForm({ initialThemeSlug, eventTypes, themes }: CreateInvitationFormProps) {
     const router = useRouter();
+    const presetTheme = initialThemeSlug
+        ? themes.find((t) => t.slug === initialThemeSlug) ?? null
+        : null;
+    const initialEventTypeId =
+        presetTheme?.eventTypeId && eventTypes.some((e) => e.id === presetTheme.eventTypeId)
+            ? presetTheme.eventTypeId
+            : eventTypes[0]?.id ?? 0;
+
     const [title, setTitle] = useState('');
     const [slug, setSlug] = useState('');
-    const [eventTypeId, setEventTypeId] = useState<number>(eventTypes[0]?.id ?? 0);
+    const [eventTypeId, setEventTypeId] = useState<number>(initialEventTypeId);
     const [showAllThemes, setShowAllThemes] = useState(false);
-    const [themeId, setThemeId] = useState<number>(themes[0]?.id ?? 0);
+    const [themeId, setThemeId] = useState<number>(presetTheme?.id ?? themes[0]?.id ?? 0);
     const [eventDate, setEventDate] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);

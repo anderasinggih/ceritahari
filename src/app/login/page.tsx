@@ -9,9 +9,15 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [nextPath, setNextPath] = useState('');
 
     useEffect(() => {
         document.documentElement.classList.add('dashboard-root');
+        const params = new URLSearchParams(window.location.search);
+        const rawNext = params.get('next') || '';
+        if (rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+            setNextPath(rawNext);
+        }
         return () => {
             document.documentElement.classList.remove('dashboard-root');
         };
@@ -39,7 +45,7 @@ export default function LoginPage() {
                 setBusy(false);
                 return;
             }
-            window.location.assign(data.redirectTo || '/dashboard');
+            window.location.assign(nextPath || data.redirectTo || '/dashboard');
         } catch {
             setError('Terjadi gangguan koneksi ke server. Silakan coba lagi.');
             setBusy(false);
@@ -77,7 +83,7 @@ export default function LoginPage() {
 
                 <p className="mt-6 text-center text-xs text-cocoa-500">
                     Belum punya akun?{' '}
-                    <Link href="/register" className="font-semibold text-crimson-700 underline underline-offset-4">
+                    <Link href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : '/register'} className="font-semibold text-crimson-700 underline underline-offset-4">
                         Daftar Gratis
                     </Link>
                 </p>

@@ -8,8 +8,12 @@ import { CreateInvitationForm } from '@/components/customer/CreateInvitationForm
 
 export const dynamic = 'force-dynamic';
 
-export default async function CreateInvitationPage() {
-    const user = await requireUser();
+export default async function CreateInvitationPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ theme?: string }>;
+}) {
+    const [user, params] = await Promise.all([requireUser(), searchParams]);
     const [etRows, themeRows, convRows] = await Promise.all([
         db.select().from(eventTypes).where(eq(eventTypes.isActive, true)).orderBy(asc(eventTypes.sortOrder)),
         db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
@@ -19,6 +23,7 @@ export default async function CreateInvitationPage() {
     return (
         <DashboardShell title="Buat Undangan" area="customer" user={user} unreadChatCount={convRows[0]?.customerUnreadCount ?? 0}>
             <CreateInvitationForm
+                initialThemeSlug={params.theme?.trim() || null}
                 eventTypes={etRows.map((e) => ({ id: e.id, name: e.name }))}
                 themes={themeRows.map((t) => ({
                     id: t.id,

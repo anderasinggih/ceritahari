@@ -342,7 +342,14 @@ export function ThemeCatalogGrid({ themes, eventTypes, createUrl }: ThemeCatalog
                                         >
                                             Demo
                                         </a>
-                                        <Link href={createUrl} className="ui-btn ui-btn-primary ui-btn-sm w-full px-1.5 sm:px-2">
+                                        <Link
+                                            href={
+                                                createUrl === '/invitations/create'
+                                                    ? `/invitations/create?theme=${encodeURIComponent(theme.slug)}`
+                                                    : `${createUrl}?next=${encodeURIComponent(`/invitations/create?theme=${theme.slug}`)}`
+                                            }
+                                            className="ui-btn ui-btn-primary ui-btn-sm w-full px-1.5 sm:px-2"
+                                        >
                                             Pakai
                                         </Link>
                                     </div>
