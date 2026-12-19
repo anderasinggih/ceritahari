@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
     Activity,
     CalendarHeart,
+    Camera,
     Download,
     Home,
     LayoutDashboard,
@@ -197,6 +198,10 @@ export function DashboardShell({
                             <Link href="/admin/testimonials" className={navLinkClass('/admin/testimonials')}>
                                 <Star className="h-4 w-4 shrink-0" />
                                 <span>Ulasan</span>
+                            </Link>
+                            <Link href="/admin/photographers" className={navLinkClass('/admin/photographers')}>
+                                <Camera className="h-4 w-4 shrink-0" />
+                                <span>Fotografer</span>
                             </Link>
                             <div className="px-3 pt-4 pb-1 text-[11px] font-medium text-cocoa-400 dark:text-zinc-500">Pengaturan</div>
                             <Link href="/admin/qris" className={navLinkClass('/admin/qris')}>
@@ -398,6 +403,10 @@ export function DashboardShell({
                                         <Link href="/admin/testimonials" className={sheetTileClass('/admin/testimonials')}>
                                             <Star className="h-4 w-4 shrink-0" />
                                             <span>Ulasan</span>
+                                        </Link>
+                                        <Link href="/admin/photographers" className={sheetTileClass('/admin/photographers')}>
+                                            <Camera className="h-4 w-4 shrink-0" />
+                                            <span>Fotografer</span>
                                         </Link>
                                     </div>
                                 </div>

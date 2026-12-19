@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { themes } from '@/db/schema';
+import { photographers, themes } from '@/db/schema';
 import {
     SEO_APP_URL,
     SEO_EVENT_PAGES,
@@ -14,11 +14,18 @@ export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const now = new Date();
-    const themeRows = await db
-        .select({ slug: themes.slug, updatedAt: themes.updatedAt })
-        .from(themes)
-        .where(eq(themes.isActive, true))
-        .orderBy(asc(themes.sortOrder));
+    const [themeRows, photographerRows] = await Promise.all([
+        db
+            .select({ slug: themes.slug, updatedAt: themes.updatedAt })
+            .from(themes)
+            .where(eq(themes.isActive, true))
+            .orderBy(asc(themes.sortOrder)),
+        db
+            .select({ slug: photographers.slug, updatedAt: photographers.updatedAt })
+            .from(photographers)
+            .where(eq(photographers.isPublished, true))
+            .orderBy(asc(photographers.sortOrder)),
+    ]);
 
     const staticEntries: MetadataRoute.Sitemap = [
         { url: `${SEO_APP_URL}/`, lastModified: now, changeFrequency: 'weekly', priority: 1.0 },
@@ -27,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${SEO_APP_URL}/acara`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
         { url: `${SEO_APP_URL}/fitur`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
         { url: `${SEO_APP_URL}/panduan`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+        { url: `${SEO_APP_URL}/fotografer`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
         { url: `${SEO_APP_URL}/harga`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
         { url: `${SEO_APP_URL}/faq`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     ];
@@ -73,6 +81,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
     }));
 
+    const photographerEntries: MetadataRoute.Sitemap = photographerRows.map((p) => ({
+        url: `${SEO_APP_URL}/fotografer/${p.slug}`,
+        lastModified: p.updatedAt ?? now,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+    }));
+
     return [
         ...staticEntries,
         ...serviceEntries,
@@ -81,5 +96,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...eventEntries,
         ...featureEntries,
         ...guideEntries,
+        ...photographerEntries,
     ];
 }

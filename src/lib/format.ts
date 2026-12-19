@@ -7,6 +7,7 @@ const RESERVED_SLUGS = new Set([
     'demo',
     'faq',
     'fitur',
+    'fotografer',
     'harga',
     'icons',
     'images',

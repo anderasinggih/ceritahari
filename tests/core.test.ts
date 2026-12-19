@@ -18,6 +18,12 @@ import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og-image';
 import { buildGoogleCalendarUrl, buildIcsContent, buildMonthGrid } from '@/lib/calendar';
 import { SEO_EVENT_PAGES, SEO_FEATURE_PAGES, SEO_GUIDE_PAGES, SEO_SERVICE_PAGES } from '@/lib/seo-content';
 import { buildGuestWhatsappUrl, renderWaMessage } from '@/lib/wa-template';
+import {
+    buildInstagramProfileUrl,
+    normalizeInstagramHandle,
+    parseInstagramEmbedUrl,
+    parseInstagramUrlList,
+} from '@/lib/instagram';
 import { STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from '@/lib/story-card';
 import { deleteUploadedFile, renderOgCoverJpeg, renderStoryCardJpeg, saveOptimizedImage } from '@/lib/media';
 
@@ -268,7 +274,7 @@ describe('Calendar reminder builder (.ics & Google Calendar)', () => {
 
 describe('SEO hubs and reserved slugs integrity', () => {
     it('reserves all SEO hub prefixes and keeps slugs unique with metadata', () => {
-        for (const reserved of ['layanan', 'tema', 'acara', 'fitur', 'panduan', 'harga', 'faq', 'sitemap', 'robots']) {
+        for (const reserved of ['layanan', 'tema', 'acara', 'fitur', 'fotografer', 'panduan', 'harga', 'faq', 'sitemap', 'robots']) {
             expect(isReservedSlug(reserved)).toBe(true);
         }
 
@@ -318,5 +324,21 @@ describe('WhatsApp guest share template helper', () => {
 
         const url = buildGuestWhatsappUrl('081234567890', msg);
         expect(url.startsWith('https://wa.me/6281234567890?text=')).toBe(true);
+    });
+});
+
+describe('Instagram portfolio embed helper', () => {
+    it('parses valid Instagram post/reel URLs and rejects unsafe URLs', () => {
+        expect(parseInstagramEmbedUrl('https://www.instagram.com/p/C12345AbCd/')).toBe(
+            'https://www.instagram.com/p/C12345AbCd/embed/captioned',
+        );
+        expect(parseInstagramEmbedUrl('https://instagram.com/reel/XYZ987abc/?igsh=123')).toBe(
+            'https://www.instagram.com/reel/XYZ987abc/embed/captioned',
+        );
+        expect(parseInstagramEmbedUrl('javascript:alert(1)')).toBeNull();
+        expect(parseInstagramEmbedUrl('https://evil.example.com/p/ABC123/')).toBeNull();
+        expect(normalizeInstagramHandle('@kala.visual')).toBe('kala.visual');
+        expect(buildInstagramProfileUrl('https://instagram.com/kala.visual/')).toBe('https://www.instagram.com/kala.visual/');
+        expect(parseInstagramUrlList('https://instagram.com/p/AAA111/\ninvalid\nhttps://instagram.com/reel/BBB222/')).toHaveLength(2);
     });
 });

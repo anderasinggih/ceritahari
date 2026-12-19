@@ -20,6 +20,7 @@ const HUB_LINKS = [
     { href: '/acara', label: 'Acara' },
     { href: '/fitur', label: 'Fitur' },
     { href: '/panduan', label: 'Panduan' },
+    { href: '/fotografer', label: 'Fotografer' },
     { href: '/harga', label: 'Harga' },
     { href: '/faq', label: 'FAQ' },
 ];
